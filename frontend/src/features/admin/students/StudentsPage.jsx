@@ -213,6 +213,7 @@ const CSS = `
   }
   .sp-role-teacher { background: rgba(124,58,237,0.15); color: #C4B5FD; border: 1px solid rgba(124,58,237,0.3); }
   .sp-role-student { background: rgba(0,212,255,0.12); color: #67E8F9; border: 1px solid rgba(0,212,255,0.25); }
+  .sp-role-admin   { background: rgba(245,158,11,0.15); color: #FCD34D; border: 1px solid rgba(245,158,11,0.3); }
 
   /* stage badge */
   .sp-stage-badge {
@@ -277,7 +278,8 @@ export default function StudentsPage() {
     { 
       search: search || undefined, 
       is_premium: premFilter || undefined,
-      role: roleFilter || undefined 
+      role: roleFilter || undefined,
+      limit: 'all'
     },
     [search, premFilter, roleFilter]
   );
@@ -313,7 +315,8 @@ export default function StudentsPage() {
 
   const premiumCount = useMemo(() => list.filter(s => s.is_premium).length, [list]);
   const teacherCount = useMemo(() => list.filter(s => s.role === 'teacher').length, [list]);
-  const studentCount = useMemo(() => list.filter(s => s.role === 'student' || !s.role).length, [list]);
+  const adminCount   = useMemo(() => list.filter(s => s.role === 'admin').length, [list]);
+  const studentCount = useMemo(() => list.filter(s => s.role === 'student' || (!s.role && s.role !== 'teacher' && s.role !== 'admin')).length, [list]);
 
   const fmt = (d) =>
     d ? new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
@@ -385,6 +388,16 @@ export default function StudentsPage() {
           </div>
 
           <div className="sp-stat-box">
+            <div className="sp-stat-icon-wrap bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <ShieldCheck size={20} />
+            </div>
+            <div>
+              <div className="sp-stat-val">{adminCount}</div>
+              <div className="sp-stat-lbl">Administrators</div>
+            </div>
+          </div>
+
+          <div className="sp-stat-box">
             <div className="sp-stat-icon-wrap bg-amber-500/15 border border-amber-500/30 text-amber-300">
               <Crown size={20} />
             </div>
@@ -416,8 +429,9 @@ export default function StudentsPage() {
               onChange={(e) => setRoleFilter(e.target.value)}
             >
               <option value="">All Roles</option>
-              <option value="teacher">Teachers</option>
               <option value="student">Students</option>
+              <option value="teacher">Teachers</option>
+              <option value="admin">Admins</option>
             </select>
 
             {/* Premium Filter */}
@@ -519,9 +533,9 @@ export default function StudentsPage() {
 
                         {/* Role */}
                         <td>
-                          <span className={`sp-role-badge ${s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
-                            {s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
-                            {s.role === 'teacher' ? 'Teacher' : 'Student'}
+                          <span className={`sp-role-badge ${s.role === 'admin' ? 'sp-role-admin' : s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
+                            {s.role === 'admin' ? <Crown size={12} /> : s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
+                            {s.role === 'admin' ? 'Admin' : s.role === 'teacher' ? 'Teacher' : 'Student'}
                           </span>
                         </td>
 
@@ -605,8 +619,8 @@ export default function StudentsPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className={`sp-role-badge ${selectedUserForView.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
-                  {selectedUserForView.role === 'teacher' ? 'Teacher' : 'Student'}
+                <span className={`sp-role-badge ${selectedUserForView.role === 'admin' ? 'sp-role-admin' : selectedUserForView.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
+                  {selectedUserForView.role === 'admin' ? 'Admin' : selectedUserForView.role === 'teacher' ? 'Teacher' : 'Student'}
                 </span>
                 {selectedUserForView.class_name && (
                   <span className="sp-stage-badge">

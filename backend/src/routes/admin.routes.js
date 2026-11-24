@@ -204,16 +204,11 @@ router.get('/students', async (req, res) => {
     const isPremiumQuery = req.query.is_premium;
     const role = req.query.role;
 
-    let page  = parseInt(req.query.page  ?? '1',  10);
-    let limit = parseInt(req.query.limit ?? '50', 10);
-    if (!Number.isFinite(page)  || page  < 1) page  = 1;
-    if (!Number.isFinite(limit) || limit < 1) limit = 50;
-
-    const offset = (page - 1) * limit;
-    const conditions = ["u.role IN ('student', 'teacher')"];
+    const conditions = [];
     const params = [];
 
-    if (role && ['student', 'teacher'].includes(role)) {
+    // Filter by role if specified and not 'all'
+    if (role && role !== 'all') {
       params.push(role);
       conditions.push(`u.role = $${params.length}`);
     }
@@ -228,7 +223,20 @@ router.get('/students', async (req, res) => {
       conditions.push(`u.is_premium = $${params.length}`);
     }
 
-    params.push(limit, offset);
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    let paginationClause = '';
+    // If limit is explicitly specified as a number and not 'all' or '0', apply pagination
+    if (req.query.limit && req.query.limit !== 'all' && req.query.limit !== '0') {
+      let page  = parseInt(req.query.page  ?? '1',  10);
+      let limit = parseInt(req.query.limit, 10);
+      if (!Number.isFinite(page)  || page  < 1) page  = 1;
+      if (!Number.isFinite(limit) || limit < 1) limit = 100;
+
+      const offset = (page - 1) * limit;
+      params.push(limit, offset);
+      paginationClause = `LIMIT $${params.length - 1} OFFSET $${params.length}`;
+    }
 
     const { rows } = await db.query(
       `SELECT 
@@ -239,14 +247,69 @@ router.get('/students', async (req, res) => {
        FROM users u
        LEFT JOIN classes cl ON cl.id = u.class_id
        LEFT JOIN curriculums c ON c.id = u.curriculum_id
-       WHERE ${conditions.join(' AND ')}
+       ${whereClause}
        ORDER BY u.created_at DESC
-       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+       ${paginationClause}`,
       params
     );
-    res.json({ success: true, data: rows });
+    res.json({ success: true, data: rows, total: rows.length });
   } catch (err) {
     console.error('admin getStudents error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.get('/students/:id/details', async (req, res) => {
+  const db = require('../config/db');
+  try {
+    const userId = req.params.id;
+    const { rows: userRows } = await db.query(
+      `SELECT u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
+              u.avatar_url, u.onboarded, u.created_at,
+              cl.name AS class_name,
+              c.name AS curriculum_name
+       FROM users u
+       LEFT JOIN classes cl ON cl.id = u.class_id
+       LEFT JOIN curriculums c ON c.id = u.curriculum_id
+       WHERE u.id = $1`,
+      [userId]
+    );
+    if (!userRows[0]) return res.status(404).json({ success: false, message: 'User not found' });
+
+    // streaks
+    let streak = { current_streak: 0, total_active_days: 0 };
+    try {
+      const { computeStudentStreak } = require('../controllers/student/streak.controller');
+      if (computeStudentStreak) streak = await computeStudentStreak(userId);
+    } catch (_) {}
+
+    // exam history
+    let examHistory = [];
+    try {
+      const { rows: examRows } = await db.query(
+        `SELECT er.id, er.score, er.max_score, er.passed, er.submitted_at, er.created_at, e.title AS exam_title
+         FROM exam_results er
+         LEFT JOIN exams e ON e.id = er.exam_id
+         WHERE er.student_id = $1
+         ORDER BY er.submitted_at DESC NULLS LAST, er.created_at DESC
+         LIMIT 20`,
+        [userId]
+      );
+      examHistory = examRows;
+    } catch (_) {}
+
+    res.json({
+      success: true,
+      data: {
+        user: userRows[0],
+        streak,
+        examHistory,
+        activityLogs: [],
+        progress: []
+      }
+    });
+  } catch (err) {
+    console.error('admin getStudentDetails error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
@@ -258,11 +321,11 @@ router.patch('/students/:id/premium', async (req, res) => {
     const { rows } = await db.query(
       `UPDATE users
        SET is_premium = $1, premium_expires_at = $2, updated_at = NOW()
-       WHERE id = $3 AND role IN ('student', 'teacher')
+       WHERE id = $3
        RETURNING id, email, full_name, is_premium, premium_expires_at`,
       [is_premium, premium_expires_at, req.params.id]
     );
-    if (!rows[0]) return res.status(404).json({ success: false, message: 'Student not found' });
+    if (!rows[0]) return res.status(404).json({ success: false, message: 'User not found' });
     res.json({ success: true, data: rows[0] });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
