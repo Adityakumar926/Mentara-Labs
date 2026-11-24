@@ -397,7 +397,7 @@ export default function StudentsPage() {
 
   const openEditModal = (s) => {
     setUserToEdit(s);
-    setEditRole(s.role || 'student');
+    setEditRole(s.role === 'teacher' ? 'teacher' : 'student');
     setEditClassId(s.class_id || '');
   };
 
@@ -1056,7 +1056,6 @@ export default function StudentsPage() {
               >
                 <option value="student">🎓 Student (Enrolled learner)</option>
                 <option value="teacher">🛡️ Teacher (Instructor & Classroom Host)</option>
-                <option value="admin">👑 Admin (Full System Administrator)</option>
               </select>
             </div>
 

@@ -349,8 +349,10 @@ router.patch('/students/:id', async (req, res) => {
     const params = [];
 
     if (role !== undefined) {
-      params.push(role);
-      fields.push(`role = $${params.length}`);
+      if (['student', 'teacher'].includes(role)) {
+        params.push(role);
+        fields.push(`role = $${params.length}`);
+      }
     }
 
     if (class_id !== undefined) {
