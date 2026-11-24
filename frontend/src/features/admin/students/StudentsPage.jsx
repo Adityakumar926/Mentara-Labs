@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import { 
   Search, Users, Star, Filter, ShieldCheck, GraduationCap, 
   Crown, Calendar, Mail, CheckCircle2, UserCheck, Sparkles, RefreshCw,
-  Eye, Activity, Flame, Award, BookOpen, Clock, XCircle, FileText, Video, Layers, ChevronRight
+  Eye, Activity, Flame, Award, BookOpen, Clock, XCircle, FileText, Video, Layers, ChevronRight,
+  Trash2, Edit3, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageWrapper, Badge, Skeleton, EmptyState, Modal, Input, Button, ConfirmDialog } from '@/components/ui';
@@ -247,6 +248,57 @@ const CSS = `
   .sp-manage-btn.grant:hover {
     background: rgba(124,58,237,0.22); border-color: rgba(124,58,237,0.5); color: #FFF;
   }
+  .sp-manage-btn.edit {
+    background: rgba(99, 102, 241, 0.12); border-color: rgba(99, 102, 241, 0.3); color: #A5B4FC;
+  }
+  .sp-manage-btn.edit:hover {
+    background: rgba(99, 102, 241, 0.25); border-color: rgba(99, 102, 241, 0.5); color: #FFF;
+  }
+  .sp-manage-btn.delete {
+    background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #F87171;
+  }
+  .sp-manage-btn.delete:hover {
+    background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.5); color: #FFF; box-shadow: 0 0 15px rgba(239,68,68,0.3);
+  }
+
+  /* Inline assignment selects */
+  .sp-inline-select {
+    background: rgba(13, 19, 34, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cream);
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+    max-width: 175px;
+  }
+  .sp-inline-select:hover {
+    border-color: rgba(124, 58, 237, 0.5);
+    background: rgba(20, 28, 48, 0.95);
+  }
+  .sp-inline-select:focus {
+    border-color: #00D4FF;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.25);
+  }
+  .sp-inline-select option {
+    background: #0D1322;
+    color: #F5F0E8;
+  }
+  .sp-inline-role-student {
+    border-color: rgba(0, 212, 255, 0.3);
+    color: #67E8F9;
+  }
+  .sp-inline-role-teacher {
+    border-color: rgba(124, 58, 237, 0.4);
+    color: #C4B5FD;
+  }
+  .sp-inline-role-admin {
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #FCD34D;
+  }
 
   /* Modal Tabs */
   .sp-tab-nav {
@@ -269,6 +321,12 @@ export default function StudentsPage() {
   const [premModal, setPremModal]   = useState(null);
   const [expiryDate, setExpiryDate] = useState('');
 
+  // User assignment and removal state
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [userToEdit, setUserToEdit]     = useState(null);
+  const [editRole, setEditRole]         = useState('student');
+  const [editClassId, setEditClassId]   = useState('');
+
   // User details view state
   const [selectedUserForView, setSelectedUserForView] = useState(null);
   const [viewTab, setViewTab] = useState('overview');
@@ -284,11 +342,37 @@ export default function StudentsPage() {
     [search, premFilter, roleFilter]
   );
 
+  // Available classes / stages for assignment
+  const { data: classesData } = useApi(adminApi.getAllClasses, null, []);
+  const availableClasses = classesData ?? [];
+
   // Fetch full details when user selected for view
   const { data: userDetails, loading: loadingDetails } = useApi(
     () => selectedUserForView ? adminApi.getStudentDetails(selectedUserForView.id) : null,
     null,
     [selectedUserForView?.id]
+  );
+
+  const { mutate: updateUser, loading: updatingUser } = useMutation(
+    ({ id, role, class_id }) => adminApi.updateStudent(id, { role, class_id }),
+    {
+      onSuccess: () => {
+        setUserToEdit(null);
+        refetch();
+      },
+      successMsg: 'User updated successfully',
+    }
+  );
+
+  const { mutate: removeUser, loading: removingUser } = useMutation(
+    ({ id }) => adminApi.deleteStudent(id),
+    {
+      onSuccess: () => {
+        setUserToDelete(null);
+        refetch();
+      },
+      successMsg: 'User removed successfully',
+    }
   );
 
   const { mutate: togglePremium, loading: toggling } = useMutation(
@@ -309,6 +393,12 @@ export default function StudentsPage() {
     } else {
       setExpiryDate(s.premium_expires_at?.split('T')[0] ?? '');
     }
+  };
+
+  const openEditModal = (s) => {
+    setUserToEdit(s);
+    setEditRole(s.role || 'student');
+    setEditClassId(s.class_id || '');
   };
 
   const list = students ?? [];
@@ -519,24 +609,45 @@ export default function StudentsPage() {
                           </div>
                         </td>
 
-                        {/* Stage / Class */}
+                        {/* Stage / Class Assignment */}
                         <td>
-                          {s.class_name ? (
-                            <span className="sp-stage-badge">
-                              <Layers size={11} />
-                              {s.class_name}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-slate-500 font-medium">Not Selected</span>
-                          )}
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              value={s.class_id || ''}
+                              onChange={(e) => {
+                                const newClassId = e.target.value;
+                                updateUser({ id: s.id, class_id: newClassId || 'none' });
+                              }}
+                              className="sp-inline-select"
+                              title="Assign Enrolled Stage"
+                            >
+                              <option value="">No Stage (Unassigned)</option>
+                              {availableClasses.map((cl) => (
+                                <option key={cl.id} value={cl.id}>
+                                  {cl.name} {cl.curriculum_name ? `(${cl.curriculum_name})` : ''}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         </td>
 
-                        {/* Role */}
+                        {/* Account Role Assignment */}
                         <td>
-                          <span className={`sp-role-badge ${s.role === 'admin' ? 'sp-role-admin' : s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
-                            {s.role === 'admin' ? <Crown size={12} /> : s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
-                            {s.role === 'admin' ? 'Admin' : s.role === 'teacher' ? 'Teacher' : 'Student'}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              value={s.role || 'student'}
+                              onChange={(e) => {
+                                const newRole = e.target.value;
+                                updateUser({ id: s.id, role: newRole });
+                              }}
+                              className={`sp-inline-select sp-inline-role-${s.role || 'student'}`}
+                              title="Assign Account Role"
+                            >
+                              <option value="student">🎓 Student</option>
+                              <option value="teacher">🛡️ Teacher</option>
+                              <option value="admin">👑 Admin</option>
+                            </select>
+                          </div>
                         </td>
 
                         {/* Joined */}
@@ -564,7 +675,7 @@ export default function StudentsPage() {
 
                         {/* Actions */}
                         <td className="text-right">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => { setSelectedUserForView(s); setViewTab('overview'); }}
                               className="sp-manage-btn view"
@@ -574,11 +685,28 @@ export default function StudentsPage() {
                               View
                             </button>
                             <button
+                              onClick={() => openEditModal(s)}
+                              className="sp-manage-btn edit"
+                              title="Assign Stage & Role"
+                            >
+                              <Edit3 size={13} />
+                              Assign
+                            </button>
+                            <button
                               onClick={() => openPremModal(s)}
                               className={`sp-manage-btn ${s.is_premium ? 'prem' : 'grant'}`}
+                              title="Manage VIP / Premium Plan"
                             >
                               <Crown size={13} />
                               {s.is_premium ? 'Plan' : 'VIP'}
+                            </button>
+                            <button
+                              onClick={() => setUserToDelete(s)}
+                              className="sp-manage-btn delete"
+                              title="Remove user account"
+                            >
+                              <Trash2 size={13} />
+                              Remove
                             </button>
                           </div>
                         </td>
@@ -914,6 +1042,98 @@ export default function StudentsPage() {
           )}
         </div>
       </Modal>
+
+      {/* ── Assign Enrolled Stage & Account Role Modal ── */}
+      <Modal
+        open={!!userToEdit}
+        onClose={() => setUserToEdit(null)}
+        title="Assign Stage & Account Role"
+        size="sm"
+      >
+        {userToEdit && (
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <div className="sp-avatar">
+                {userToEdit.avatar_url ? (
+                  <img src={userToEdit.avatar_url} alt={userToEdit.full_name} />
+                ) : (
+                  userToEdit.full_name?.[0]?.toUpperCase() ?? 'U'
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white">{userToEdit.full_name}</p>
+                <p className="text-xs text-slate-400 font-mono">{userToEdit.email}</p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                Account Role
+              </label>
+              <select
+                value={editRole}
+                onChange={(e) => setEditRole(e.target.value)}
+                className="w-full sp-select py-2.5 px-3 text-sm rounded-xl"
+              >
+                <option value="student">🎓 Student (Enrolled learner)</option>
+                <option value="teacher">🛡️ Teacher (Instructor & Classroom Host)</option>
+                <option value="admin">👑 Admin (Full System Administrator)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                Enrolled Stage
+              </label>
+              <select
+                value={editClassId}
+                onChange={(e) => setEditClassId(e.target.value)}
+                className="w-full sp-select py-2.5 px-3 text-sm rounded-xl"
+              >
+                <option value="">No Stage (Unassigned)</option>
+                {availableClasses.map((cl) => (
+                  <option key={cl.id} value={cl.id}>
+                    {cl.name} {cl.curriculum_name ? `(${cl.curriculum_name})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+              <Button variant="ghost" onClick={() => setUserToEdit(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                loading={updatingUser}
+                onClick={() => {
+                  updateUser({
+                    id: userToEdit.id,
+                    role: editRole,
+                    class_id: editClassId || 'none'
+                  });
+                }}
+              >
+                Save Changes
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* ── Confirm Delete User Modal ── */}
+      <ConfirmDialog
+        open={Boolean(userToDelete)}
+        onClose={() => setUserToDelete(null)}
+        onConfirm={() => {
+          if (userToDelete) {
+            removeUser({ id: userToDelete.id });
+          }
+        }}
+        title="Remove User Account"
+        description={`Are you sure you want to remove "${userToDelete?.full_name || userToDelete?.email}"? All enrolled progress, attempts, and classroom memberships for this user will be deleted. This action cannot be undone.`}
+        danger
+      />
     </PageWrapper>
   );
 }

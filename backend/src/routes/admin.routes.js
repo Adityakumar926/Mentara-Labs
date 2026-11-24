@@ -314,6 +314,132 @@ router.get('/students/:id/details', async (req, res) => {
   }
 });
 
+router.get('/all-classes', async (req, res) => {
+  const db = require('../config/db');
+  try {
+    const { rows } = await db.query(
+      `SELECT cl.id, cl.name, cl.curriculum_id, c.name AS curriculum_name 
+       FROM classes cl 
+       LEFT JOIN curriculums c ON c.id = cl.curriculum_id 
+       ORDER BY c.name, cl.name`
+    );
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('admin getAllClasses error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.patch('/students/:id', async (req, res) => {
+  const db = require('../config/db');
+  try {
+    const { role, class_id } = req.body;
+    const userId = req.params.id;
+
+    const fields = [];
+    const params = [];
+
+    if (role !== undefined) {
+      params.push(role);
+      fields.push(`role = $${params.length}`);
+    }
+
+    if (class_id !== undefined) {
+      if (!class_id || class_id === 'none') {
+        fields.push(`class_id = NULL`);
+      } else {
+        const { rows: classRows } = await db.query('SELECT curriculum_id FROM classes WHERE id = $1', [class_id]);
+        params.push(class_id);
+        fields.push(`class_id = $${params.length}`);
+        if (classRows[0]?.curriculum_id) {
+          params.push(classRows[0].curriculum_id);
+          fields.push(`curriculum_id = $${params.length}`);
+        }
+      }
+    }
+
+    if (fields.length === 0) {
+      return res.status(400).json({ success: false, message: 'No fields provided to update' });
+    }
+
+    fields.push('updated_at = NOW()');
+    params.push(userId);
+
+    const query = `
+      UPDATE users 
+      SET ${fields.join(', ')}
+      WHERE id = $${params.length}
+      RETURNING id, email, full_name, role, class_id, curriculum_id, is_premium, premium_expires_at, updated_at
+    `;
+
+    const { rows } = await db.query(query, params);
+    if (!rows[0]) return res.status(404).json({ success: false, message: 'User not found' });
+
+    const { rows: fullUser } = await db.query(
+      `SELECT u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
+              u.avatar_url, u.onboarded, u.created_at,
+              cl.name AS class_name,
+              c.name AS curriculum_name
+       FROM users u
+       LEFT JOIN classes cl ON cl.id = u.class_id
+       LEFT JOIN curriculums c ON c.id = u.curriculum_id
+       WHERE u.id = $1`,
+      [userId]
+    );
+
+    res.json({ success: true, data: fullUser[0] });
+  } catch (err) {
+    console.error('Update student error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.delete('/students/:id', async (req, res) => {
+  const db = require('../config/db');
+  const client = await db.connect();
+  try {
+    const userId = req.params.id;
+    await client.query('BEGIN');
+
+    // Remove dependent records
+    await client.query('DELETE FROM user_progress WHERE user_id = $1', [userId]);
+    await client.query('DELETE FROM classroom_members WHERE student_id = $1', [userId]);
+    await client.query('DELETE FROM notifications WHERE student_id = $1', [userId]);
+    await client.query('DELETE FROM streaks WHERE student_id = $1', [userId]);
+    await client.query('DELETE FROM certificates WHERE student_id = $1', [userId]);
+    await client.query('DELETE FROM activity_logs WHERE student_id = $1', [userId]);
+
+    // Exam submissions & answers
+    const { rows: subs } = await client.query('SELECT id FROM exam_submissions WHERE student_id = $1', [userId]);
+    if (subs.length > 0) {
+      const subIds = subs.map(s => s.id);
+      await client.query('DELETE FROM submission_answers WHERE submission_id = ANY($1)', [subIds]);
+      await client.query('DELETE FROM exam_submissions WHERE student_id = $1', [userId]);
+    }
+
+    // Teacher records
+    await client.query('UPDATE classrooms SET teacher_id = NULL WHERE teacher_id = $1', [userId]);
+    await client.query('DELETE FROM classroom_announcements WHERE author_id = $1', [userId]);
+    await client.query('DELETE FROM classroom_invitations WHERE invited_by = $1', [userId]);
+
+    // Finally delete from users table
+    const { rows: delRows } = await client.query('DELETE FROM users WHERE id = $1 RETURNING id, full_name, email', [userId]);
+    if (!delRows[0]) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    await client.query('COMMIT');
+    res.json({ success: true, message: `User ${delRows[0].full_name || delRows[0].email} removed successfully` });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Delete student error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  } finally {
+    client.release();
+  }
+});
+
 router.patch('/students/:id/premium', async (req, res) => {
   const db = require('../config/db');
   try {

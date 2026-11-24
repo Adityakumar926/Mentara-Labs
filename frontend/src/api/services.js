@@ -125,10 +125,13 @@ export const adminApi = {
   previewAnimation:       (id)       => api.get(`/admin/animations/${id}/preview`),
 
 
-  // Students
+  // Students & Users
   getStudents:          (params)   => api.get('/admin/students', { params }),
   getStudentDetails:    (id)       => api.get(`/admin/students/${id}/details`),
+  updateStudent:        (id, data) => api.patch(`/admin/students/${id}`, data),
+  deleteStudent:        (id)       => api.delete(`/admin/students/${id}`),
   toggleStudentPremium: (id, data) => api.patch(`/admin/students/${id}/premium`, data),
+  getAllClasses:        ()         => api.get('/admin/all-classes'),
 
   // Settings
   getSettings:          ()         => api.get('/admin/settings'),
