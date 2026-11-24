@@ -242,6 +242,7 @@ router.get('/students', async (req, res) => {
       `SELECT 
          u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
          u.avatar_url, u.onboarded, u.created_at,
+         u.class_id, u.curriculum_id,
          cl.name AS class_name,
          c.name AS curriculum_name
        FROM users u
@@ -252,7 +253,15 @@ router.get('/students', async (req, res) => {
        ${paginationClause}`,
       params
     );
-    res.json({ success: true, data: rows, total: rows.length });
+
+    const { rows: allClasses } = await db.query(
+      `SELECT cl.id, cl.name, cl.curriculum_id, c.name AS curriculum_name 
+       FROM classes cl 
+       LEFT JOIN curriculums c ON c.id = cl.curriculum_id 
+       ORDER BY c.name, cl.name`
+    );
+
+    res.json({ success: true, data: rows, classes: allClasses, total: rows.length });
   } catch (err) {
     console.error('admin getStudents error:', err);
     res.status(500).json({ success: false, message: err.message });

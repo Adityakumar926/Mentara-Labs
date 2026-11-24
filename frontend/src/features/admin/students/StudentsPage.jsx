@@ -609,44 +609,41 @@ export default function StudentsPage() {
                           </div>
                         </td>
 
-                        {/* Stage / Class Assignment */}
+                        {/* Enrolled Stage */}
                         <td>
-                          <div className="flex items-center gap-1.5">
-                            <select
-                              value={s.class_id || ''}
-                              onChange={(e) => {
-                                const newClassId = e.target.value;
-                                updateUser({ id: s.id, class_id: newClassId || 'none' });
-                              }}
-                              className="sp-inline-select"
-                              title="Assign Enrolled Stage"
+                          <div className="flex items-center gap-2">
+                            {s.class_name ? (
+                              <span className="sp-stage-badge">
+                                <Layers size={11} />
+                                {s.class_name}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-500 font-medium italic">Not Selected</span>
+                            )}
+                            <button
+                              onClick={() => openEditModal(s)}
+                              className="p-1 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800/80 transition-all"
+                              title={`Assign stage for ${s.full_name}`}
                             >
-                              <option value="">No Stage (Unassigned)</option>
-                              {availableClasses.map((cl) => (
-                                <option key={cl.id} value={cl.id}>
-                                  {cl.name} {cl.curriculum_name ? `(${cl.curriculum_name})` : ''}
-                                </option>
-                              ))}
-                            </select>
+                              <Edit3 size={12} />
+                            </button>
                           </div>
                         </td>
 
-                        {/* Account Role Assignment */}
+                        {/* Account Role */}
                         <td>
-                          <div className="flex items-center gap-1.5">
-                            <select
-                              value={s.role || 'student'}
-                              onChange={(e) => {
-                                const newRole = e.target.value;
-                                updateUser({ id: s.id, role: newRole });
-                              }}
-                              className={`sp-inline-select sp-inline-role-${s.role || 'student'}`}
-                              title="Assign Account Role"
+                          <div className="flex items-center gap-2">
+                            <span className={`sp-role-badge ${s.role === 'admin' ? 'sp-role-admin' : s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
+                              {s.role === 'admin' ? <Crown size={12} /> : s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
+                              {s.role === 'admin' ? 'Admin' : s.role === 'teacher' ? 'Teacher' : 'Student'}
+                            </span>
+                            <button
+                              onClick={() => openEditModal(s)}
+                              className="p-1 rounded-lg text-slate-400 hover:text-purple-400 hover:bg-slate-800/80 transition-all"
+                              title={`Change role for ${s.full_name}`}
                             >
-                              <option value="student">🎓 Student</option>
-                              <option value="teacher">🛡️ Teacher</option>
-                              <option value="admin">👑 Admin</option>
-                            </select>
+                              <Edit3 size={12} />
+                            </button>
                           </div>
                         </td>
 
@@ -1091,6 +1088,11 @@ export default function StudentsPage() {
                 className="w-full sp-select py-2.5 px-3 text-sm rounded-xl"
               >
                 <option value="">No Stage (Unassigned)</option>
+                {userToEdit.class_id && !availableClasses.some(cl => cl.id === userToEdit.class_id) && (
+                  <option value={userToEdit.class_id}>
+                    {userToEdit.class_name || 'Current Enrolled Stage'}
+                  </option>
+                )}
                 {availableClasses.map((cl) => (
                   <option key={cl.id} value={cl.id}>
                     {cl.name} {cl.curriculum_name ? `(${cl.curriculum_name})` : ''}
