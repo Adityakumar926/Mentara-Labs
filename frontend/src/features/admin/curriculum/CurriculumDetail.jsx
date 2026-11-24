@@ -5,7 +5,7 @@ import {
   FileText, Video, Sparkles, ChevronDown, ChevronRight, Lock,
   Eye, Code2, UploadCloud, CheckCircle2, Loader2,
   FilePlus, X, Image, FolderPlus, Layers, BookOpen,
-  Search, ArrowRight, Folder, Filter, Compass
+  Search, ArrowRight, Folder, Filter, Compass, LayoutGrid, List
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -32,6 +32,7 @@ import {
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS as DndCSS } from '@dnd-kit/utilities';
 
@@ -819,6 +820,231 @@ const CSS = `
   .cd-shortcut-title { font-size: 0.8rem; font-weight: 700; color: var(--cream); }
   .cd-shortcut-desc { font-size: 0.68rem; color: var(--muted); }
 
+  /* ── SQUARE MATERIAL GRID & HUMAN-DESIGNED CARDS ── */
+  .cd-material-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-top: 0.85rem;
+  }
+
+  .cd-material-card {
+    position: relative;
+    background: var(--mat-bg, linear-gradient(155deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.95) 100%));
+    border: 1px solid var(--mat-bdr, rgba(255, 255, 255, 0.08));
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justifyContent: space-between;
+    min-height: 235px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.22s ease;
+  }
+  .cd-material-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--mat-accent, rgba(124, 58, 237, 0.6));
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), 0 0 20px var(--mat-glow, rgba(124, 58, 237, 0.25));
+  }
+  .cd-material-card.cd-dragging {
+    opacity: 0.85;
+    transform: scale(1.03);
+    z-index: 50;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 24px var(--mat-glow, rgba(124, 58, 237, 0.4));
+  }
+
+  .cd-material-preview-stage {
+    position: relative;
+    height: 115px;
+    background: var(--mat-stage-bg, rgba(255, 255, 255, 0.03));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .cd-material-drag-pill {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    cursor: grab;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s, background 0.2s;
+  }
+  .cd-material-drag-pill:hover {
+    opacity: 1;
+    color: #FFFFFF;
+    background: rgba(124, 58, 237, 0.8);
+  }
+  .cd-material-drag-pill:active {
+    cursor: grabbing;
+  }
+
+  .cd-material-actions-tray {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cd-material-action-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94A3B8;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .cd-material-action-btn:hover {
+    color: #FFFFFF;
+    background: rgba(124, 58, 237, 0.8);
+    transform: scale(1.08);
+  }
+  .cd-material-action-btn.delete:hover {
+    background: rgba(239, 68, 68, 0.85);
+    color: #FFFFFF;
+  }
+
+  .cd-material-info {
+    padding: 0.85rem 0.95rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    justifyContent: space-between;
+    flex: 1;
+    gap: 0.65rem;
+  }
+
+  .cd-material-card-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.35;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+
+  .cd-material-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* View Mode Toggle */
+  .cd-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .cd-view-toggle-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .cd-view-toggle-btn:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .cd-view-toggle-btn.active {
+    background: rgba(124, 58, 237, 0.25);
+    color: var(--lavender);
+    border: 1px solid rgba(124, 58, 237, 0.4);
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.2);
+  }
+
+  /* Add Material Square Card */
+  .cd-material-add-card {
+    border: 2px dashed rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.015);
+    border-radius: 20px;
+    min-height: 235px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .cd-material-add-card:hover {
+    border-color: rgba(124, 58, 237, 0.6);
+    background: rgba(124, 58, 237, 0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(124, 58, 237, 0.2);
+  }
+  .cd-material-add-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(124, 58, 237, 0.15);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    color: #A78BFA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .cd-material-add-card:hover .cd-material-add-icon {
+    transform: scale(1.12);
+    background: rgba(124, 58, 237, 0.3);
+    color: #FFFFFF;
+  }
+  .cd-material-add-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #E2E8F0;
+  }
+  .cd-material-add-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+    max-width: 170px;
+  }
+
   /* ── DROPZONES, VIDEO & ANIMATION STYLES ── */
   .cd-dropzone {
     border: 2px dashed rgba(255,255,255,0.12);
@@ -1001,6 +1227,46 @@ const CSS = `
   html.light .cd-anim-textarea, .light .cd-anim-textarea { color: #0F172A; }
   html.light .cd-skel, .light .cd-skel {
     background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+  }
+
+  /* Light theme overrides for material cards */
+  html.light .cd-material-card, .light .cd-material-card {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+  html.light .cd-material-card:hover, .light .cd-material-card:hover {
+    border-color: #7C3AED;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1), 0 0 15px rgba(124,58,237,0.15);
+  }
+  html.light .cd-material-card-title, .light .cd-material-card-title {
+    color: #0F172A;
+  }
+  html.light .cd-material-footer, .light .cd-material-footer {
+    border-top-color: #F1F5F9;
+  }
+  html.light .cd-material-drag-pill, .light .cd-material-drag-pill,
+  html.light .cd-material-action-btn, .light .cd-material-action-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #CBD5E1;
+    color: #475569;
+  }
+  html.light .cd-material-add-card, .light .cd-material-add-card {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+  }
+  html.light .cd-material-add-label, .light .cd-material-add-label {
+    color: #0F172A;
+  }
+  html.light .cd-view-toggle, .light .cd-view-toggle {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+  }
+  html.light .cd-view-toggle-btn.active, .light .cd-view-toggle-btn.active {
+    background: #FFFFFF;
+    color: #7C3AED;
+    border-color: #CBD5E1;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 `;
 
@@ -3192,7 +3458,343 @@ export default function CurriculumDetail() {
   );
 }
 
-// ── SORTABLE CONTENT ITEM (DRAG & DROP) ───────────────────────────────────────
+// ── SQUARE MATERIAL GRID CARD (HUMAN-DESIGNED & TACTILE) ────────────────────
+function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id, disabled: isTeacher });
+
+  const style = {
+    transform: DndCSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  const type = item.content_type || 'note';
+  const Icon = CONTENT_ICON[type] ?? FileText;
+
+  const typeMeta = {
+    note: {
+      label: 'PDF Note',
+      badgeClass: 'note',
+      accent: '#60A5FA',
+      glow: 'rgba(59, 130, 246, 0.28)',
+      stageBg: 'linear-gradient(145deg, rgba(30, 58, 138, 0.28) 0%, rgba(15, 23, 42, 0.85) 100%)',
+      cardBorder: 'rgba(96, 165, 250, 0.22)',
+      cardGlow: 'rgba(59, 130, 246, 0.18)',
+    },
+    animation: {
+      label: (item.target_tab === 'notes' || item.target_tab === 'study_adventure' || item.html_content?.includes('target_tab=notes')) ? 'Study Adventure' : '3D Simulator',
+      badgeClass: 'animation',
+      accent: '#34D399',
+      glow: 'rgba(16, 185, 129, 0.28)',
+      stageBg: 'linear-gradient(145deg, rgba(6, 78, 59, 0.32) 0%, rgba(15, 23, 42, 0.85) 100%)',
+      cardBorder: 'rgba(52, 211, 153, 0.22)',
+      cardGlow: 'rgba(16, 185, 129, 0.18)',
+    },
+    video: {
+      label: 'Video Lesson',
+      badgeClass: 'video',
+      accent: '#A78BFA',
+      glow: 'rgba(124, 58, 237, 0.28)',
+      stageBg: 'linear-gradient(145deg, rgba(76, 29, 149, 0.32) 0%, rgba(15, 23, 42, 0.85) 100%)',
+      cardBorder: 'rgba(167, 139, 250, 0.22)',
+      cardGlow: 'rgba(124, 58, 237, 0.18)',
+    },
+    worksheet: {
+      label: 'Worksheet',
+      badgeClass: 'worksheet',
+      accent: '#FBBF24',
+      glow: 'rgba(245, 158, 11, 0.28)',
+      stageBg: 'linear-gradient(145deg, rgba(120, 53, 15, 0.32) 0%, rgba(15, 23, 42, 0.85) 100%)',
+      cardBorder: 'rgba(251, 191, 36, 0.22)',
+      cardGlow: 'rgba(245, 158, 11, 0.18)',
+    },
+  }[type] || {
+    label: 'Resource',
+    badgeClass: 'note',
+    accent: '#94A3B8',
+    glow: 'rgba(148, 163, 184, 0.28)',
+    stageBg: 'linear-gradient(145deg, rgba(30, 41, 59, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
+    cardBorder: 'rgba(148, 163, 184, 0.2)',
+    cardGlow: 'rgba(148, 163, 184, 0.15)',
+  };
+
+  const humanTitle = formatTitleFromFilename(item.title);
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        ...style,
+        '--mat-accent': typeMeta.accent,
+        '--mat-glow': typeMeta.cardGlow,
+        '--mat-bdr': typeMeta.cardBorder,
+        '--mat-stage-bg': typeMeta.stageBg,
+      }}
+      className={clsx('cd-material-card group', isDragging && 'cd-dragging')}
+      onClick={() => onEdit(item)}
+    >
+      {/* Top Preview Stage */}
+      <div className="cd-material-preview-stage">
+        {/* Drag Handle on Top Left */}
+        {!isTeacher && (
+          <span
+            className="cd-material-drag-pill"
+            {...attributes}
+            {...listeners}
+            title="Drag to reorder sequence"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical size={13} />
+          </span>
+        )}
+
+        {/* Action Buttons on Top Right */}
+        <div className="cd-material-actions-tray" onClick={(e) => e.stopPropagation()}>
+          {item.is_premium && (
+            <span
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 8,
+                background: 'rgba(245, 158, 11, 0.18)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FCD34D',
+              }}
+              title="Premium Resource"
+            >
+              <Lock size={12} />
+            </span>
+          )}
+
+          {!isTeacher && (
+            <>
+              <button
+                type="button"
+                onClick={() => onEdit(item)}
+                className="cd-material-action-btn"
+                title="Edit material"
+              >
+                <Edit2 size={12} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(item.id)}
+                className="cd-material-action-btn delete"
+                title="Delete material"
+              >
+                <Trash2 size={12} />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Central Visual Art for Type */}
+        {type === 'note' && (
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{
+              width: 54,
+              height: 66,
+              borderRadius: 8,
+              background: 'linear-gradient(145deg, #FFFFFF 0%, #E2E8F0 100%)',
+              boxShadow: '0 8px 22px rgba(0,0,0,0.38)',
+              padding: '8px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              position: 'relative',
+              transform: 'rotate(-2deg)',
+            }}>
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                width: 14,
+                height: 14,
+                background: 'linear-gradient(135deg, transparent 50%, #94A3B8 50%)',
+                borderBottomLeftRadius: 4,
+              }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
+                <div style={{ width: '65%', height: 3, background: typeMeta.accent, borderRadius: 2 }} />
+                <div style={{ width: '90%', height: 2.5, background: '#CBD5E1', borderRadius: 2 }} />
+                <div style={{ width: '80%', height: 2.5, background: '#CBD5E1', borderRadius: 2 }} />
+                <div style={{ width: '70%', height: 2.5, background: '#CBD5E1', borderRadius: 2 }} />
+              </div>
+              <div style={{
+                alignSelf: 'flex-start',
+                background: '#EF4444',
+                color: '#FFFFFF',
+                fontSize: '7.5px',
+                fontWeight: 900,
+                padding: '1.5px 4px',
+                borderRadius: 3,
+                letterSpacing: '0.04em',
+              }}>
+                PDF
+              </div>
+            </div>
+          </div>
+        )}
+
+        {type === 'animation' && (
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{
+              width: 60,
+              height: 60,
+              borderRadius: 18,
+              background: 'linear-gradient(135deg, rgba(16,185,129,0.25) 0%, rgba(6,182,212,0.4) 100%)',
+              border: '1.5px solid rgba(52,211,153,0.5)',
+              boxShadow: '0 8px 22px rgba(16,185,129,0.35), inset 0 1px 3px rgba(255,255,255,0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#6EE7B7',
+              transform: 'rotate(2deg)',
+            }}>
+              <Sparkles size={28} />
+            </div>
+          </div>
+        )}
+
+        {type === 'video' && (
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{
+              width: 76,
+              height: 52,
+              borderRadius: 12,
+              background: 'linear-gradient(145deg, rgba(124,58,237,0.35) 0%, rgba(15,23,42,0.92) 100%)',
+              border: '1.5px solid rgba(167,139,250,0.45)',
+              boxShadow: '0 8px 22px rgba(124,58,237,0.38)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+            }}>
+              <div style={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FFFFFF',
+              }}>
+                <div style={{
+                  width: 0,
+                  height: 0,
+                  borderTop: '5px solid transparent',
+                  borderBottom: '5px solid transparent',
+                  borderLeft: '9px solid #FFFFFF',
+                  marginLeft: 2,
+                }} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {type === 'worksheet' && (
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{
+              width: 54,
+              height: 66,
+              borderRadius: 8,
+              background: 'linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%)',
+              border: '1px solid rgba(251,191,36,0.4)',
+              boxShadow: '0 8px 22px rgba(0,0,0,0.38)',
+              padding: '8px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              position: 'relative',
+              transform: 'rotate(-2deg)',
+            }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, marginTop: 4 }}>
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+                <div style={{ height: 10, background: 'rgba(245,158,11,0.22)', borderRadius: 2 }} />
+              </div>
+              <div style={{
+                alignSelf: 'flex-start',
+                background: '#D97706',
+                color: '#FFFFFF',
+                fontSize: '7.5px',
+                fontWeight: 900,
+                padding: '1.5px 4px',
+                borderRadius: 3,
+                letterSpacing: '0.04em',
+              }}>
+                TASK
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Info Stage */}
+      <div className="cd-material-info">
+        <div>
+          <h4 className="cd-material-card-title" title={item.title}>
+            {humanTitle}
+          </h4>
+          {humanTitle !== item.title && (
+            <div style={{ fontSize: '0.7rem', color: 'var(--muted)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {item.title}
+            </div>
+          )}
+        </div>
+
+        {/* Footer Chips */}
+        <div className="cd-material-footer">
+          <span className={`cd-type-badge ${typeMeta.badgeClass}`} style={{ fontSize: '8.5px', padding: '0.2rem 0.5rem' }}>
+            <Icon size={10} style={{ marginRight: 4 }} />
+            {typeMeta.label}
+          </span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            {item.destination && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '0.18rem 0.45rem',
+                  borderRadius: 6,
+                  fontSize: '8px',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  background: item.destination === 'shared' ? 'rgba(0,212,255,0.08)' : item.destination === 'student' ? 'rgba(124,58,237,0.1)' : 'rgba(245,158,11,0.1)',
+                  border: `1px solid ${item.destination === 'shared' ? 'rgba(0,212,255,0.25)' : item.destination === 'student' ? 'rgba(124,58,237,0.3)' : 'rgba(245,158,11,0.3)'}`,
+                  color: item.destination === 'shared' ? 'var(--cyan)' : item.destination === 'student' ? 'var(--lavender)' : '#F59E0B',
+                }}
+              >
+                {item.destination}
+              </span>
+            )}
+            <div style={{ color: 'var(--muted)', opacity: 0.7 }}>
+              <ChevronRight size={14} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── SORTABLE CONTENT ITEM (COMPACT ROW LIST VIEW) ─────────────────────────────
 function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
   const {
     attributes,
@@ -3216,6 +3818,7 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
       ref={setNodeRef}
       style={style}
       className={clsx('cd-content-item', isDragging && 'cd-dragging')}
+      onClick={() => onEdit(item)}
     >
       {!isTeacher && (
         <span
@@ -3229,7 +3832,7 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
         </span>
       )}
       <div className={`cd-content-icon ${item.content_type}`}><Icon size={14} /></div>
-      <p className="cd-content-title">{item.title}</p>
+      <p className="cd-content-title" title={item.title}>{formatTitleFromFilename(item.title)}</p>
       <span className={`cd-type-badge ${item.content_type}`}>{item.content_type}</span>
       {item.destination && (
         <span 
@@ -3263,7 +3866,7 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
       )}
       {item.is_premium && <span className="cd-premium-tag" title="Premium"><Lock size={12} color="#FCD34D" /></span>}
       {!isTeacher && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }} onClick={(e) => e.stopPropagation()}>
           <button onClick={() => onEdit(item)} className="cd-icon-btn edit" style={{ width: 28, height: 28 }} title="Edit"><Edit2 size={12} /></button>
           <button onClick={() => onDelete(item.id)} className="cd-icon-btn delete" style={{ width: 28, height: 28 }} title="Delete"><Trash2 size={12} /></button>
         </div>
@@ -3279,6 +3882,7 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
   );
   const [items, setItems] = useState([]);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [viewMode, setViewMode] = useState('grid'); // Default to square grid view!
 
   useEffect(() => {
     if (content) setItems(content);
@@ -3331,29 +3935,51 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
         </div>
 
         {items.length > 0 && (
-          <div className="cd-filter-pills">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'animation', label: 'Simulations' },
-              { id: 'note', label: 'PDFs' },
-              { id: 'video', label: 'Videos' },
-              { id: 'worksheet', label: 'Worksheets' },
-            ].map(p => (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div className="cd-filter-pills">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'animation', label: 'Simulations' },
+                { id: 'note', label: 'PDFs' },
+                { id: 'video', label: 'Videos' },
+                { id: 'worksheet', label: 'Worksheets' },
+              ].map(p => (
+                <button
+                  key={p.id}
+                  className={clsx('cd-filter-pill', filter === p.id && 'active')}
+                  onClick={() => onFilterChange(p.id)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {/* View Mode Toggle (Grid default vs List) */}
+            <div className="cd-view-toggle">
               <button
-                key={p.id}
-                className={clsx('cd-filter-pill', filter === p.id && 'active')}
-                onClick={() => onFilterChange(p.id)}
+                type="button"
+                className={clsx('cd-view-toggle-btn', viewMode === 'grid' && 'active')}
+                onClick={() => setViewMode('grid')}
+                title="Square Grid View"
               >
-                {p.label}
+                <LayoutGrid size={14} />
               </button>
-            ))}
+              <button
+                type="button"
+                className={clsx('cd-view-toggle-btn', viewMode === 'list' && 'active')}
+                onClick={() => setViewMode('list')}
+                title="List View"
+              >
+                <List size={14} />
+              </button>
+            </div>
           </div>
         )}
       </div>
 
       {loading && items.length === 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          {Array(2).fill(0).map((_, i) => <div key={i} className="cd-skel" style={{ height: 50, borderRadius: 14 }} />)}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1.25rem', marginTop: '0.85rem' }}>
+          {Array(4).fill(0).map((_, i) => <div key={i} className="cd-skel" style={{ height: 235, borderRadius: 20 }} />)}
         </div>
       ) : items.length === 0 ? (
         <div className="cd-empty">
@@ -3399,18 +4025,47 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
         </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={filteredItems.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-              {filteredItems.map((c) => (
-                <SortableContentItem
-                  key={c.id}
-                  item={c}
-                  isTeacher={isTeacher}
-                  onEdit={onEditContent}
-                  onDelete={onDeleteContent}
-                />
-              ))}
-            </div>
+          <SortableContext
+            items={filteredItems.map((c) => c.id)}
+            strategy={viewMode === 'grid' ? rectSortingStrategy : verticalListSortingStrategy}
+          >
+            {viewMode === 'grid' ? (
+              <div className="cd-material-grid">
+                {filteredItems.map((c) => (
+                  <SortableMaterialGridCard
+                    key={c.id}
+                    item={c}
+                    isTeacher={isTeacher}
+                    onEdit={onEditContent}
+                    onDelete={onDeleteContent}
+                  />
+                ))}
+
+                {!isTeacher && (
+                  <div className="cd-material-add-card" onClick={() => onQuickAdd('note')}>
+                    <div className="cd-material-add-icon">
+                      <Plus size={22} />
+                    </div>
+                    <div>
+                      <div className="cd-material-add-label">Add Material</div>
+                      <div className="cd-material-add-sub">Attach PDF, simulation, or video</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                {filteredItems.map((c) => (
+                  <SortableContentItem
+                    key={c.id}
+                    item={c}
+                    isTeacher={isTeacher}
+                    onEdit={onEditContent}
+                    onDelete={onDeleteContent}
+                  />
+                ))}
+              </div>
+            )}
           </SortableContext>
         </DndContext>
       )}
