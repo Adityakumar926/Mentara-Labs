@@ -609,42 +609,24 @@ export default function StudentsPage() {
                           </div>
                         </td>
 
-                        {/* Enrolled Stage */}
+                        {/* Enrolled Stage (Display Only) */}
                         <td>
-                          <div className="flex items-center gap-2">
-                            {s.class_name ? (
-                              <span className="sp-stage-badge">
-                                <Layers size={11} />
-                                {s.class_name}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-slate-500 font-medium italic">Not Selected</span>
-                            )}
-                            <button
-                              onClick={() => openEditModal(s)}
-                              className="p-1 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800/80 transition-all"
-                              title={`Assign stage for ${s.full_name}`}
-                            >
-                              <Edit3 size={12} />
-                            </button>
-                          </div>
+                          {s.class_name ? (
+                            <span className="sp-stage-badge">
+                              <Layers size={11} />
+                              {s.class_name}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-500 font-medium italic">Not Selected</span>
+                          )}
                         </td>
 
-                        {/* Account Role */}
+                        {/* Account Role (Display Only) */}
                         <td>
-                          <div className="flex items-center gap-2">
-                            <span className={`sp-role-badge ${s.role === 'admin' ? 'sp-role-admin' : s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
-                              {s.role === 'admin' ? <Crown size={12} /> : s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
-                              {s.role === 'admin' ? 'Admin' : s.role === 'teacher' ? 'Teacher' : 'Student'}
-                            </span>
-                            <button
-                              onClick={() => openEditModal(s)}
-                              className="p-1 rounded-lg text-slate-400 hover:text-purple-400 hover:bg-slate-800/80 transition-all"
-                              title={`Change role for ${s.full_name}`}
-                            >
-                              <Edit3 size={12} />
-                            </button>
-                          </div>
+                          <span className={`sp-role-badge ${s.role === 'admin' ? 'sp-role-admin' : s.role === 'teacher' ? 'sp-role-teacher' : 'sp-role-student'}`}>
+                            {s.role === 'admin' ? <Crown size={12} /> : s.role === 'teacher' ? <ShieldCheck size={12} /> : <GraduationCap size={12} />}
+                            {s.role === 'admin' ? 'Admin' : s.role === 'teacher' ? 'Teacher' : 'Student'}
+                          </span>
                         </td>
 
                         {/* Joined */}
