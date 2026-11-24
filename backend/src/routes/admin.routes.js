@@ -407,8 +407,10 @@ router.patch('/students/:id', async (req, res) => {
 
 router.delete('/students/:id', async (req, res) => {
   const db = require('../config/db');
-  const client = await db.connect();
+  const pool = db.pool || db;
+  let client;
   try {
+    client = await pool.connect();
     const userId = req.params.id;
     await client.query('BEGIN');
 
@@ -447,7 +449,7 @@ router.delete('/students/:id', async (req, res) => {
     console.error('Delete student error:', err);
     res.status(500).json({ success: false, message: err.message });
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
