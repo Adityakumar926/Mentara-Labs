@@ -5,7 +5,8 @@ import {
   FileText, Video, Sparkles, ChevronDown, ChevronRight, Lock,
   Eye, Code2, UploadCloud, CheckCircle2, Loader2,
   FilePlus, X, Image, FolderPlus, Layers, BookOpen,
-  Search, ArrowRight, Folder, Filter, Compass, LayoutGrid, List
+  Search, ArrowRight, Folder, Filter, Compass, LayoutGrid, List,
+  CheckSquare, Square, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -855,6 +856,168 @@ const CSS = `
     z-index: 50;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 24px var(--mat-glow, rgba(124, 58, 237, 0.4));
   }
+  .cd-material-card.cd-selected {
+    border-color: #A78BFA;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.45), 0 12px 28px rgba(124, 58, 237, 0.28);
+    background: linear-gradient(155deg, rgba(124, 58, 237, 0.22) 0%, rgba(15, 23, 42, 0.96) 100%);
+  }
+
+  .cd-material-select-box {
+    position: absolute;
+    top: 8px;
+    left: 36px;
+    z-index: 12;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.18s ease;
+  }
+  .cd-material-card:hover .cd-material-select-box,
+  .cd-material-select-box.visible,
+  .cd-material-select-box.checked {
+    opacity: 1;
+  }
+  .cd-material-select-box.select-mode {
+    left: 8px;
+    opacity: 1;
+  }
+  .cd-material-select-box:hover {
+    border-color: #A78BFA;
+    background: rgba(124, 58, 237, 0.35);
+    transform: scale(1.06);
+  }
+  .cd-material-select-box.checked {
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    border-color: #C4B5FD;
+    box-shadow: 0 2px 10px rgba(124, 58, 237, 0.45);
+  }
+
+  /* List row selection styles */
+  .cd-content-item.cd-selected {
+    background: rgba(124, 58, 237, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.55) !important;
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35);
+  }
+  .cd-list-select-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .cd-list-select-box:hover {
+    border-color: #A78BFA;
+    background: rgba(124, 58, 237, 0.25);
+  }
+  .cd-list-select-box.checked {
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    border-color: #C4B5FD;
+  }
+
+  /* Select Mode Toggle Button */
+  .cd-select-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.78rem;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #CBD5E1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .cd-select-toggle-btn:hover {
+    border-color: rgba(167, 139, 250, 0.5);
+    background: rgba(124, 58, 237, 0.15);
+    color: #FFFFFF;
+  }
+  .cd-select-toggle-btn.active {
+    background: rgba(124, 58, 237, 0.25);
+    border-color: rgba(167, 139, 250, 0.6);
+    color: #E9D5FF;
+    box-shadow: 0 0 12px rgba(124, 58, 237, 0.25);
+  }
+
+  /* Bulk Selection Action Bar */
+  .cd-bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+    padding: 0.65rem 1rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.16) 0%, rgba(239, 68, 68, 0.08) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.32);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .cd-bulk-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.28);
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    color: #EDE9FE;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .cd-bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+  }
+  .cd-bulk-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+  .cd-bulk-btn.danger {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    border-color: rgba(252, 165, 165, 0.4);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  }
+  .cd-bulk-btn.danger:hover:not(:disabled) {
+    background: linear-gradient(135deg, #F87171 0%, #EF4444 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.45);
+  }
+  .cd-bulk-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 
   .cd-material-preview-stage {
     position: relative;
@@ -1267,6 +1430,46 @@ const CSS = `
     color: #7C3AED;
     border-color: #CBD5E1;
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  html.light .cd-material-card.cd-selected, .light .cd-material-card.cd-selected {
+    background: #F5F3FF;
+    border-color: #7C3AED;
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3), 0 8px 20px rgba(124, 58, 237, 0.12);
+  }
+  html.light .cd-material-select-box:not(.checked), .light .cd-material-select-box:not(.checked),
+  html.light .cd-list-select-box:not(.checked), .light .cd-list-select-box:not(.checked) {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: #94A3B8;
+    color: #475569;
+  }
+  html.light .cd-select-toggle-btn, .light .cd-select-toggle-btn {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    color: #334155;
+  }
+  html.light .cd-select-toggle-btn.active, .light .cd-select-toggle-btn.active {
+    background: #F5F3FF;
+    border-color: #7C3AED;
+    color: #6D28D9;
+  }
+  html.light .cd-bulk-bar, .light .cd-bulk-bar {
+    background: linear-gradient(135deg, #F5F3FF 0%, #FEF2F2 100%);
+    border-color: #C4B5FD;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.1);
+  }
+  html.light .cd-bulk-count-pill, .light .cd-bulk-count-pill {
+    background: #EDE9FE;
+    border-color: #C4B5FD;
+    color: #5B21B6;
+  }
+  html.light .cd-bulk-btn:not(.danger), .light .cd-bulk-btn:not(.danger) {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    color: #334155;
+  }
+  html.light .cd-content-item.cd-selected, .light .cd-content-item.cd-selected {
+    background: #F5F3FF !important;
+    border-color: #7C3AED !important;
   }
 `;
 
@@ -1807,6 +2010,8 @@ export default function CurriculumDetail() {
   const [batchProgress, setBatchProgress] = useState({ current: 0, total: 0 });
   const batchFileInputRef = useRef(null);
   const [deleteContentId, setDeleteContentId] = useState(null);
+  const [bulkDeleteIds, setBulkDeleteIds] = useState([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   
   const [animTab, setAnimTab] = useState('html');
 
@@ -1926,6 +2131,22 @@ export default function CurriculumDetail() {
     onSuccess: () => { setDeleteContentId(null); triggerContentRefetch(); },
     successMsg: 'Content deleted',
   });
+
+  const handleConfirmBulkDelete = async () => {
+    if (!bulkDeleteIds.length || bulkDeleting) return;
+    setBulkDeleting(true);
+    try {
+      const res = await adminApi.bulkDeleteContent(bulkDeleteIds);
+      const count = res?.data?.deletedCount ?? bulkDeleteIds.length;
+      toast.success(`${count} material${count === 1 ? '' : 's'} deleted successfully`);
+      setBulkDeleteIds([]);
+      triggerContentRefetch();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to delete selected materials');
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
 
   // ── Multi-File Batch Queue Handlers ──────────────────────────────────────────
   const handleFilesAdded = (fileList) => {
@@ -2732,6 +2953,7 @@ export default function CurriculumDetail() {
                   contentRefreshKey={contentRefreshKey}
                   onEditContent={(c) => openEditContent(subjectMaterialsTopic.id, c)}
                   onDeleteContent={(cId) => setDeleteContentId(cId)}
+                  onBulkDeleteContent={(ids) => setBulkDeleteIds(ids)}
                   onQuickAdd={(type) => openAddSubjectContent(activeSubject.id, type)}
                   isTeacher={isTeacher}
                   filter={materialFilter}
@@ -2854,6 +3076,7 @@ export default function CurriculumDetail() {
               contentRefreshKey={contentRefreshKey}
               onEditContent={(c) => openEditContent(activeTopic.id, c)}
               onDeleteContent={(cId) => setDeleteContentId(cId)}
+              onBulkDeleteContent={(ids) => setBulkDeleteIds(ids)}
               onQuickAdd={(type) => openAddContent(activeTopic.id, type)}
               isTeacher={isTeacher}
               filter={materialFilter}
@@ -3450,16 +3673,36 @@ export default function CurriculumDetail() {
         onClose={() => setDeleteContentId(null)}
         onConfirm={() => deleteContent(deleteContentId)}
         title="Delete Content"
-        message="Are you sure you want to delete this material?"
-        confirmVariant="danger"
+        description="Are you sure you want to delete this material? This action cannot be undone."
+        danger
       />
+
+      {/* Bulk Delete Materials Confirmation Modal */}
+      <Modal
+        open={bulkDeleteIds.length > 0}
+        onClose={() => { if (!bulkDeleting) setBulkDeleteIds([]); }}
+        title={`Delete ${bulkDeleteIds.length} Selected Material${bulkDeleteIds.length === 1 ? '' : 's'}`}
+        size="sm"
+      >
+        <p className="ui-confirm-desc" style={{ marginBottom: '1.25rem' }}>
+          Are you sure you want to permanently delete <strong>{bulkDeleteIds.length}</strong> selected material{bulkDeleteIds.length === 1 ? '' : 's'} and their uploaded files? This action cannot be undone.
+        </p>
+        <div className="ui-confirm-actions">
+          <Button variant="ghost" disabled={bulkDeleting} onClick={() => setBulkDeleteIds([])}>
+            Cancel
+          </Button>
+          <Button variant="danger" loading={bulkDeleting} onClick={handleConfirmBulkDelete}>
+            Delete {bulkDeleteIds.length} Material{bulkDeleteIds.length === 1 ? '' : 's'}
+          </Button>
+        </div>
+      </Modal>
 
     </PageWrapper>
   );
 }
 
 // ── SQUARE MATERIAL GRID CARD (HUMAN-DESIGNED & TACTILE) ────────────────────
-function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
+function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete, selectMode, isSelected, onToggleSelect }) {
   const {
     attributes,
     listeners,
@@ -3467,7 +3710,7 @@ function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id, disabled: isTeacher });
+  } = useSortable({ id: item.id, disabled: isTeacher || selectMode });
 
   const style = {
     transform: DndCSS.Transform.toString(transform),
@@ -3537,13 +3780,19 @@ function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
         '--mat-bdr': typeMeta.cardBorder,
         '--mat-stage-bg': typeMeta.stageBg,
       }}
-      className={clsx('cd-material-card group', isDragging && 'cd-dragging')}
-      onClick={() => onEdit(item)}
+      className={clsx('cd-material-card group', isDragging && 'cd-dragging', isSelected && 'cd-selected')}
+      onClick={() => {
+        if (!isTeacher && selectMode) {
+          onToggleSelect(item.id);
+        } else {
+          onEdit(item);
+        }
+      }}
     >
       {/* Top Preview Stage */}
       <div className="cd-material-preview-stage">
-        {/* Drag Handle on Top Left */}
-        {!isTeacher && (
+        {/* Drag Handle on Top Left (hidden while in select mode) */}
+        {!isTeacher && !selectMode && (
           <span
             className="cd-material-drag-pill"
             {...attributes}
@@ -3553,6 +3802,26 @@ function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
           >
             <GripVertical size={13} />
           </span>
+        )}
+
+        {/* Multi-select Checkbox */}
+        {!isTeacher && (
+          <button
+            type="button"
+            className={clsx(
+              'cd-material-select-box',
+              selectMode && 'select-mode',
+              isSelected && 'checked visible'
+            )}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect(item.id);
+            }}
+            title={isSelected ? 'Deselect material' : 'Select material'}
+            aria-label={isSelected ? 'Deselect material' : 'Select material'}
+          >
+            {isSelected && <Check size={14} strokeWidth={3} />}
+          </button>
         )}
 
         {/* Action Buttons on Top Right */}
@@ -3795,7 +4064,7 @@ function SortableMaterialGridCard({ item, isTeacher, onEdit, onDelete }) {
 }
 
 // ── SORTABLE CONTENT ITEM (COMPACT ROW LIST VIEW) ─────────────────────────────
-function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
+function SortableContentItem({ item, isTeacher, onEdit, onDelete, selectMode, isSelected, onToggleSelect }) {
   const {
     attributes,
     listeners,
@@ -3803,7 +4072,7 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id, disabled: isTeacher });
+  } = useSortable({ id: item.id, disabled: isTeacher || selectMode });
 
   const style = {
     transform: DndCSS.Transform.toString(transform),
@@ -3817,10 +4086,30 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
     <div
       ref={setNodeRef}
       style={style}
-      className={clsx('cd-content-item', isDragging && 'cd-dragging')}
-      onClick={() => onEdit(item)}
+      className={clsx('cd-content-item', isDragging && 'cd-dragging', isSelected && 'cd-selected')}
+      onClick={() => {
+        if (!isTeacher && selectMode) {
+          onToggleSelect(item.id);
+        } else {
+          onEdit(item);
+        }
+      }}
     >
       {!isTeacher && (
+        <button
+          type="button"
+          className={clsx('cd-list-select-box', isSelected && 'checked')}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSelect(item.id);
+          }}
+          title={isSelected ? 'Deselect material' : 'Select material'}
+          aria-label={isSelected ? 'Deselect material' : 'Select material'}
+        >
+          {isSelected && <Check size={12} strokeWidth={3} />}
+        </button>
+      )}
+      {!isTeacher && !selectMode && (
         <span
           className="cd-content-drag-handle"
           {...attributes}
@@ -3876,17 +4165,25 @@ function SortableContentItem({ item, isTeacher, onEdit, onDelete }) {
 }
 
 // ── TOPIC CONTENT PANEL (STUDIO) ──────────────────────────────────────────────
-function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDeleteContent, onQuickAdd, isTeacher, filter, onFilterChange }) {
+function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDeleteContent, onBulkDeleteContent, onQuickAdd, isTeacher, filter, onFilterChange }) {
   const { data: content, loading } = useApi(
     () => adminApi.getSubjectContent(topicId), null, [topicId, contentRefreshKey]
   );
   const [items, setItems] = useState([]);
   const [savingOrder, setSavingOrder] = useState(false);
   const [viewMode, setViewMode] = useState('grid'); // Default to square grid view!
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
 
   useEffect(() => {
     if (content) setItems(content);
   }, [content]);
+
+  // Clear selection when switching topics or after refresh/deletion
+  useEffect(() => {
+    setSelectedIds(new Set());
+    setSelectMode(false);
+  }, [topicId, contentRefreshKey]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -3924,6 +4221,46 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
     return items.filter(c => c.content_type === filter);
   }, [items, filter]);
 
+  const toggleSelectItem = useCallback((itemId) => {
+    setSelectMode(true);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) {
+        next.delete(itemId);
+      } else {
+        next.add(itemId);
+      }
+      return next;
+    });
+  }, []);
+
+  const allVisibleSelected = useMemo(() => {
+    if (filteredItems.length === 0) return false;
+    return filteredItems.every((c) => selectedIds.has(c.id));
+  }, [filteredItems, selectedIds]);
+
+  const handleToggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        filteredItems.forEach((c) => next.delete(c.id));
+        return next;
+      });
+    } else {
+      setSelectMode(true);
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        filteredItems.forEach((c) => next.add(c.id));
+        return next;
+      });
+    }
+  };
+
+  const handleExitSelectMode = () => {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+  };
+
   return (
     <div style={{ marginTop: '0.5rem' }}>
       <div className="cd-materials-header">
@@ -3954,6 +4291,25 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
               ))}
             </div>
 
+            {/* Select Multiple Toggle (Admin only) */}
+            {!isTeacher && (
+              <button
+                type="button"
+                className={clsx('cd-select-toggle-btn', selectMode && 'active')}
+                onClick={() => {
+                  if (selectMode) {
+                    handleExitSelectMode();
+                  } else {
+                    setSelectMode(true);
+                  }
+                }}
+                title="Select multiple materials to delete at once"
+              >
+                <CheckSquare size={14} />
+                {selectMode ? 'Done' : 'Select'}
+              </button>
+            )}
+
             {/* View Mode Toggle (Grid default vs List) */}
             <div className="cd-view-toggle">
               <button
@@ -3976,6 +4332,54 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
           </div>
         )}
       </div>
+
+      {/* Bulk Selection Action Bar */}
+      {!isTeacher && items.length > 0 && (selectMode || selectedIds.size > 0) && (
+        <div className="cd-bulk-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <span className="cd-bulk-count-pill">
+              <CheckSquare size={13} />
+              {selectedIds.size} selected
+            </span>
+            <button
+              type="button"
+              className="cd-bulk-btn"
+              onClick={handleToggleSelectAll}
+              disabled={filteredItems.length === 0}
+            >
+              {allVisibleSelected ? (
+                <>
+                  <Square size={13} /> Deselect All ({filteredItems.length})
+                </>
+              ) : (
+                <>
+                  <CheckSquare size={13} /> Select All ({filteredItems.length})
+                </>
+              )}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="cd-bulk-btn danger"
+              disabled={selectedIds.size === 0}
+              onClick={() => onBulkDeleteContent && onBulkDeleteContent(Array.from(selectedIds))}
+            >
+              <Trash2 size={13} />
+              Delete Selected ({selectedIds.size})
+            </button>
+            <button
+              type="button"
+              className="cd-bulk-btn"
+              onClick={handleExitSelectMode}
+            >
+              <X size={13} />
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {loading && items.length === 0 ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1.25rem', marginTop: '0.85rem' }}>
@@ -4038,10 +4442,13 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
                     isTeacher={isTeacher}
                     onEdit={onEditContent}
                     onDelete={onDeleteContent}
+                    selectMode={selectMode}
+                    isSelected={selectedIds.has(c.id)}
+                    onToggleSelect={toggleSelectItem}
                   />
                 ))}
 
-                {!isTeacher && (
+                {!isTeacher && !selectMode && (
                   <div className="cd-material-add-card" onClick={() => onQuickAdd('note')}>
                     <div className="cd-material-add-icon">
                       <Plus size={22} />
@@ -4062,6 +4469,9 @@ function TopicContentPanel({ topicId, contentRefreshKey, onEditContent, onDelete
                     isTeacher={isTeacher}
                     onEdit={onEditContent}
                     onDelete={onDeleteContent}
+                    selectMode={selectMode}
+                    isSelected={selectedIds.has(c.id)}
+                    onToggleSelect={toggleSelectItem}
                   />
                 ))}
               </div>

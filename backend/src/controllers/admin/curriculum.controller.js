@@ -679,6 +679,45 @@ exports.updateContent = async (req, res) => {
 
 // ─── CONTENT — DELETE ─────────────────────────────────────────────────────────
 
+const cleanupContentStorage = async (item) => {
+  if (!item) return;
+
+  if (item.content_type === 'note' && item.file_url) {
+    try {
+      if (item.file_url.includes('cloudinary')) {
+        const match = item.file_url.match(/\/upload\/(?:v\d+\/)?([^\s?]+)$/);
+        if (match) {
+          const cloudinaryService = require('../../services/cloudinary.service');
+          await cloudinaryService.deleteImage(match[1], { resource_type: 'raw' });
+        }
+      } else {
+        const b2Service = require('../../services/b2.service');
+        const key = new URL(item.file_url).pathname.slice(1);
+        await b2Service.deleteFile(key);
+      }
+    } catch (_) { /* Non-fatal */ }
+  }
+
+  if (item.content_type === 'worksheet' && item.file_url) {
+    try {
+      if (item.file_url.includes('cloudinary')) {
+        const match = item.file_url.match(/\/upload\/(?:v\d+\/)?([^\s?.]+)(?:\.[a-z0-9]+)?$/i);
+        if (match) {
+          const cloudinaryService = require('../../services/cloudinary.service');
+          await cloudinaryService.deleteImage(match[1]);
+        }
+      }
+    } catch (_) { /* Non-fatal */ }
+  }
+
+  if (item.content_type === 'video' && item.mux_asset_id) {
+    try {
+      const muxService = require('../../services/mux.service');
+      await muxService.deleteAsset(item.mux_asset_id);
+    } catch (_) { /* Non-fatal */ }
+  }
+};
+
 exports.deleteContent = async (req, res) => {
   try {
     const { rows: existing } = await db.query(
@@ -686,40 +725,7 @@ exports.deleteContent = async (req, res) => {
       [req.params.id]
     );
 
-    if (existing[0]?.content_type === 'note' && existing[0]?.file_url) {
-      try {
-        if (existing[0].file_url.includes('cloudinary')) {
-          const match = existing[0].file_url.match(/\/upload\/(?:v\d+\/)?([^\s?]+)$/);
-          if (match) {
-            const cloudinaryService = require('../../services/cloudinary.service');
-            await cloudinaryService.deleteImage(match[1], { resource_type: 'raw' });
-          }
-        } else {
-          const b2Service = require('../../services/b2.service');
-          const key = new URL(existing[0].file_url).pathname.slice(1);
-          await b2Service.deleteFile(key);
-        }
-      } catch (_) { /* Non-fatal */ }
-    }
-
-    if (existing[0]?.content_type === 'worksheet' && existing[0]?.file_url) {
-      try {
-        if (existing[0].file_url.includes('cloudinary')) {
-          const match = existing[0].file_url.match(/\/upload\/(?:v\d+\/)?([^\s?.]+)(?:\.[a-z0-9]+)?$/i);
-          if (match) {
-            const cloudinaryService = require('../../services/cloudinary.service');
-            await cloudinaryService.deleteImage(match[1]);
-          }
-        }
-      } catch (_) { /* Non-fatal */ }
-    }
-
-    if (existing[0]?.content_type === 'video' && existing[0]?.mux_asset_id) {
-      try {
-        const muxService = require('../../services/mux.service');
-        await muxService.deleteAsset(existing[0].mux_asset_id);
-      } catch (_) { /* Non-fatal */ }
-    }
+    await cleanupContentStorage(existing[0]);
 
     const { rowCount } = await db.query(
       'DELETE FROM content WHERE id = $1', [req.params.id]
@@ -727,6 +733,43 @@ exports.deleteContent = async (req, res) => {
     if (!rowCount) return res.status(404).json({ success: false, message: 'Content not found' });
     res.json({ success: true, message: 'Content deleted' });
   } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.bulkDeleteContent = async (req, res) => {
+  try {
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'ids must be a non-empty array' });
+    }
+
+    const uniqueIds = [...new Set(ids.filter(Boolean))];
+    if (uniqueIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'No valid content IDs provided' });
+    }
+
+    const { rows: existing } = await db.query(
+      `SELECT id, content_type, file_url, mux_asset_id FROM content WHERE id = ANY($1)`,
+      [uniqueIds]
+    );
+
+    if (existing.length > 0) {
+      await Promise.allSettled(existing.map((item) => cleanupContentStorage(item)));
+    }
+
+    const { rowCount } = await db.query(
+      'DELETE FROM content WHERE id = ANY($1)',
+      [uniqueIds]
+    );
+
+    res.json({
+      success: true,
+      deletedCount: rowCount,
+      message: `${rowCount} material${rowCount === 1 ? '' : 's'} deleted`,
+    });
+  } catch (err) {
+    console.error('bulkDeleteContent error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 };

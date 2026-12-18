@@ -83,8 +83,9 @@ router.post(
   currCtrl.addContent
 );
 
-router.put('/content/:id',    currCtrl.updateContent);
-router.delete('/content/:id', currCtrl.deleteContent);
+router.put('/content/:id',         currCtrl.updateContent);
+router.delete('/content/:id',      currCtrl.deleteContent);
+router.post('/content/bulk-delete', currCtrl.bulkDeleteContent);
 
 // Notes (PDF) → Cloudinary
 router.post(
