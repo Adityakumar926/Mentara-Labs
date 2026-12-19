@@ -113,12 +113,12 @@ exports.verifySmtp = async (req, res) => {
     res.json({
       success: true,
       data: result,
-      message: `SMTP connection verified (${result.host} as ${result.user})`,
+      message: result.label || 'Email connection verified!',
     });
   } catch (err) {
     res.status(400).json({
       success: false,
-      message: `SMTP verification failed: ${err.message}`,
+      message: `Verification failed: ${err.message}`,
     });
   }
 };

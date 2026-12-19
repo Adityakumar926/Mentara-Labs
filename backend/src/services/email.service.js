@@ -73,6 +73,9 @@ async function getSettings({ includeSecret = false } = {}) {
   const merged = { ...DEFAULT_SETTINGS };
 
   // .env fallbacks
+  if (process.env.EMAIL_DELIVERY_MODE) merged.delivery_mode = process.env.EMAIL_DELIVERY_MODE;
+  if (process.env.BREVO_API_KEY) merged.brevo_api_key = process.env.BREVO_API_KEY;
+  if (process.env.RESEND_API_KEY) merged.resend_api_key = process.env.RESEND_API_KEY;
   if (process.env.SMTP_HOST) merged.smtp_host = process.env.SMTP_HOST;
   if (process.env.SMTP_PORT) merged.smtp_port = String(process.env.SMTP_PORT);
   if (process.env.SMTP_SECURE !== undefined) merged.smtp_secure = String(process.env.SMTP_SECURE);
@@ -90,6 +93,8 @@ async function getSettings({ includeSecret = false } = {}) {
         [
           'smtp_user',
           'smtp_pass',
+          'brevo_api_key',
+          'resend_api_key',
           'from_email',
           'reply_to',
           'brand_logo_url',
@@ -100,8 +105,7 @@ async function getSettings({ includeSecret = false } = {}) {
           'weekly_last_sent_key',
         ].includes(r.key)
       ) {
-        // Keep .env fallback only if DB value is empty for smtp_user/smtp_pass
-        if (r.key !== 'smtp_user' && r.key !== 'smtp_pass') {
+        if (!['smtp_user', 'smtp_pass', 'brevo_api_key', 'resend_api_key'].includes(r.key)) {
           merged[r.key] = r.value;
         }
       }
@@ -110,38 +114,66 @@ async function getSettings({ includeSecret = false } = {}) {
     console.warn('[Email Service] Could not load email_settings from DB:', err.message);
   }
 
-  const smtpConfigured = Boolean(merged.smtp_host && merged.smtp_user && merged.smtp_pass);
+  const mode = merged.delivery_mode || 'smtp';
+  const senderEmail = String(merged.from_email || merged.smtp_user || '').trim();
+  let isConfigured = false;
+  if (mode === 'brevo_api') {
+    isConfigured = Boolean(merged.brevo_api_key && senderEmail);
+  } else if (mode === 'resend_api') {
+    isConfigured = Boolean(merged.resend_api_key && senderEmail);
+  } else {
+    isConfigured = Boolean(merged.smtp_host && merged.smtp_user && merged.smtp_pass);
+  }
+
+  const meta = {
+    smtp_pass_configured: Boolean(merged.smtp_pass),
+    brevo_api_key_configured: Boolean(merged.brevo_api_key),
+    resend_api_key_configured: Boolean(merged.resend_api_key),
+    smtp_configured: isConfigured,
+  };
 
   if (!includeSecret) {
     return {
       ...merged,
       smtp_pass: '',
-      smtp_pass_configured: Boolean(merged.smtp_pass),
-      smtp_configured: smtpConfigured,
+      brevo_api_key: '',
+      resend_api_key: '',
+      ...meta,
     };
   }
 
   return {
     ...merged,
-    smtp_pass_configured: Boolean(merged.smtp_pass),
-    smtp_configured: smtpConfigured,
+    ...meta,
   };
 }
 
 async function saveSettings(updates = {}) {
   if (!updates || typeof updates !== 'object') return getSettings();
 
+  const ignoredKeys = new Set([
+    'smtp_pass_configured',
+    'brevo_api_key_configured',
+    'resend_api_key_configured',
+    'smtp_configured',
+  ]);
+  const secretKeys = new Set(['smtp_pass', 'brevo_api_key', 'resend_api_key']);
+
   const entries = Object.entries(updates).filter(
-    ([key, val]) =>
-      val !== undefined &&
-      key !== 'smtp_pass_configured' &&
-      key !== 'smtp_configured'
+    ([key, val]) => val !== undefined && !ignoredKeys.has(key)
   );
 
   for (const [key, rawVal] of entries) {
-    // Do not wipe stored smtp_pass if the frontend sends an empty string
-    if (key === 'smtp_pass' && String(rawVal || '').trim() === '') {
+    // Do not wipe stored secrets if the frontend sends an empty string
+    if (secretKeys.has(key) && String(rawVal || '').trim() === '') {
       continue;
+    }
+    // Never overwrite a live production api_base_url with localhost
+    if (key === 'api_base_url' && String(rawVal || '').includes('localhost')) {
+      const { rows } = await db.query("SELECT value FROM email_settings WHERE key = 'api_base_url'");
+      if (rows[0]?.value && !rows[0].value.includes('localhost')) {
+        continue;
+      }
     }
     await db.query(
       `INSERT INTO email_settings (key, value, updated_at)
@@ -154,7 +186,7 @@ async function saveSettings(updates = {}) {
   return getSettings();
 }
 
-// ─── SMTP TRANSPORTER ─────────────────────────────────────────────────────────
+// ─── TRANSPORTS (BREVO HTTP API · RESEND HTTP API · NODEMAILER SMTP) ──────────
 
 function createTransporter(settings) {
   const host = String(settings.smtp_host || '').trim();
@@ -164,13 +196,14 @@ function createTransporter(settings) {
   const pass = String(settings.smtp_pass || '');
 
   if (!host || !user || !pass) {
-    throw new Error('SMTP is not configured yet. Please set SMTP Host, Email Username, and App Password in SMTP Settings.');
+    throw new Error('SMTP is not configured yet. Please set SMTP Host, Email Username, and App Password in Settings.');
   }
 
   return nodemailer.createTransport({
     host,
     port,
     secure,
+    family: 4,
     auth: { user, pass },
     connectionTimeout: 15000,
     greetingTimeout: 15000,
@@ -184,6 +217,102 @@ function getFromHeader(settings) {
   return fromName ? `"${fromName.replace(/"/g, '')}" <${fromEmail}>` : fromEmail;
 }
 
+async function sendViaBrevoApi({ settings, to, toName, subject, html, text }) {
+  const apiKey = String(settings.brevo_api_key || '').trim();
+  const senderEmail = String(settings.from_email || settings.smtp_user || '').trim();
+  const senderName = String(settings.from_name || settings.brand_name || 'Mentara Learning').trim();
+
+  if (!apiKey) throw new Error('Brevo API Key is not configured yet.');
+  if (!senderEmail) throw new Error('Verified From Email Address is required for Brevo HTTP API.');
+
+  const payload = {
+    sender: { name: senderName, email: senderEmail },
+    to: [{ email: to, ...(toName ? { name: toName } : {}) }],
+    subject,
+    htmlContent: html,
+    ...(text ? { textContent: text } : {}),
+    ...(settings.reply_to && String(settings.reply_to).trim()
+      ? { replyTo: { email: String(settings.reply_to).trim(), name: senderName } }
+      : {}),
+  };
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': apiKey,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || data?.code || `Brevo API error (${res.status})`);
+  }
+
+  return { messageId: data.messageId || `brevo-${Date.now()}` };
+}
+
+async function sendViaResendApi({ settings, to, subject, html, text }) {
+  const apiKey = String(settings.resend_api_key || '').trim();
+  const fromHeader = getFromHeader(settings);
+
+  if (!apiKey) throw new Error('Resend API Key is not configured yet.');
+  if (!fromHeader || !fromHeader.includes('@')) {
+    throw new Error('Verified From Email Address is required for Resend HTTP API.');
+  }
+
+  const payload = {
+    from: fromHeader,
+    to: [to],
+    subject,
+    html,
+    ...(text ? { text } : {}),
+    ...(settings.reply_to && String(settings.reply_to).trim()
+      ? { reply_to: String(settings.reply_to).trim() }
+      : {}),
+  };
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || data?.name || `Resend API error (${res.status})`);
+  }
+
+  return { messageId: data.id || `resend-${Date.now()}` };
+}
+
+async function sendEmailMessage({ settings, to, toName = '', subject, html, text = '', transporter = null }) {
+  const mode = settings.delivery_mode || 'smtp';
+
+  if (mode === 'brevo_api') {
+    return sendViaBrevoApi({ settings, to, toName, subject, html, text });
+  }
+  if (mode === 'resend_api') {
+    return sendViaResendApi({ settings, to, subject, html, text });
+  }
+
+  const activeTransporter = transporter || createTransporter(settings);
+  const info = await activeTransporter.sendMail({
+    from: getFromHeader(settings),
+    to,
+    replyTo: settings.reply_to || undefined,
+    subject,
+    html,
+    text,
+  });
+  return { messageId: info.messageId };
+}
+
 async function verifySmtpConnection(overrideSettings = null) {
   const current = await getSettings({ includeSecret: true });
   const merged = overrideSettings
@@ -194,12 +323,99 @@ async function verifySmtpConnection(overrideSettings = null) {
           overrideSettings.smtp_pass && String(overrideSettings.smtp_pass).trim()
             ? overrideSettings.smtp_pass
             : current.smtp_pass,
+        brevo_api_key:
+          overrideSettings.brevo_api_key && String(overrideSettings.brevo_api_key).trim()
+            ? overrideSettings.brevo_api_key
+            : current.brevo_api_key,
+        resend_api_key:
+          overrideSettings.resend_api_key && String(overrideSettings.resend_api_key).trim()
+            ? overrideSettings.resend_api_key
+            : current.resend_api_key,
       }
     : current;
 
+  const mode = merged.delivery_mode || 'smtp';
+
+  if (mode === 'brevo_api') {
+    const apiKey = String(merged.brevo_api_key || '').trim();
+    const senderEmail = String(merged.from_email || merged.smtp_user || '').trim();
+    if (!apiKey) throw new Error('Please enter your Brevo API Key (xkeysib-...)');
+    if (!senderEmail || !senderEmail.includes('@')) {
+      throw new Error('Please enter your verified From Email Address');
+    }
+
+    // Try /v3/account first; restricted Transactional-only keys may return 403 there, so fallback to transactional events endpoint
+    const accRes = await fetch('https://api.brevo.com/v3/account', {
+      headers: { accept: 'application/json', 'api-key': apiKey },
+    });
+    if (accRes.ok) {
+      const acc = await accRes.json().catch(() => ({}));
+      return {
+        ok: true,
+        mode: 'brevo_api',
+        label: `Brevo HTTP API connected (${acc.email || senderEmail})`,
+      };
+    }
+    if (accRes.status === 401) {
+      throw new Error('Invalid Brevo API key. Please check your xkeysib-... key.');
+    }
+
+    // Fallback check for restricted keys with Transactional email = All
+    const txRes = await fetch('https://api.brevo.com/v3/smtp/statistics/events?limit=1', {
+      headers: { accept: 'application/json', 'api-key': apiKey },
+    });
+    if (txRes.ok) {
+      return {
+        ok: true,
+        mode: 'brevo_api',
+        label: `Brevo Transactional HTTP API verified (Sender: ${senderEmail})`,
+      };
+    }
+    const txErr = await txRes.json().catch(() => ({}));
+    throw new Error(txErr?.message || `Brevo verification failed (HTTP ${txRes.status})`);
+  }
+
+  if (mode === 'resend_api') {
+    const apiKey = String(merged.resend_api_key || '').trim();
+    const senderEmail = String(merged.from_email || merged.smtp_user || '').trim();
+    if (!apiKey) throw new Error('Please enter your Resend API Key (re_...)');
+    if (!senderEmail || !senderEmail.includes('@')) {
+      throw new Error('Please enter your verified From Email Address');
+    }
+
+    const res = await fetch('https://api.resend.com/domains', {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (res.ok || res.status === 403) {
+      // 403 can happen on sending-only keys (still valid auth; 401 means invalid key)
+      return {
+        ok: true,
+        mode: 'resend_api',
+        label: `Resend HTTP API connected (Sender: ${senderEmail})`,
+      };
+    }
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData?.message || `Resend verification failed (HTTP ${res.status})`);
+  }
+
   const transporter = createTransporter(merged);
-  await transporter.verify();
-  return { ok: true, host: merged.smtp_host, user: merged.smtp_user };
+  try {
+    await transporter.verify();
+    return {
+      ok: true,
+      mode: 'smtp',
+      host: merged.smtp_host,
+      user: merged.smtp_user,
+      label: `SMTP connection verified (${merged.smtp_host} as ${merged.smtp_user})`,
+    };
+  } catch (err) {
+    if (String(err.message || '').toLowerCase().includes('timeout')) {
+      throw new Error(
+        `${err.message}. Note: Render Free Tier blocks outbound SMTP ports (465/587) — switch Delivery Method above to "Brevo HTTP API" or "Resend HTTP API" for instant HTTPS delivery.`
+      );
+    }
+    throw err;
+  }
 }
 
 // ─── AUDIENCE TARGETING ───────────────────────────────────────────────────────
@@ -306,7 +522,7 @@ async function sendTestEmail({
   apiBaseUrl = '',
 }) {
   const settings = await getSettings({ includeSecret: true });
-  const transporter = createTransporter(settings);
+  const transporter = (settings.delivery_mode || 'smtp') === 'smtp' ? createTransporter(settings) : null;
 
   let sampleUser = null;
   if (previewUserId) {
@@ -354,10 +570,11 @@ async function sendTestEmail({
     unsubscribeUrl: unsubUrl,
   });
 
-  const info = await transporter.sendMail({
-    from: getFromHeader(settings),
+  const info = await sendEmailMessage({
+    settings,
+    transporter,
     to: toEmail,
-    replyTo: settings.reply_to || undefined,
+    toName: sampleUser.full_name || '',
     subject: rendered.subject,
     html: rendered.html,
     text: rendered.text,
@@ -387,7 +604,7 @@ async function dispatchCampaign({
   respectUnsubscribe = true,
 }) {
   const settings = await getSettings({ includeSecret: true });
-  const transporter = createTransporter(settings);
+  const transporter = (settings.delivery_mode || 'smtp') === 'smtp' ? createTransporter(settings) : null;
 
   const recipients = Array.isArray(recipientsOverride)
     ? recipientsOverride
@@ -450,10 +667,11 @@ async function dispatchCampaign({
     });
 
     try {
-      await transporter.sendMail({
-        from: getFromHeader(settings),
+      await sendEmailMessage({
+        settings,
+        transporter,
         to: user.email,
-        replyTo: settings.reply_to || undefined,
+        toName: user.full_name || '',
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,
@@ -495,7 +713,7 @@ async function dispatchCampaign({
 
 async function retryFailedCampaign(campaignId) {
   const settings = await getSettings({ includeSecret: true });
-  const transporter = createTransporter(settings);
+  const transporter = (settings.delivery_mode || 'smtp') === 'smtp' ? createTransporter(settings) : null;
 
   const { rows: failedLogs } = await db.query(
     `SELECT * FROM email_logs WHERE campaign_id = $1 AND status = 'failed'`,
@@ -513,10 +731,11 @@ async function retryFailedCampaign(campaignId) {
   for (let i = 0; i < failedLogs.length; i++) {
     const log = failedLogs[i];
     try {
-      await transporter.sendMail({
-        from: getFromHeader(settings),
+      await sendEmailMessage({
+        settings,
+        transporter,
         to: log.recipient_email,
-        replyTo: settings.reply_to || undefined,
+        toName: log.recipient_name || '',
         subject: log.subject,
         html: log.rendered_html || `<p>${log.subject}</p>`,
       });

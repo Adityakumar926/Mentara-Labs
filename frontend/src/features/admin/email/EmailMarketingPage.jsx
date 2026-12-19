@@ -550,15 +550,20 @@ export default function EmailMarketingPage() {
     setVerifyingSmtp(true);
     try {
       const res = await adminApi.verifyEmailSmtp({
+        delivery_mode: settings.delivery_mode || 'smtp',
+        brevo_api_key: settings.brevo_api_key,
+        resend_api_key: settings.resend_api_key,
         smtp_host: settings.smtp_host,
         smtp_port: settings.smtp_port,
         smtp_secure: settings.smtp_secure,
         smtp_user: settings.smtp_user,
         smtp_pass: settings.smtp_pass,
+        from_email: settings.from_email,
+        from_name: settings.from_name,
       });
-      toast.success(res?.data?.message || 'SMTP connection verified!');
+      toast.success(res?.data?.message || 'Email connection verified!');
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'SMTP verification failed');
+      toast.error(err?.response?.data?.message || 'Connection verification failed');
     } finally {
       setVerifyingSmtp(false);
     }
@@ -1767,131 +1772,260 @@ export default function EmailMarketingPage() {
             <div className="xl:col-span-7 em-card space-y-5">
               <div>
                 <h3 className="text-base font-extrabold flex items-center gap-2 mb-1">
-                  <Server size={17} className="text-cyan-400" /> Custom Sender Email & SMTP Configuration
+                  <Server size={17} className="text-cyan-400" /> Email Delivery Method & Sender Configuration
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Choose any email provider (Gmail, Zoho, Hostinger, Brevo, or custom domain) to send all Mentara marketing & automated emails.
+                  Choose an HTTPS Email API (recommended for Render Free Tier — works over port 443) or direct SMTP for local / paid servers.
                 </p>
               </div>
 
-              {/* Quick Provider Presets */}
+              {/* Delivery Mode Selector */}
               <div>
-                <label className="em-label">Quick SMTP Provider Preset</label>
-                <div className="flex flex-wrap gap-2">
-                  {SMTP_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => applySmtpPreset(p)}
-                      className={clsx(
-                        'px-3 py-1.5 rounded-xl text-xs font-bold border transition',
-                        settings.smtp_provider === p.id
-                          ? 'bg-purple-500/25 border-purple-400 text-white'
-                          : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-purple-400/50'
+                <label className="em-label">Delivery Method</label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    {
+                      id: 'brevo_api',
+                      title: 'Brevo HTTP API',
+                      badge: 'Render Free · 300/day',
+                      desc: 'Works with any Gmail via HTTPS',
+                    },
+                    {
+                      id: 'resend_api',
+                      title: 'Resend HTTP API',
+                      badge: 'Render Free · 3k/mo',
+                      desc: 'Best for @mentp.com domain',
+                    },
+                    {
+                      id: 'smtp',
+                      title: 'SMTP (Nodemailer)',
+                      badge: 'Local / Paid Server',
+                      desc: 'Direct Gmail/Zoho/Hostinger',
+                    },
+                  ].map((m) => {
+                    const active = (settings.delivery_mode || 'smtp') === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => updateSettingField('delivery_mode', m.id)}
+                        className={clsx(
+                          'text-left p-3 rounded-2xl border transition-all',
+                          active
+                            ? 'bg-purple-500/20 border-purple-400 shadow-lg shadow-purple-500/15'
+                            : 'bg-slate-900/50 border-slate-800 hover:border-purple-400/40'
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-1 mb-1">
+                          <span className="text-xs font-extrabold text-white">{m.title}</span>
+                          {active && <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0" />}
+                        </div>
+                        <div className="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 mb-1">
+                          {m.badge}
+                        </div>
+                        <p className="text-[10px] text-slate-400 leading-snug">{m.desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* BREVO HTTP API CONFIG */}
+              {(settings.delivery_mode || 'smtp') === 'brevo_api' && (
+                <div className="space-y-4 p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/25">
+                  <div className="text-xs text-emerald-200 leading-relaxed">
+                    <strong>Brevo HTTP API (HTTPS Port 443):</strong> Never blocked by Render Free Tier. Create an API key with{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300">Transactional email = All</code> in Brevo and verify your sender email under <em>Senders, domains, IPs</em>.
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="em-label mb-0">Brevo API Key (xkeysib-...)</label>
+                      {settings.brevo_api_key_configured && (
+                        <span className="text-[10px] font-bold text-emerald-400">✓ Saved</span>
                       )}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[11px] text-cyan-300/90 mt-2">
-                  💡 {SMTP_PRESETS.find((p) => p.id === settings.smtp_provider)?.hint || SMTP_PRESETS[0].hint}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="em-label">SMTP Host</label>
-                  <input className="em-input" placeholder="smtp.gmail.com" value={settings.smtp_host || ''} onChange={(e) => updateSettingField('smtp_host', e.target.value)} />
-                </div>
-                <div>
-                  <label className="em-label">Port</label>
-                  <input className="em-input" placeholder="465" value={settings.smtp_port || ''} onChange={(e) => updateSettingField('smtp_port', e.target.value)} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="em-label">SMTP Email / Username</label>
-                  <input
-                    className="em-input"
-                    type="email"
-                    placeholder="mentplabs@gmail.com"
-                    value={settings.smtp_user || ''}
-                    onChange={(e) => updateSettingField('smtp_user', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="em-label mb-0">SMTP Password / App Password</label>
-                    {settings.smtp_pass_configured && (
-                      <span className="text-[10px] font-bold text-emerald-400">✓ Saved</span>
-                    )}
+                    </div>
+                    <div className="relative">
+                      <input
+                        className="em-input pr-10"
+                        type={showSmtpPass ? 'text' : 'password'}
+                        placeholder={settings.brevo_api_key_configured ? '•••••••••••• (leave blank to keep saved key)' : 'Paste xkeysib-... API key'}
+                        value={settings.brevo_api_key || ''}
+                        onChange={(e) => updateSettingField('brevo_api_key', e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSmtpPass((v) => !v)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      >
+                        {showSmtpPass ? <Unlock size={14} /> : <Lock size={14} />}
+                      </button>
+                    </div>
                   </div>
-                  <div className="relative">
-                    <input
-                      className="em-input pr-10"
-                      type={showSmtpPass ? 'text' : 'password'}
-                      placeholder={settings.smtp_pass_configured ? '•••••••••••• (leave blank to keep)' : 'Enter 16-char App Password'}
-                      value={settings.smtp_pass || ''}
-                      onChange={(e) => updateSettingField('smtp_pass', e.target.value)}
+                </div>
+              )}
+
+              {/* RESEND HTTP API CONFIG */}
+              {(settings.delivery_mode || 'smtp') === 'resend_api' && (
+                <div className="space-y-4 p-4 rounded-2xl bg-cyan-500/5 border border-cyan-500/25">
+                  <div className="text-xs text-cyan-200 leading-relaxed">
+                    <strong>Resend HTTP API (HTTPS Port 443):</strong> Works smoothly on Render Free Tier (3,000 free emails/month). Use a verified domain sender (e.g., <code className="px-1.5 py-0.5 rounded bg-slate-900">hello@mentp.com</code>).
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="em-label mb-0">Resend API Key (re_...)</label>
+                      {settings.resend_api_key_configured && (
+                        <span className="text-[10px] font-bold text-emerald-400">✓ Saved</span>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <input
+                        className="em-input pr-10"
+                        type={showSmtpPass ? 'text' : 'password'}
+                        placeholder={settings.resend_api_key_configured ? '•••••••••••• (leave blank to keep saved key)' : 'Paste re_... API key'}
+                        value={settings.resend_api_key || ''}
+                        onChange={(e) => updateSettingField('resend_api_key', e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSmtpPass((v) => !v)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      >
+                        {showSmtpPass ? <Unlock size={14} /> : <Lock size={14} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SMTP (NODEMAILER) CONFIG */}
+              {(settings.delivery_mode || 'smtp') === 'smtp' && (
+                <div className="space-y-4">
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
+                    ⚠️ <strong>Render Free Tier Note:</strong> Render blocks outbound SMTP ports (25, 465, 587) on free web services. If you see a connection timeout on production, switch Delivery Method above to <strong>Brevo HTTP API</strong>.
+                  </div>
+
+                  {/* Quick Provider Presets */}
+                  <div>
+                    <label className="em-label">Quick SMTP Provider Preset</label>
+                    <div className="flex flex-wrap gap-2">
+                      {SMTP_PRESETS.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => applySmtpPreset(p)}
+                          className={clsx(
+                            'px-3 py-1.5 rounded-xl text-xs font-bold border transition',
+                            settings.smtp_provider === p.id
+                              ? 'bg-purple-500/25 border-purple-400 text-white'
+                              : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-purple-400/50'
+                          )}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-cyan-300/90 mt-2">
+                      💡 {SMTP_PRESETS.find((p) => p.id === settings.smtp_provider)?.hint || SMTP_PRESETS[0].hint}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="em-label">SMTP Host</label>
+                      <input className="em-input" placeholder="smtp.gmail.com" value={settings.smtp_host || ''} onChange={(e) => updateSettingField('smtp_host', e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="em-label">Port</label>
+                      <input className="em-input" placeholder="465" value={settings.smtp_port || ''} onChange={(e) => updateSettingField('smtp_port', e.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="em-label">SMTP Email / Username</label>
+                      <input
+                        className="em-input"
+                        type="email"
+                        placeholder="mentplabs@gmail.com"
+                        value={settings.smtp_user || ''}
+                        onChange={(e) => updateSettingField('smtp_user', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="em-label mb-0">SMTP Password / App Password</label>
+                        {settings.smtp_pass_configured && (
+                          <span className="text-[10px] font-bold text-emerald-400">✓ Saved</span>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <input
+                          className="em-input pr-10"
+                          type={showSmtpPass ? 'text' : 'password'}
+                          placeholder={settings.smtp_pass_configured ? '•••••••••••• (leave blank to keep)' : 'Enter 16-char App Password'}
+                          value={settings.smtp_pass || ''}
+                          onChange={(e) => updateSettingField('smtp_pass', e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowSmtpPass((v) => !v)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                        >
+                          {showSmtpPass ? <Unlock size={14} /> : <Lock size={14} />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div>
+                      <div className="text-xs font-extrabold">Use SSL / TLS (Port 465)</div>
+                      <div className="text-[10px] text-slate-400">Turn OFF for STARTTLS (Port 587)</div>
+                    </div>
+                    <Switch
+                      checked={settings.smtp_secure === 'true'}
+                      onChange={(v) => updateSettingField('smtp_secure', String(v))}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowSmtpPass((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                    >
-                      {showSmtpPass ? <Unlock size={14} /> : <Lock size={14} />}
-                    </button>
                   </div>
                 </div>
-              </div>
+              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Shared Sender Identity & Throttle */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/70">
                 <div>
                   <label className="em-label">Sender Display Name</label>
                   <input className="em-input" placeholder="Mentara Learning" value={settings.from_name || ''} onChange={(e) => updateSettingField('from_name', e.target.value)} />
                 </div>
                 <div>
-                  <label className="em-label">From Email Address</label>
-                  <input className="em-input" placeholder="Same as SMTP email" value={settings.from_email || ''} onChange={(e) => updateSettingField('from_email', e.target.value)} />
+                  <label className="em-label">Verified From Email</label>
+                  <input className="em-input" type="email" placeholder="your-verified@gmail.com" value={settings.from_email || ''} onChange={(e) => updateSettingField('from_email', e.target.value)} />
                 </div>
                 <div>
                   <label className="em-label">Reply-To Email</label>
-                  <input className="em-input" placeholder="support@mentp.com" value={settings.reply_to || ''} onChange={(e) => updateSettingField('reply_to', e.target.value)} />
+                  <input className="em-input" type="email" placeholder="support@mentp.com" value={settings.reply_to || ''} onChange={(e) => updateSettingField('reply_to', e.target.value)} />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                  <div>
-                    <div className="text-xs font-extrabold">Use SSL / TLS (Port 465)</div>
-                    <div className="text-[10px] text-slate-400">Turn OFF for STARTTLS (Port 587)</div>
-                  </div>
-                  <Switch
-                    checked={settings.smtp_secure === 'true'}
-                    onChange={(v) => updateSettingField('smtp_secure', String(v))}
-                  />
-                </div>
-                <div>
-                  <label className="em-label">Throttle Delay Between Emails (ms)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="5000"
-                    className="em-input"
-                    value={settings.send_delay_ms ?? '350'}
-                    onChange={(e) => updateSettingField('send_delay_ms', e.target.value)}
-                  />
-                </div>
+              <div>
+                <label className="em-label">Throttle Delay Between Bulk Emails (ms)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="5000"
+                  className="em-input sm:w-56"
+                  value={settings.send_delay_ms ?? '350'}
+                  onChange={(e) => updateSettingField('send_delay_ms', e.target.value)}
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-800">
                 <Button variant="primary" loading={savingSettings} onClick={() => handleSaveSettings()}>
-                  <CheckCircle2 size={15} /> Save SMTP Settings
+                  <CheckCircle2 size={15} /> Save Delivery Settings
                 </Button>
                 <Button variant="secondary" loading={verifyingSmtp} onClick={handleVerifySmtp}>
-                  <ShieldCheck size={15} /> Verify SMTP Connection
+                  <ShieldCheck size={15} /> Verify Connection
                 </Button>
               </div>
             </div>

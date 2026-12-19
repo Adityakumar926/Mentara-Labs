@@ -4,6 +4,11 @@
 const db = require('../config/db');
 
 const DEFAULT_SETTINGS = {
+  // Delivery Mode: 'brevo_api' | 'resend_api' | 'smtp'
+  delivery_mode: 'smtp',
+  brevo_api_key: '',
+  resend_api_key: '',
+
   // SMTP & Sender settings (falls back to process.env if blank)
   smtp_provider: 'gmail',
   smtp_host: 'smtp.gmail.com',
