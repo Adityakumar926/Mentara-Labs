@@ -138,6 +138,27 @@ export const adminApi = {
   getSettings:          ()         => api.get('/admin/settings'),
   updateSetting:        (data)     => api.put('/admin/settings', data),
   getCertificates:      (params)   => api.get('/admin/certificates', { params }),
+
+  // Email Marketing & Automation Studio
+  getEmailStats:           ()         => api.get('/admin/email/stats'),
+  getEmailSettings:        ()         => api.get('/admin/email/settings'),
+  updateEmailSettings:     (data)     => api.put('/admin/email/settings', data),
+  verifyEmailSmtp:         (data)     => api.post('/admin/email/verify-smtp', data),
+  sendTestEmail:           (data)     => api.post('/admin/email/test', data),
+  previewEmailAudience:    (filter)   => api.post('/admin/email/audience-preview', filter),
+  renderEmailPreview:      (data)     => api.post('/admin/email/render-preview', data),
+  generateAiEmailDraft:    (data)     => api.post('/admin/email/ai-draft', data),
+  getEmailCampaigns:       ()         => api.get('/admin/email/campaigns'),
+  getEmailCampaignLogs:    (id)       => api.get(`/admin/email/campaigns/${id}/logs`),
+  sendEmailCampaign:       (data)     => api.post('/admin/email/campaigns/send', data),
+  retryEmailCampaign:      (id)       => api.post(`/admin/email/campaigns/${id}/retry`),
+  getEmailFestivals:       ()         => api.get('/admin/email/festivals'),
+  createEmailFestival:     (data)     => api.post('/admin/email/festivals', data),
+  updateEmailFestival:     (id, data) => api.put(`/admin/email/festivals/${id}`, data),
+  deleteEmailFestival:     (id)       => api.delete(`/admin/email/festivals/${id}`),
+  sendEmailFestivalNow:    (id)       => api.post(`/admin/email/festivals/${id}/send-now`),
+  getEmailUnsubscribes:    ()         => api.get('/admin/email/unsubscribes'),
+  removeEmailUnsubscribe:  (email)    => api.delete(`/admin/email/unsubscribes/${encodeURIComponent(email)}`),
 };
 
 // ── STUDENT ───────────────────────────────────────────────────────────────────

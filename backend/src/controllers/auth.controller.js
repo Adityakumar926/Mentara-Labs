@@ -1,6 +1,7 @@
 const bcrypt  = require('bcryptjs');
 const jwt     = require('jsonwebtoken');
 const db      = require('../config/db');
+const emailService = require('../services/email.service');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -48,6 +49,9 @@ exports.register = async (req, res) => {
       `UPDATE users SET refresh_token = $1 WHERE id = $2`,
       [refreshToken, user.id]
     );
+
+    // Fire-and-forget personalized welcome email
+    emailService.triggerWelcomeOrLoginEmail(user, 'register').catch(() => {});
 
     res.status(201).json({ success: true, accessToken, refreshToken, user }); // ← inside try
   } catch (err) {
@@ -97,6 +101,9 @@ exports.login = async (req, res) => {
       `UPDATE users SET refresh_token = $1 WHERE id = $2`,
       [refreshToken, user.id]
     );
+
+    // Fire-and-forget welcome-back login email (respects Admin toggle & cooldown)
+    emailService.triggerWelcomeOrLoginEmail(user, 'login').catch(() => {});
 
     res.json({ success: true, accessToken, refreshToken, user });
   } catch (err) {
@@ -284,8 +291,10 @@ exports.googleLogin = async (req, res) => {
     );
 
     let user = rows[0];
+    let isNewGoogleUser = false;
 
     if (!user) {
+      isNewGoogleUser = true;
       // If logging in without an existing account, refuse auto-registration and prompt role selection on /register
       if (mode === 'login' || !roleInput) {
         return res.status(404).json({
@@ -318,6 +327,11 @@ exports.googleLogin = async (req, res) => {
       `UPDATE users SET refresh_token = $1 WHERE id = $2`,
       [refreshToken, user.id]
     );
+
+    // Fire-and-forget personalized welcome/login email for Google auth
+    emailService
+      .triggerWelcomeOrLoginEmail(cleanUser, isNewGoogleUser ? 'register' : 'login')
+      .catch(() => {});
 
     res.json({ success: true, accessToken, refreshToken, user: cleanUser });
   } catch (err) {

@@ -10,6 +10,7 @@ const paymentRoutes = require('./routes/payment.routes');
 const aiRoutes = require('./routes/ai.routes');
 const classroomRoutes = require('./routes/classroom.routes');
 const assessmentRoutes = require('./routes/assessment.routes');
+const emailRoutes = require('./routes/email.routes');
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/classrooms', classroomRoutes);
 app.use('/api/assessment', assessmentRoutes);
+app.use('/api/email', emailRoutes);
 
 // Robots.txt for API domain (prevents search engines from indexing backend endpoints)
 app.get('/robots.txt', (req, res) => {
@@ -66,6 +68,13 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 // Exam scheduler — auto-starts and auto-ends exams, auto-submits attempts
 const { startScheduler } = require('./services/examScheduler');
 startScheduler();
+
+// Email marketing & automation scheduler — welcome/weekly/festival/material alerts
+const { initEmailTables } = require('./services/emailDbInit');
+const { startEmailScheduler } = require('./services/emailScheduler.service');
+initEmailTables()
+  .then(() => startEmailScheduler())
+  .catch((err) => console.error('[Email Init Error]', err.message));
 
 // Global error handler
 app.use((err, req, res, next) => {

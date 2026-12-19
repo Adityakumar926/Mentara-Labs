@@ -1,4 +1,5 @@
 const db = require('../../config/db');
+const emailService = require('../../services/email.service');
 
 // ─── CURRICULUMS ─────────────────────────────────────────────────────────────
 
@@ -243,6 +244,8 @@ exports.uploadNote = async (req, res) => {
       [req.params.topicId, title, file_url, is_premium === 'true', orderRows[0].next_order, targetDestination]
     );
 
+    emailService.enqueueMaterialNotification(rows[0]).catch(() => {});
+
     res.status(201).json({ success: true, data: rows[0] });
   } catch (err) {
     console.error('[uploadNote]', err.message);
@@ -349,6 +352,8 @@ exports.uploadWorksheet = async (req, res) => {
       [req.params.topicId, title, file_url, is_premium === 'true', orderRows[0].next_order, targetDestination]
     );
 
+    emailService.enqueueMaterialNotification(rows[0]).catch(() => {});
+
     res.status(201).json({ success: true, data: rows[0] });
   } catch (err) {
     console.error('[uploadWorksheet]', err.message);
@@ -454,6 +459,8 @@ exports.uploadVideoFile = async (req, res) => {
       [req.params.topicId, title, file_url, is_premium === 'true' || is_premium === true, orderRows[0].next_order, targetDestination]
     );
 
+    emailService.enqueueMaterialNotification(rows[0]).catch(() => {});
+
     res.status(201).json({ success: true, data: rows[0] });
   } catch (err) {
     console.error('[uploadVideoFile]', err.message);
@@ -554,6 +561,8 @@ exports.confirmMuxUpload = async (req, res) => {
     if (!rows[0])
       return res.status(404).json({ success: false, message: 'Content row not found' });
 
+    emailService.enqueueMaterialNotification(rows[0]).catch(() => {});
+
     res.json({ success: true, data: rows[0] });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -613,6 +622,8 @@ exports.addContent = async (req, res) => {
         [assignedTab, animation_id]
       );
     }
+
+    emailService.enqueueMaterialNotification(rows[0]).catch(() => {});
 
     res.status(201).json({ success: true, data: rows[0] });
   } catch (err) {

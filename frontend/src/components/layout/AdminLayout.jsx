@@ -3,7 +3,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, BookOpen, HelpCircle, FileText,
-  Sparkles, Users, LogOut, ChevronRight, Settings, Sun, Moon, FolderOpen, Award
+  Sparkles, Users, LogOut, ChevronRight, Settings, Sun, Moon, FolderOpen, Award, Mail
 } from 'lucide-react';
 import useAuthStore from '@/store/authStore';
 
@@ -16,6 +16,7 @@ const NAV = [
   { to: '/admin/exams',              icon: FileText,        label: 'Exams'        },
   { to: '/admin/certificates',       icon: Award,          label: 'Certificates' },
   { to: '/admin/students',           icon: Users,           label: 'Users'        },
+  { to: '/admin/email-marketing',    icon: Mail,            label: 'Email Marketing' },
   { to: '/admin/settings',           icon: Settings,        label: 'Settings'     },
 ];
 

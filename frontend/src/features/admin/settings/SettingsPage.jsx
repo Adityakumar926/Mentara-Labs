@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { 
   Save, AlertCircle, ShieldCheck, GraduationCap, Users, 
-  DollarSign, Percent, Settings, Database, Cloud, Zap, CheckCircle2, Sliders
+  DollarSign, Percent, Settings, Database, Cloud, Zap, CheckCircle2, Sliders, Mail, ArrowRight
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageWrapper, Button, Input } from '@/components/ui';
 import { adminApi, classroomApi } from '@/api/services';
@@ -576,6 +577,28 @@ export default function SettingsPage() {
               <div className="mt-5 p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-[11px] text-purple-300 leading-relaxed">
                 Changes saved here take effect immediately across all landing pages and student checkout flows.
               </div>
+            </motion.div>
+
+            {/* Quick link to Personalized Email Marketing & SMTP Settings */}
+            <motion.div
+              className="set-card mt-5"
+              initial={{ opacity: 0, x: 15 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <h4 className="text-sm font-extrabold text-white mb-2 flex items-center gap-2">
+                <Mail size={16} className="text-cyan-400" />
+                Email Marketing & SMTP
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Configure your sender email (Gmail, Zoho, Hostinger, Brevo), AI-personalized campaigns, welcome emails, weekly digests, festival wishes, and material upload alerts.
+              </p>
+              <Link
+                to="/admin/email-marketing?tab=smtp"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 text-white text-xs font-extrabold hover:opacity-95 transition-opacity"
+              >
+                <Mail size={14} /> Open Email & SMTP Settings <ArrowRight size={14} />
+              </Link>
             </motion.div>
 
           </div>

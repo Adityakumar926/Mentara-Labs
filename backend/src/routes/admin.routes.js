@@ -482,4 +482,26 @@ router.put('/classroom-settings', classroomCtrl.updateAdminClassroomSettings);
 // ─── CERTIFICATES ─────────────────────────────────────────────────────────────
 router.get('/certificates', certificatesCtrl.getAdminCertificates);
 
+// ─── EMAIL MARKETING & AUTOMATION STUDIO ──────────────────────────────────────
+const emailCtrl = require('../controllers/admin/emailMarketing.controller');
+router.get('/email/stats',                emailCtrl.getStats);
+router.get('/email/settings',             emailCtrl.getSettings);
+router.put('/email/settings',             emailCtrl.updateSettings);
+router.post('/email/verify-smtp',         emailCtrl.verifySmtp);
+router.post('/email/test',                emailCtrl.sendTest);
+router.post('/email/audience-preview',    emailCtrl.previewAudience);
+router.post('/email/render-preview',      emailCtrl.renderPreview);
+router.post('/email/ai-draft',            emailCtrl.generateAiDraft);
+router.get('/email/campaigns',            emailCtrl.getCampaigns);
+router.get('/email/campaigns/:id/logs',   emailCtrl.getCampaignLogs);
+router.post('/email/campaigns/send',      emailCtrl.sendCampaign);
+router.post('/email/campaigns/:id/retry', emailCtrl.retryCampaign);
+router.get('/email/festivals',            emailCtrl.getFestivals);
+router.post('/email/festivals',           emailCtrl.createFestival);
+router.put('/email/festivals/:id',        emailCtrl.updateFestival);
+router.delete('/email/festivals/:id',     emailCtrl.deleteFestival);
+router.post('/email/festivals/:id/send-now', emailCtrl.sendFestivalNow);
+router.get('/email/unsubscribes',         emailCtrl.getUnsubscribes);
+router.delete('/email/unsubscribes/:email', emailCtrl.removeUnsubscribe);
+
 module.exports = router;

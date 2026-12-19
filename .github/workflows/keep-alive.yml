@@ -1,0 +1,25 @@
+# Keeps the Render backend awake during active IST hours (7:30 AM – 11:20 PM IST)
+# so automated Festival Wishes, Weekly Digests, Material Upload Alerts, and Exam Scheduler
+# always fire right on time while staying well within Render's 750 free hours/month.
+#
+# To switch to 24/7 keep-alive, change the cron below to: '*/10 * * * *'
+
+name: Backend Keep-Alive Ping
+
+on:
+  schedule:
+    # Every 10 minutes between 02:00 and 17:50 UTC (07:30 AM – 11:20 PM IST)
+    - cron: '*/10 2-17 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Mentara Backend /health
+        run: |
+          echo "Pinging https://mentara-labs.onrender.com/health ..."
+          curl -fsS --max-time 60 https://mentara-labs.onrender.com/health
+          echo ""
+          echo "Backend is awake and healthy!"
