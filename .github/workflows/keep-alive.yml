@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Ping Mentara Backend /health
         run: |
-          echo "Pinging https://mentara-labs.onrender.com/health ..."
-          curl -fsS --max-time 60 https://mentara-labs.onrender.com/health
+          echo "Pinging https://api.mentp.com/health ..."
+          curl -fsS --retry 2 --retry-delay 5 --max-time 60 https://api.mentp.com/health
           echo ""
           echo "Backend is awake and healthy!"
