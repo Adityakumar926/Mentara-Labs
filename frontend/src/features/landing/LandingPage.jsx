@@ -768,6 +768,95 @@ function Hero() {
               </button>
             </div>
 
+            {/* ── CHECKPOINT TEST FEATURE CARD (Pastel + Claymorphism) ── */}
+            <div className="mt-3.5 max-w-[600px]">
+              <button
+                type="button"
+                data-testid="hero-checkpoint-test-btn"
+                onClick={() => {
+                  window.location.href = '/checkpoint-test';
+                }}
+                className="group relative overflow-hidden w-full text-left rounded-[28px] px-4 py-3.5 sm:px-5 sm:py-4 transition-all duration-300 hover:scale-[1.015] active:scale-[0.99] border border-white/95 backdrop-blur-md cursor-pointer flex items-center justify-between gap-3 sm:gap-4"
+                style={{
+                  background: "linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.92) 52%, rgba(224, 242, 254, 0.95) 100%)",
+                  boxShadow: "12px 14px 30px rgba(167, 214, 212, 0.42), -6px -6px 20px rgba(255, 255, 255, 0.92), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(52, 211, 153, 0.2)",
+                }}
+              >
+                {/* Decorative Right-Corner Soft Mint/Sky Clay Wave Shapes */}
+                <svg
+                  className="absolute right-0 top-0 h-full w-48 sm:w-56 pointer-events-none select-none z-0"
+                  viewBox="0 0 220 120"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M145 0 C175 22, 162 58, 128 82 C102 100, 88 112, 75 120 L220 120 L220 0 Z"
+                    fill="rgba(167, 243, 208, 0.38)"
+                  />
+                  <path
+                    d="M112 120 C124 98, 146 88, 168 96 C188 103, 202 88, 220 72 L220 120 Z"
+                    fill="rgba(125, 211, 252, 0.3)"
+                  />
+                  <path
+                    d="M136 120 C148 104, 168 98, 186 105 C200 110, 210 100, 220 88 L220 120 Z"
+                    fill="rgba(110, 231, 183, 0.34)"
+                  />
+                </svg>
+
+                <div className="relative z-10 flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  {/* Left Claymorphic Checkpoint Badge Icon */}
+                  <div
+                    className="w-14 h-14 sm:w-[56px] sm:h-[56px] rounded-[20px] flex items-center justify-center shrink-0 select-none border border-white/95 transition-transform duration-300 group-hover:scale-105"
+                    style={{
+                      background: "linear-gradient(135deg, #34D399 0%, #14B8A6 52%, #0EA5E9 100%)",
+                      boxShadow: "0 10px 20px rgba(20, 184, 166, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -3px 5px rgba(15, 118, 110, 0.25)",
+                    }}
+                  >
+                    <Award className="w-7 h-7 text-white drop-shadow-sm" />
+                  </div>
+
+                  {/* Center Text Content */}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="font-mono-label text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.08em] px-3 py-0.5 rounded-full text-teal-700 border border-white/95"
+                        style={{
+                          background: "linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 50%, #E0F2FE 100%)",
+                          boxShadow: "0 4px 10px rgba(148, 163, 184, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(20, 184, 166, 0.16)",
+                        }}
+                      >
+                        Cambridge Stage 5 · 33 Chapters
+                      </span>
+                    </div>
+                    <div className="font-doodle text-base sm:text-[19px] font-bold text-slate-800 mt-1 tracking-tight leading-tight group-hover:text-teal-700 transition-colors">
+                      Checkpoint Test
+                    </div>
+                    <div className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-600 mt-0.5 leading-snug">
+                      Adaptive Practice Arena ·{" "}
+                      <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent font-bold">
+                        English, Maths &amp; Science
+                      </span>
+                    </div>
+                    <div className="text-[11px] sm:text-[11.5px] font-semibold text-emerald-600/95 mt-0.5 leading-snug">
+                      Try Chapter 1 Free · 330 Clues + Hint Room
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Pastel Claymorphic Pill CTA Button */}
+                <div
+                  className="relative z-10 shrink-0 inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full text-xs sm:text-[13.5px] font-semibold text-white transition-all duration-300 group-hover:scale-[1.03]"
+                  style={{
+                    background: "linear-gradient(135deg, #10B981 0%, #14B8A6 50%, #0EA5E9 100%)",
+                    boxShadow: "0 10px 22px rgba(20, 184, 166, 0.34), inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(15, 118, 110, 0.22)",
+                  }}
+                >
+                  <span>Start</span>
+                </div>
+              </button>
+            </div>
+
             {/* Micro Feature Highlights Row (Clay Badges) */}
             <div className="mt-10 pt-7 border-t border-slate-200/50 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2.5 text-xs font-medium text-slate-700">

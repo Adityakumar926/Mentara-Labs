@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '@/store/authStore';
 import toast from 'react-hot-toast';
 import Auth3DSurfer from '@/components/auth/Auth3DSurfer';
-import { BookOpen, GraduationCap, Users, Star, Compass } from 'lucide-react';
+import { BookOpen, GraduationCap, Users, Star, Compass, Award } from 'lucide-react';
 
 export default function RegisterPage() {
   const { loginWithGoogle, loading } = useAuthStore();
@@ -649,12 +649,14 @@ export default function RegisterPage() {
             <div className="form-eyebrow">Get Started Free</div>
             <h1 className="form-title">Create Account</h1>
             <p className="form-sub">
-              {redirectTarget === '/discover-thinking-style'
+              {redirectTarget?.startsWith('/discover-thinking-style')
                 ? 'Select your role to launch the 8-Level "Discover Your Thinking Style" diagnostic.'
+                : redirectTarget?.startsWith('/checkpoint-test')
+                ? 'Create a free account to unlock all 33 Checkpoint Test chapters.'
                 : 'Select your role to start your learning journey.'}
             </p>
 
-            {redirectTarget === '/discover-thinking-style' && (
+            {redirectTarget?.startsWith('/discover-thinking-style') && (
               <div
                 style={{
                   marginBottom: '1.25rem',
@@ -689,6 +691,46 @@ export default function RegisterPage() {
                   </div>
                   <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#0369a1', marginTop: '2px', lineHeight: 1.35 }}>
                     Conceptualised and crafted by Ms. Sakshi Srivastava (B.Sc. Psychology · B.Ed. · Child Educator)
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {redirectTarget?.startsWith('/checkpoint-test') && (
+              <div
+                style={{
+                  marginBottom: '1.25rem',
+                  padding: '0.85rem 1rem',
+                  borderRadius: '14px',
+                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.09) 0%, rgba(14, 165, 233, 0.09) 100%)',
+                  border: '1.5px solid rgba(20, 184, 166, 0.32)',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px',
+                }}
+              >
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, #10b981, #0ea5e9)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '2px',
+                  }}
+                >
+                  <Award size={18} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f766e', lineHeight: 1.25 }}>
+                    Checkpoint Test — Unlock All 33 Chapters Free
+                  </div>
+                  <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#0369a1', marginTop: '2px', lineHeight: 1.35 }}>
+                    Cambridge Primary Stage 5 · English, Maths &amp; Science (330 Adaptive Clues + Hint Room)
                   </div>
                 </div>
               </div>

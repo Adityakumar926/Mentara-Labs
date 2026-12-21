@@ -47,6 +47,7 @@ const StudentClassroomsPage   = lazy(() => import('@/features/student/classrooms
 const StudentClassroomView   = lazy(() => import('@/features/student/classrooms/StudentClassroomView'));
 const ClassroomJoinPage       = lazy(() => import('@/features/student/classrooms/ClassroomJoinPage'));
 const LearningCompassPage     = lazy(() => import('@/features/learning-compass/LearningCompassPage'));
+const CheckpointTestPage      = lazy(() => import('@/features/checkpoint-test/CheckpointTestPage'));
 
 // Teacher (Lazy)
 const SubjectsListPage     = lazy(() => import('@/features/teacher/courses/SubjectsListPage'));
@@ -248,6 +249,7 @@ export default function App() {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms"   element={<TermsOfServicePage />} />
           <Route path="/discover-thinking-style" element={<LearningCompassPage />} />
+          <Route path="/checkpoint-test" element={<CheckpointTestPage />} />
 
           {/* ── Confidential IBDP Curriculum Portal ───────────────────────── */}
           <Route path="/ibdp"            element={<Navigate to="/ibdp/curriculam" replace />} />
