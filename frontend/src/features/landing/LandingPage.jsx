@@ -826,7 +826,7 @@ function Hero() {
                           boxShadow: "0 4px 10px rgba(148, 163, 184, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(20, 184, 166, 0.16)",
                         }}
                       >
-                        Cambridge Stage 5 · 33 Chapters
+                        Cambridge Primary · 33 Chapters
                       </span>
                     </div>
                     <div className="font-doodle text-base sm:text-[19px] font-bold text-slate-800 mt-1 tracking-tight leading-tight group-hover:text-teal-700 transition-colors">

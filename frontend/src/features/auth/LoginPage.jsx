@@ -780,7 +780,7 @@ export default function LoginPage() {
                     Checkpoint Revision — Unlock All 33 Chapters Free
                   </div>
                   <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#0369a1', marginTop: '2px', lineHeight: 1.35 }}>
-                    Cambridge Primary Stage 5 · English, Maths &amp; Science (330 Adaptive Clues + Hint Room)
+                    Cambridge Primary · English, Maths &amp; Science (330 Adaptive Clues + Hint Room)
                   </div>
                 </div>
               </div>

@@ -74,7 +74,7 @@ export default function CheckpointTestPage() {
     <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#F8FAFC' }}>
       <iframe
         src={iframeSrc}
-        title="Mentara Checkpoint Revision — Cambridge Primary Stage 5 Adaptive Arena"
+        title="Mentara Checkpoint Revision — Cambridge Primary Adaptive Arena"
         style={{
           width: '100%',
           height: '100%',
