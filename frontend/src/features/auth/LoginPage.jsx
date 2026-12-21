@@ -702,7 +702,7 @@ export default function LoginPage() {
               {redirectTarget?.startsWith('/discover-thinking-style')
                 ? 'Sign in to launch your 8-Level "Discover Your Thinking Style" diagnostic.'
                 : redirectTarget?.startsWith('/checkpoint-test')
-                ? 'Sign in to unlock all 33 Checkpoint Test chapters completely free.'
+                ? 'Sign in to unlock all 33 Checkpoint Revision chapters completely free.'
                 : 'Enter your credentials to continue learning.'}
             </p>
 
@@ -777,7 +777,7 @@ export default function LoginPage() {
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f766e', lineHeight: 1.25 }}>
-                    Checkpoint Test — Unlock All 33 Chapters Free
+                    Checkpoint Revision — Unlock All 33 Chapters Free
                   </div>
                   <div style={{ fontSize: '0.73rem', fontWeight: 600, color: '#0369a1', marginTop: '2px', lineHeight: 1.35 }}>
                     Cambridge Primary Stage 5 · English, Maths &amp; Science (330 Adaptive Clues + Hint Room)

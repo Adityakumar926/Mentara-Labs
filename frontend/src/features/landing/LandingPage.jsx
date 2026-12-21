@@ -830,7 +830,7 @@ function Hero() {
                       </span>
                     </div>
                     <div className="font-doodle text-base sm:text-[19px] font-bold text-slate-800 mt-1 tracking-tight leading-tight group-hover:text-teal-700 transition-colors">
-                      Checkpoint Test
+                      Checkpoint Revision
                     </div>
                     <div className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-600 mt-0.5 leading-snug">
                       Adaptive Practice Arena ·{" "}
