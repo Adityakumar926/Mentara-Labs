@@ -15,7 +15,7 @@ const FEATURES = [
     image: "/Cambridge Primary Presentation Suites (1).png",
     accent: "from-cyan-500 to-teal-500",
     glowColor: "rgba(6, 182, 212, 0.35)",
-    badgeBg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
+    badgeBg: "bg-cyan-50/90 text-cyan-700 border-cyan-300/70",
     icon: Atom,
     highlights: [
       "Interactive models & engaging animations",
@@ -31,7 +31,7 @@ const FEATURES = [
     image: "/Gemini_Generated_Image_vne4cbvne4cbvne4 (1).png",
     accent: "from-purple-500 to-indigo-500",
     glowColor: "rgba(168, 85, 247, 0.35)",
-    badgeBg: "bg-purple-500/10 text-purple-400 border-purple-500/30",
+    badgeBg: "bg-purple-50/90 text-purple-700 border-purple-300/70",
     icon: Bot,
     highlights: [
       "Study streaks & drawable checkpoint progress",
@@ -47,7 +47,7 @@ const FEATURES = [
     image: "/Gemini_Generated_Image_d2quaad2quaad2qu (1).png",
     accent: "from-emerald-500 to-teal-500",
     glowColor: "rgba(16, 185, 129, 0.35)",
-    badgeBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+    badgeBg: "bg-emerald-50/90 text-emerald-700 border-emerald-300/70",
     icon: GraduationCap,
     highlights: [
       "Designed specifically for Cambridge curriculums",
@@ -63,7 +63,7 @@ const FEATURES = [
     image: "/assets/laptop_1.webp",
     accent: "from-sky-500 to-cyan-500",
     glowColor: "rgba(14, 165, 233, 0.35)",
-    badgeBg: "bg-sky-500/10 text-sky-400 border-sky-500/30",
+    badgeBg: "bg-sky-50/90 text-sky-700 border-sky-300/70",
     icon: PenTool,
     highlights: [
       "Smooth multi-stroke canvas drawings",
@@ -79,7 +79,7 @@ const FEATURES = [
     image: "/assets/laptop_4.webp",
     accent: "from-amber-500 to-orange-500",
     glowColor: "rgba(245, 158, 11, 0.35)",
-    badgeBg: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+    badgeBg: "bg-amber-50/90 text-amber-700 border-amber-300/70",
     icon: Compass,
     highlights: [
       "Virtual rotating protractor & ruler measurements",
@@ -95,7 +95,7 @@ const FEATURES = [
     image: "/assets/laptop_5.webp",
     accent: "from-rose-500 to-red-500",
     glowColor: "rgba(244, 63, 94, 0.35)",
-    badgeBg: "bg-rose-500/10 text-rose-400 border-rose-500/30",
+    badgeBg: "bg-rose-50/90 text-rose-700 border-rose-300/70",
     icon: Layers,
     highlights: [
       "Foundation, Developing, and Secure stages",
@@ -183,11 +183,14 @@ export default function LaptopScrollShowcase() {
         }}
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden">
-          <img
-            src="/img_3.png"
-            alt="Platform Highlights Static Background"
-            className="w-full h-full object-fill object-center"
-          />
+          <picture className="block w-full h-full">
+            <source media="(min-width: 1024px)" srcSet="/img_3.png" />
+            <img
+              src="/showcase-mobile-bg.webp"
+              alt="Platform Highlights Static Background"
+              className="w-full h-full object-cover object-bottom lg:object-fill lg:object-center"
+            />
+          </picture>
         </div>
       </div>
 
@@ -266,7 +269,7 @@ export default function LaptopScrollShowcase() {
                 */}
                 <motion.div
                   style={{ x: laptopX }}
-                  className="w-full max-w-[min(86vw,340px,46vh)] sm:max-w-[min(88vw,420px,52vh)] md:max-w-[min(90vw,460px,58vh)] lg:max-w-[min(100%,515px,76vh)] xl:max-w-[min(100%,572px,78vh)] relative select-none mx-auto"
+                  className="w-full max-w-[min(82vw,310px,38vh)] sm:max-w-[min(86vw,410px,48vh)] md:max-w-[min(90vw,460px,56vh)] lg:max-w-[min(100%,515px,76vh)] xl:max-w-[min(100%,572px,78vh)] relative select-none mx-auto"
                 >
                   {/* Exact top space for the 3D character peeking above the lid (36% of THIS laptop's width) */}
                   <div className="w-full aspect-[100/36] pointer-events-none" aria-hidden="true" />
@@ -378,8 +381,8 @@ export default function LaptopScrollShowcase() {
                 </motion.div>
               </div>
 
-              {/* RIGHT COLUMN: ACTIVE FEATURE DETAILS (5 COLS) */}
-              <div className="lg:col-span-5 flex flex-col justify-center">
+              {/* RIGHT COLUMN: ACTIVE FEATURE DETAILS (5 COLS) — Frosted pastel glass card on mobile for crisp legibility */}
+              <div className="lg:col-span-5 flex flex-col justify-center bg-white/82 backdrop-blur-md border border-white/95 rounded-[24px] p-4 sm:p-5 shadow-[0_14px_34px_rgba(148,163,184,0.22)] lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
                 {/* TOP SUBHEADER BADGE */}
                 <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-slate-200 bg-white/90 backdrop-blur-md w-fit mb-1.5 sm:mb-2.5 xl:mb-4 shadow-sm">
                   <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-cyan-500 animate-pulse" />

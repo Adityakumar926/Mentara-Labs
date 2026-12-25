@@ -9,7 +9,7 @@ import {
   Globe, BookOpen, GraduationCap, Award, Library, Compass, X, Menu,
   Dna, Sigma, Code2, LineChart, Globe2, BookText, Check, Quote,
   Instagram, Linkedin, Youtube, Star, BarChart3, Layers, FlaskConical,
-  Presentation, Zap, Navigation, Brain, Search, Mic, Bot, MessageSquare, ShieldCheck
+  Presentation, Zap, Navigation, Brain, Search, Mic, Bot, MessageSquare, ShieldCheck, Monitor
 } from "lucide-react";
 
 import LaptopScrollShowcase from "./LaptopScrollShowcase";
@@ -549,15 +549,29 @@ function Header() {
 
 /* ── 2. HERO (Soft Minimalism + Pastel Neumorphism + Playful 3D Clay Illustrations) ── */
 function Hero() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const handleChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
+
   return (
     <section 
       data-testid="hero-section" 
-      className="relative pt-16 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-16 overflow-hidden flex items-center min-h-[640px] lg:min-h-[720px]"
+      className="relative pt-20 pb-12 sm:pt-22 sm:pb-16 lg:pt-24 lg:pb-16 overflow-hidden flex items-center min-h-[640px] lg:min-h-[720px]"
       style={{
-        background: "linear-gradient(90deg, #D2ECFC 0%, #D4EEDD 20%, #D7F0E2 50%, #D4EEDD 80%, #D2ECFC 100%)",
+        background: isDesktop
+          ? "linear-gradient(90deg, #D2ECFC 0%, #D4EEDD 20%, #D7F0E2 50%, #D4EEDD 80%, #D2ECFC 100%)"
+          : "linear-gradient(180deg, #C3E7FD 0%, #D2EEFE 34%, #E1F4FE 62%, #E0F5ED 82%, #D7F0E2 100%)",
       }}
     >
-      {/* ── HERO ARTWORK: Complete uncropped fit with cute reading robot in blue sky landscape ── */}
+      {/* ── HERO ARTWORK: Desktop full-bleed landscape video (v1.mp4); Mobile uses dedicated inline robot showcase below CTAs ── */}
       <div
         className="absolute inset-0 pointer-events-none z-0 overflow-hidden flex items-end justify-center"
         style={{
@@ -565,22 +579,34 @@ function Hero() {
           WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 82%, rgba(0,0,0,0.45) 92%, transparent 99%)",
         }}
       >
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover object-bottom"
-        >
-          <source src="/v1.mp4" type="video/mp4" />
-        </video>
+        {isDesktop ? (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover object-bottom"
+          >
+            <source src="/v1.mp4" type="video/mp4" />
+          </video>
+        ) : (
+          <div
+            className="w-full h-full relative"
+            style={{
+              background:
+                "radial-gradient(ellipse 80% 42% at 88% 12%, rgba(255, 255, 255, 0.55) 0%, transparent 65%), radial-gradient(ellipse 75% 40% at 12% 38%, rgba(255, 255, 255, 0.45) 0%, transparent 65%), linear-gradient(180deg, #C3E7FD 0%, #D2EEFE 36%, #E2F4FE 66%, #D7F0E2 100%)",
+            }}
+          />
+        )}
         {/* Crisp background view with minimal localized fade behind the text for readability */}
-        <div 
-          className="absolute inset-0" 
-          style={{
-            background: "linear-gradient(to right, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 30%, transparent 60%)",
-          }}
-        />
+        {isDesktop && (
+          <div 
+            className="absolute inset-0" 
+            style={{
+              background: "linear-gradient(to right, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 30%, transparent 60%)",
+            }}
+          />
+        )}
 
         {/* Soft Feather Blur across the bottom fade zone */}
         <div 
@@ -598,41 +624,49 @@ function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           
           {/* ── LEFT COLUMN: Hero Headline & Value Props (Remains in exact position) ── */}
-          <div className="lg:col-span-6 xl:col-span-6">
+          <div className="lg:col-span-6 xl:col-span-6 flex flex-col lg:block">
             
             {/* Soft Neumorphic Pill Badge */}
             <div 
-              className="mb-5 sm:mb-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 sm:px-3.5 py-1.5 rounded-2xl sm:rounded-full neu-pill border border-white/80 bg-white/90 max-w-full shadow-sm" 
+              className="order-1 self-start mb-4 sm:mb-6 inline-flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-1 px-3 sm:px-4 py-1.5 rounded-[20px] sm:rounded-full neu-pill border border-white/85 bg-white/75 backdrop-blur-md max-w-full shadow-sm" 
               data-testid="hero-unified-banner"
             >
-              <div className="inline-flex items-center gap-1.5 shrink-0">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <span 
-                  className="h-2.5 w-2.5 rounded-full shrink-0"
+                  className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full shrink-0"
                   style={{
-                    background: "radial-gradient(circle at 30% 30%, #FFFFFF, #38BDF8)",
-                    boxShadow: "0 2px 4px rgba(56, 189, 248, 0.4)",
+                    background: "radial-gradient(circle at 30% 30%, #FFFFFF 0%, #7DD3FC 45%, #38BDF8 100%)",
+                    boxShadow: "0 2px 6px rgba(56, 189, 248, 0.45)",
                   }}
                 />
-                <span className="font-mono-label text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.08em] font-semibold text-slate-700 whitespace-nowrap">
+                <span className="font-mono-label text-[8px] min-[400px]:text-[9px] sm:text-[10px] uppercase tracking-[0.04em] sm:tracking-[0.07em] font-semibold text-slate-600 whitespace-nowrap">
                   BUILT FOR CAMBRIDGE PRIMARY
                 </span>
               </div>
 
-              <span className="hidden sm:inline text-slate-400 font-bold">•</span>
+              <span className="hidden sm:inline text-slate-400/80 font-medium">|</span>
 
-              <div className="inline-flex items-center gap-1.5 shrink-0">
-                <span className="font-mono-label text-[8px] sm:text-[9.5px] uppercase tracking-[0.08em] font-semibold text-slate-700 whitespace-nowrap">
-                  DESKTOP & TABLET FIRST
+              <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0 flex-nowrap">
+                <Monitor className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-500 shrink-0" strokeWidth={2.2} />
+                <span className="font-mono-label text-[7.5px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-[0.06em] font-semibold text-slate-600 whitespace-nowrap">
+                  DESKTOP &amp; TABLET FIRST
                 </span>
-                <span className="text-slate-400 font-bold">•</span>
-                <span className="font-mono-label text-[8px] sm:text-[9.5px] uppercase tracking-[0.08em] font-bold text-emerald-600 whitespace-nowrap">
+                <span className="text-slate-400/80 font-semibold text-[9px] sm:text-xs mx-0.5">|</span>
+                <span
+                  className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full shrink-0"
+                  style={{
+                    background: "radial-gradient(circle at 30% 30%, #D1FAE5 0%, #34D399 45%, #10B981 100%)",
+                    boxShadow: "0 2px 6px rgba(16, 185, 129, 0.45)",
+                  }}
+                />
+                <span className="font-mono-label text-[7.5px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-[0.06em] font-bold text-emerald-600 whitespace-nowrap">
                   REDUCED MOBILE ADDICTION
                 </span>
               </div>
             </div>
 
             {/* Main Headline in Doodle Rounded Font */}
-            <h1 className="font-doodle text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] font-bold tracking-tight text-slate-800 leading-[1.12]">
+            <h1 className="order-2 font-doodle text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] font-bold tracking-tight text-slate-800 leading-[1.12]">
               Everything you need<br />
               to teach and learn<br />
               <span className="bg-gradient-to-r from-sky-400/95 via-indigo-400/95 to-purple-500/95 bg-clip-text text-transparent">
@@ -641,27 +675,28 @@ function Hero() {
             </h1>
 
             {/* Subtitle Paragraph */}
-            <p className="mt-5 text-base sm:text-lg leading-relaxed text-slate-600/90 max-w-xl font-normal">
+            <p className="order-3 mt-3.5 lg:mt-5 text-[15px] sm:text-lg leading-relaxed text-slate-600/90 max-w-xl font-normal">
               Interactive Virtual Labs, digital worksheets and practical exam preparation designed for curious learners.
             </p>
 
-            {/* CTA Buttons (Clay Button + Neumorphic Secondary) */}
-            <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+            {/* CTA Buttons (Mobile: centered below cards; Desktop: unchanged inline row below subtitle) */}
+            <div className="order-7 lg:order-4 relative z-20 mt-5 lg:mt-8 flex flex-col items-center w-full max-w-[290px] mx-auto lg:flex-row lg:flex-wrap lg:items-center lg:w-auto lg:max-w-none lg:mx-0 gap-3 lg:gap-4">
               <Link
                 to="/register"
                 data-testid="hero-cta-primary"
-                className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-semibold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                className="group w-full lg:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-semibold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                 style={{
                   background: "linear-gradient(135deg, #60A5FA 0%, #818CF8 50%, #C084FC 100%)",
                   boxShadow: "0 10px 24px rgba(129, 140, 248, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(79, 70, 229, 0.2)",
                 }}
               >
                 <span>Explore MentP</span>
+                <ChevronRight className="w-4 h-4 lg:hidden transition-transform group-hover:translate-x-0.5" />
               </Link>
               <a
                 href="#features"
                 data-testid="hero-cta-secondary"
-                className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full neu-pill bg-white/95 text-slate-700 font-medium text-sm hover:bg-white transition-all border border-white"
+                className="group w-full lg:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full neu-pill bg-white/95 text-slate-700 font-medium text-sm hover:bg-white transition-all border border-white"
               >
                 <div 
                   className="w-5 h-5 rounded-full flex items-center justify-center"
@@ -676,8 +711,35 @@ function Hero() {
               </a>
             </div>
 
+            {/* ── MOBILE HERO ROBOT SHOWCASE: Unobstructed live reading robot framed right between CTAs & feature cards ── */}
+            {!isDesktop && (
+              <div
+                className="order-4 relative -mx-4 sm:-mx-6 -mt-2 sm:-mt-2 -mb-9 h-[285px] sm:h-[360px] md:h-[410px] overflow-hidden pointer-events-none select-none z-10"
+                style={{
+                  maskImage: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 14%, black 26%, black 88%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 14%, black 26%, black 88%, transparent 100%)",
+                }}
+              >
+                <video
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-cover"
+                  style={{
+                    objectPosition: "80% 98%",
+                    transform: "scale(1.36)",
+                    transformOrigin: "78% 92%",
+                  }}
+                >
+                  <source src="/v1.mp4" type="video/mp4" />
+                </video>
+              </div>
+            )}
+
             {/* ── DIAGNOSTIC TEST FEATURE CARD: "Discover Your Thinking Style" (Pastel + Claymorphism) ── */}
-            <div className="mt-6 max-w-[600px]">
+            <div className="order-5 relative z-20 mt-2 lg:mt-6 w-full max-w-[600px]">
               <button
                 type="button"
                 data-testid="hero-discover-thinking-style-btn"
@@ -768,8 +830,8 @@ function Hero() {
               </button>
             </div>
 
-            {/* ── CHECKPOINT TEST FEATURE CARD (Pastel + Claymorphism) ── */}
-            <div className="mt-3.5 max-w-[600px]">
+            {/* ── CHECKPOINT REVISION FEATURE CARD (Pastel + Claymorphism) ── */}
+            <div className="order-6 relative z-20 mt-3.5 w-full max-w-[600px]">
               <button
                 type="button"
                 data-testid="hero-checkpoint-test-btn"
@@ -858,7 +920,7 @@ function Hero() {
             </div>
 
             {/* Micro Feature Highlights Row (Clay Badges) */}
-            <div className="mt-10 pt-7 border-t border-slate-200/50 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-4 sm:gap-6">
+            <div className="order-8 mt-8 lg:mt-10 pt-7 border-t border-slate-200/50 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2.5 text-xs font-medium text-slate-700">
                 <div 
                   className="w-9 h-9 rounded-2xl flex items-center justify-center"
@@ -1081,17 +1143,21 @@ function FeaturesBento() {
         background: "linear-gradient(90deg, #D2ECFC 0%, #D4EEDD 20%, #D7F0E2 50%, #D4EEDD 80%, #D2ECFC 100%)",
       }}
     >
-      {/* ── BACKGROUND IMAGE (img_2): Platform Features Section ── */}
+      {/* ── BACKGROUND IMAGE: Desktop landscape (img_2.png) vs Mobile 9:16 portrait (features-mobile-bg.webp) ── */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <img
-          src="/img_2.png"
-          alt="Platform Features Background"
-          className="w-full h-full object-cover object-center"
-          style={{
-            maskImage: "linear-gradient(to bottom, transparent 1%, rgba(0,0,0,0.45) 8%, black 16%, black 84%, rgba(0,0,0,0.45) 92%, transparent 99%)",
-            WebkitMaskImage: "linear-gradient(to bottom, transparent 1%, rgba(0,0,0,0.45) 8%, black 16%, black 84%, rgba(0,0,0,0.45) 92%, transparent 99%)",
-          }}
-        />
+        <picture className="block w-full h-full">
+          <source media="(min-width: 1024px)" srcSet="/img_2.png" />
+          <img
+            src="/features-mobile-bg.webp"
+            alt="Platform Features Background"
+            className="w-full h-full object-cover object-center"
+            loading="lazy"
+            style={{
+              maskImage: "linear-gradient(to bottom, transparent 1%, rgba(0,0,0,0.45) 8%, black 16%, black 84%, rgba(0,0,0,0.45) 92%, transparent 99%)",
+              WebkitMaskImage: "linear-gradient(to bottom, transparent 1%, rgba(0,0,0,0.45) 8%, black 16%, black 84%, rgba(0,0,0,0.45) 92%, transparent 99%)",
+            }}
+          />
+        </picture>
         {/* Soft Feather Blur across top fade-in zone */}
         <div 
           className="absolute inset-x-0 top-0 h-24 sm:h-28 pointer-events-none z-10"
