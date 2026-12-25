@@ -738,8 +738,8 @@ function Hero() {
               </div>
             )}
 
-            {/* ── DIAGNOSTIC TEST FEATURE CARD: "Discover Your Thinking Style" (Pastel + Claymorphism) ── */}
-            <div className="order-5 relative z-20 mt-2 lg:mt-6 w-full max-w-[600px]">
+            {/* ── DIAGNOSTIC TEST FEATURE CARD: "Discover Your Thinking Style" (Compact Pastel Clay) ── */}
+            <div className="order-5 relative z-20 mt-2 lg:mt-5 w-full max-w-[445px]">
               <button
                 type="button"
                 data-testid="hero-discover-thinking-style-btn"
@@ -749,80 +749,66 @@ function Hero() {
                   } catch (e) {
                     // ignore
                   }
-                  window.location.href = localStorage.getItem('accessToken')
-                    ? '/discover-thinking-style'
-                    : '/discover-thinking-style';
+                  window.location.href = '/discover-thinking-style';
                 }}
-                className="group relative overflow-hidden w-full text-left rounded-[28px] px-4 py-3.5 sm:px-5 sm:py-4 transition-all duration-300 hover:scale-[1.015] active:scale-[0.99] border border-white/95 backdrop-blur-md cursor-pointer flex items-center justify-between gap-3 sm:gap-4"
+                className="group relative overflow-hidden w-full text-left rounded-[20px] px-3 py-2 sm:px-4 sm:py-2.5 transition-all duration-300 hover:scale-[1.015] active:scale-[0.99] border border-white/95 backdrop-blur-md cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3"
                 style={{
                   background: "linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 248, 255, 0.93) 52%, rgba(238, 240, 255, 0.95) 100%)",
-                  boxShadow: "12px 14px 30px rgba(186, 204, 232, 0.45), -6px -6px 20px rgba(255, 255, 255, 0.92), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(165, 180, 252, 0.22)",
+                  boxShadow: "8px 10px 22px rgba(186, 204, 232, 0.4), -4px -4px 14px rgba(255, 255, 255, 0.9), inset 0 2px 4px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(165, 180, 252, 0.2)",
                 }}
               >
                 {/* Decorative Right-Corner Soft Pastel Clay Wave Shapes */}
                 <svg
-                  className="absolute right-0 top-0 h-full w-48 sm:w-56 pointer-events-none select-none z-0"
+                  className="absolute right-0 top-0 h-full w-36 sm:w-44 pointer-events-none select-none z-0"
                   viewBox="0 0 220 120"
                   fill="none"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M145 0 C175 22, 162 58, 128 82 C102 100, 88 112, 75 120 L220 120 L220 0 Z"
-                    fill="rgba(186, 230, 253, 0.36)"
-                  />
-                  <path
-                    d="M112 120 C124 98, 146 88, 168 96 C188 103, 202 88, 220 72 L220 120 Z"
-                    fill="rgba(165, 180, 252, 0.3)"
-                  />
-                  <path
-                    d="M136 120 C148 104, 168 98, 186 105 C200 110, 210 100, 220 88 L220 120 Z"
-                    fill="rgba(196, 181, 253, 0.34)"
-                  />
+                  <path d="M145 0 C175 22, 162 58, 128 82 C102 100, 88 112, 75 120 L220 120 L220 0 Z" fill="rgba(186, 230, 253, 0.36)" />
+                  <path d="M112 120 C124 98, 146 88, 168 96 C188 103, 202 88, 220 72 L220 120 Z" fill="rgba(165, 180, 252, 0.3)" />
                 </svg>
 
-                <div className="relative z-10 flex items-center gap-3.5 sm:gap-4 min-w-0">
-                  {/* Left Brain Mascot PNG (no box, no border, no background) */}
+                <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  {/* Left Brain Mascot PNG */}
                   <img
                     src="/Cute Pastel Brain Character (1).png"
                     alt="Discover Your Thinking Style"
-                    className="w-14 h-14 sm:w-[56px] sm:h-[56px] scale-[1.45] sm:scale-[1.55] object-contain shrink-0 select-none"
+                    className="w-10 h-10 sm:w-11 sm:h-11 scale-[1.3] object-contain shrink-0 select-none"
                   />
 
-                  {/* Center Text Content */}
+                  {/* Compact 2-Line Text Content */}
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-doodle text-[13.5px] sm:text-[15.5px] font-bold text-slate-800 tracking-tight leading-tight group-hover:text-indigo-600 transition-colors">
+                        Discover Your Thinking Style
+                      </span>
                       <span
-                        className="font-mono-label text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.08em] px-3 py-0.5 rounded-full text-indigo-600 border border-white/95"
+                        className="font-mono-label text-[8px] sm:text-[8.5px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-full text-indigo-600 border border-white/95 shrink-0"
                         style={{
                           background: "linear-gradient(135deg, #FFFFFF 0%, #EEF6FF 50%, #F3EFFE 100%)",
-                          boxShadow: "0 4px 10px rgba(148, 163, 184, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(129, 140, 248, 0.14)",
+                          boxShadow: "0 2px 6px rgba(148, 163, 184, 0.14), inset 0 1px 2px rgba(255, 255, 255, 0.95)",
                         }}
                       >
-                        8-Level Diagnostic Test
+                        8-Level Test
                       </span>
                     </div>
-                    <div className="font-doodle text-base sm:text-[19px] font-bold text-slate-800 mt-1 tracking-tight leading-tight group-hover:text-indigo-600 transition-colors">
-                      Discover Your Thinking Style
-                    </div>
-                    <div className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-600 mt-0.5 leading-snug">
-                      Conceptualised and crafted by{" "}
+                    <div className="text-[10px] sm:text-[11px] font-medium text-slate-600 mt-0.5 leading-snug truncate">
+                      By{" "}
                       <span className="bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent font-bold">
                         Ms. Sakshi Srivastava
                       </span>
-                    </div>
-                    <div className="text-[11px] sm:text-[11.5px] font-semibold text-emerald-600/90 mt-0.5 leading-snug">
-                      B.Sc. Psychology · B.Ed. · Child Educator
+                      <span className="text-emerald-600/90 font-semibold"> · B.Sc. Psychology · B.Ed.</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Pastel Claymorphic Pill CTA Button (matching Explore MentP clay style) */}
+                {/* Right Compact Clay Pill CTA */}
                 <div
-                  className="relative z-10 shrink-0 inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full text-xs sm:text-[13.5px] font-semibold text-white transition-all duration-300 group-hover:scale-[1.03]"
+                  className="relative z-10 shrink-0 inline-flex items-center justify-center px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-[11.5px] sm:text-xs font-semibold text-white transition-all duration-300 group-hover:scale-[1.04]"
                   style={{
                     background: "linear-gradient(135deg, #60A5FA 0%, #818CF8 50%, #C084FC 100%)",
-                    boxShadow: "0 10px 22px rgba(129, 140, 248, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(79, 70, 229, 0.2)",
+                    boxShadow: "0 6px 14px rgba(129, 140, 248, 0.34), inset 0 1.5px 3px rgba(255, 255, 255, 0.45)",
                   }}
                 >
                   <span>Start</span>
@@ -830,88 +816,71 @@ function Hero() {
               </button>
             </div>
 
-            {/* ── CHECKPOINT REVISION FEATURE CARD (Pastel + Claymorphism) ── */}
-            <div className="order-6 relative z-20 mt-3.5 w-full max-w-[600px]">
+            {/* ── CHECKPOINT REVISION FEATURE CARD (Compact Pastel Clay) ── */}
+            <div className="order-6 relative z-20 mt-2.5 w-full max-w-[445px]">
               <button
                 type="button"
                 data-testid="hero-checkpoint-test-btn"
                 onClick={() => {
                   window.location.href = '/checkpoint-test';
                 }}
-                className="group relative overflow-hidden w-full text-left rounded-[28px] px-4 py-3.5 sm:px-5 sm:py-4 transition-all duration-300 hover:scale-[1.015] active:scale-[0.99] border border-white/95 backdrop-blur-md cursor-pointer flex items-center justify-between gap-3 sm:gap-4"
+                className="group relative overflow-hidden w-full text-left rounded-[20px] px-3 py-2 sm:px-4 sm:py-2.5 transition-all duration-300 hover:scale-[1.015] active:scale-[0.99] border border-white/95 backdrop-blur-md cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3"
                 style={{
                   background: "linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.92) 52%, rgba(224, 242, 254, 0.95) 100%)",
-                  boxShadow: "12px 14px 30px rgba(167, 214, 212, 0.42), -6px -6px 20px rgba(255, 255, 255, 0.92), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(52, 211, 153, 0.2)",
+                  boxShadow: "8px 10px 22px rgba(167, 214, 212, 0.38), -4px -4px 14px rgba(255, 255, 255, 0.9), inset 0 2px 4px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(52, 211, 153, 0.18)",
                 }}
               >
                 {/* Decorative Right-Corner Soft Mint/Sky Clay Wave Shapes */}
                 <svg
-                  className="absolute right-0 top-0 h-full w-48 sm:w-56 pointer-events-none select-none z-0"
+                  className="absolute right-0 top-0 h-full w-36 sm:w-44 pointer-events-none select-none z-0"
                   viewBox="0 0 220 120"
                   fill="none"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M145 0 C175 22, 162 58, 128 82 C102 100, 88 112, 75 120 L220 120 L220 0 Z"
-                    fill="rgba(167, 243, 208, 0.38)"
-                  />
-                  <path
-                    d="M112 120 C124 98, 146 88, 168 96 C188 103, 202 88, 220 72 L220 120 Z"
-                    fill="rgba(125, 211, 252, 0.3)"
-                  />
-                  <path
-                    d="M136 120 C148 104, 168 98, 186 105 C200 110, 210 100, 220 88 L220 120 Z"
-                    fill="rgba(110, 231, 183, 0.34)"
-                  />
+                  <path d="M145 0 C175 22, 162 58, 128 82 C102 100, 88 112, 75 120 L220 120 L220 0 Z" fill="rgba(167, 243, 208, 0.38)" />
+                  <path d="M112 120 C124 98, 146 88, 168 96 C188 103, 202 88, 220 72 L220 120 Z" fill="rgba(125, 211, 252, 0.3)" />
                 </svg>
 
-                <div className="relative z-10 flex items-center gap-3.5 sm:gap-4 min-w-0">
-                  {/* Left Claymorphic Checkpoint Badge Icon */}
-                  <div
-                    className="w-14 h-14 sm:w-[56px] sm:h-[56px] rounded-[20px] flex items-center justify-center shrink-0 select-none border border-white/95 transition-transform duration-300 group-hover:scale-105"
-                    style={{
-                      background: "linear-gradient(135deg, #34D399 0%, #14B8A6 52%, #0EA5E9 100%)",
-                      boxShadow: "0 10px 20px rgba(20, 184, 166, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -3px 5px rgba(15, 118, 110, 0.25)",
-                    }}
-                  >
-                    <Award className="w-7 h-7 text-white drop-shadow-sm" />
-                  </div>
+                <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  {/* Left Checkpoint Revision Sticker (no box, no border, no background) */}
+                  <img
+                    src="/checkpoint-revision-icon.webp"
+                    alt="Checkpoint Revision"
+                    className="w-10 h-10 sm:w-11 sm:h-11 scale-[1.22] object-contain shrink-0 select-none transition-transform duration-300 group-hover:scale-[1.28]"
+                  />
 
-                  {/* Center Text Content */}
+                  {/* Compact 2-Line Text Content */}
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-doodle text-[13.5px] sm:text-[15.5px] font-bold text-slate-800 tracking-tight leading-tight group-hover:text-teal-700 transition-colors">
+                        Checkpoint Revision
+                      </span>
                       <span
-                        className="font-mono-label text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.08em] px-3 py-0.5 rounded-full text-teal-700 border border-white/95"
+                        className="font-mono-label text-[8px] sm:text-[8.5px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-full text-teal-700 border border-white/95 shrink-0"
                         style={{
                           background: "linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 50%, #E0F2FE 100%)",
-                          boxShadow: "0 4px 10px rgba(148, 163, 184, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(20, 184, 166, 0.16)",
+                          boxShadow: "0 2px 6px rgba(148, 163, 184, 0.14), inset 0 1px 2px rgba(255, 255, 255, 0.95)",
                         }}
                       >
-                        Cambridge Primary · 33 Chapters
+                        33 Chapters
                       </span>
                     </div>
-                    <div className="font-doodle text-base sm:text-[19px] font-bold text-slate-800 mt-1 tracking-tight leading-tight group-hover:text-teal-700 transition-colors">
-                      Checkpoint Revision
-                    </div>
-                    <div className="text-[11.5px] sm:text-[12.5px] font-medium text-slate-600 mt-0.5 leading-snug">
-                      Adaptive Practice Arena ·{" "}
+                    <div className="text-[10px] sm:text-[11px] font-medium text-slate-600 mt-0.5 leading-snug truncate">
                       <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent font-bold">
                         English, Maths &amp; Science
                       </span>
-                    </div>
-                    <div className="text-[11px] sm:text-[11.5px] font-semibold text-emerald-600/95 mt-0.5 leading-snug">
-                      Try Chapter 1 Free · 330 Clues + Hint Room
+                      <span className="text-emerald-600/95 font-semibold"> · Ch 1 Free (330 Clues)</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Pastel Claymorphic Pill CTA Button */}
+                {/* Right Compact Clay Pill CTA */}
                 <div
-                  className="relative z-10 shrink-0 inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full text-xs sm:text-[13.5px] font-semibold text-white transition-all duration-300 group-hover:scale-[1.03]"
+                  className="relative z-10 shrink-0 inline-flex items-center justify-center px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-[11.5px] sm:text-xs font-semibold text-white transition-all duration-300 group-hover:scale-[1.04]"
                   style={{
                     background: "linear-gradient(135deg, #10B981 0%, #14B8A6 50%, #0EA5E9 100%)",
-                    boxShadow: "0 10px 22px rgba(20, 184, 166, 0.34), inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(15, 118, 110, 0.22)",
+                    boxShadow: "0 6px 14px rgba(20, 184, 166, 0.32), inset 0 1.5px 3px rgba(255, 255, 255, 0.45)",
                   }}
                 >
                   <span>Start</span>
