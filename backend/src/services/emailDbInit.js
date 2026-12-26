@@ -26,7 +26,7 @@ const DEFAULT_SETTINGS = {
   brand_accent: '#7C3AED',
   brand_logo_url: '',
   portal_url: process.env.FRONTEND_URL || 'https://www.mentp.com',
-  footer_text: 'Mentara Learning · Empowering Cambridge Primary & IBDP Learners Worldwide',
+  footer_text: 'Mentara Learning · Empowering Cambridge Primary',
   timezone: 'Asia/Kolkata',
 
   // Welcome & Login Automation
@@ -359,6 +359,13 @@ async function initEmailTables() {
         [key, String(value)]
       );
     }
+
+    // Remove legacy "& IBDP Learners Worldwide" wording if still saved in DB
+    await db.query(
+      `UPDATE email_settings
+       SET value = TRIM(REGEXP_REPLACE(value, '\\s*&\\s*IBDP\\s+Learners\\s+Worldwide', '', 'gi'))
+       WHERE key = 'footer_text' AND value ~* 'IBDP\\s+Learners\\s+Worldwide'`
+    );
 
     // Seed festivals only if the calendar is currently empty
     const { rows: festCount } = await db.query('SELECT COUNT(*)::int AS cnt FROM email_festivals');

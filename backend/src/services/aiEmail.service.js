@@ -162,7 +162,7 @@ async function invokeAiJson(promptText) {
  * Generates a high-converting email campaign draft using Mentara personalization tokens
  */
 async function generateCampaignDraft({ prompt, tone = 'Engaging & Warm', campaignType = 'marketing', audienceSummary = 'Platform Students & Teachers' }) {
-  const aiPrompt = `Write a high-converting, human-sounding email for "Mentara Learning" (an interactive e-learning platform for Cambridge Primary & IBDP featuring 3D simulations, curated PDF notes, printable worksheets, video lessons, practice exams, and an AI Voice Tutor).
+  const aiPrompt = `Write a high-converting, human-sounding email for "Mentara Learning" (an interactive e-learning platform for Cambridge Primary featuring 3D simulations, curated PDF notes, printable worksheets, video lessons, practice exams, and an AI Voice Tutor).
 
 Campaign Goal: ${prompt}
 Tone: ${tone}

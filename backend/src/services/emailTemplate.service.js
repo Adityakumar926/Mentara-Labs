@@ -203,9 +203,10 @@ function renderBrandedEmail({
   const brandName = escapeHtml(settings.brand_name || 'Mentara Learning');
   const portalUrl = (ctaUrl && ctaUrl.trim()) || tokens.portal_url;
   const resolvedCtaLabel = interpolateTokens(ctaLabel || 'Explore Mentara Learning', tokens);
-  const footerText = escapeHtml(
-    settings.footer_text || 'Mentara Learning · Empowering Cambridge Primary & IBDP Learners Worldwide'
-  );
+  const rawFooter = String(settings.footer_text || 'Mentara Learning · Empowering Cambridge Primary')
+    .replace(/\s*&\s*IBDP\s+Learners\s+Worldwide/gi, '')
+    .trim();
+  const footerText = escapeHtml(rawFooter || 'Mentara Learning · Empowering Cambridge Primary');
   const bodyHtml = formatBodyToHtml(renderedBody, resolvedAccent);
 
   const logoBlock = settings.brand_logo_url
