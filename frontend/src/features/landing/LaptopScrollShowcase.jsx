@@ -4,6 +4,7 @@ import {
   Atom, Bot, GraduationCap, PenTool, Compass, Layers,
   Sparkles, CheckCircle2
 } from "lucide-react";
+const LaptopClothScreen = React.lazy(() => import("./LaptopClothScreen"));
 
 const FEATURES = [
   {
@@ -104,9 +105,101 @@ const FEATURES = [
   }
 ];
 
+function StepProgressDot({ feat, index, activeIndex, totalCount, smoothScrollProgress, onSelect }) {
+  const numPairs = totalCount - 1;
+  const startP = 0.08;
+  const spanP = 0.82;
+  const segStart = index === 0 ? 0.0 : startP + ((index - 0.35) / numPairs) * spanP;
+  const segEnd = index < numPairs ? startP + ((index + 0.65) / numPairs) * spanP : 0.94;
+  const fillScaleX = useTransform(smoothScrollProgress, [segStart, segEnd], [0, 1]);
+
+  const isActive = index === activeIndex;
+  const isPast = index < activeIndex;
+
+  return (
+    <button
+      onClick={() => onSelect(index)}
+      aria-label={`Jump to ${feat.title}`}
+      className={`relative h-2 sm:h-2.5 rounded-full overflow-hidden transition-all duration-500 cursor-pointer ${
+        isActive
+          ? "w-10 sm:w-14 bg-slate-300/80 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
+          : isPast
+          ? `w-2.5 sm:w-3 bg-gradient-to-r ${feat.accent} opacity-75`
+          : "w-2 sm:w-2.5 bg-slate-300 hover:bg-slate-400"
+      }`}
+    >
+      {isActive && (
+        <motion.span
+          style={{ scaleX: fillScaleX, transformOrigin: "left" }}
+          className={`absolute inset-0 rounded-full bg-gradient-to-r ${feat.accent}`}
+        />
+      )}
+    </button>
+  );
+}
+
+function FeatureSelectorPill({ feat, index, activeIndex, totalCount, smoothScrollProgress, onSelect }) {
+  const numPairs = totalCount - 1;
+  const startP = 0.08;
+  const spanP = 0.82;
+  // Sync fill 0% -> 100% cleanly across the exact scroll window where this pill is active
+  const segStart = index === 0 ? 0.02 : startP + ((index - 0.35) / numPairs) * spanP;
+  const segEnd = index < numPairs ? startP + ((index + 0.65) / numPairs) * spanP : 0.94;
+  const fillScaleX = useTransform(smoothScrollProgress, [segStart, segEnd], [0, 1]);
+
+  const isActive = index === activeIndex;
+  const isPast = index < activeIndex;
+  const FIcon = feat.icon;
+
+  return (
+    <button
+      onClick={() => onSelect(index)}
+      className={`relative overflow-hidden px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 sm:gap-2 transition-all duration-300 cursor-pointer border ${
+        isActive
+          ? "bg-slate-900 text-white border-slate-800 shadow-[0_8px_20px_rgba(15,23,42,0.24)] scale-[1.025]"
+          : isPast
+          ? "bg-white/95 text-slate-700 border-slate-200/90 hover:bg-white"
+          : "bg-white/85 text-slate-600 border-slate-200/80 hover:bg-white hover:text-slate-900"
+      }`}
+    >
+      {/* Live Glowing Liquid Scroll-Progress Fill inside the Active Pill */}
+      {isActive && (
+        <>
+          <motion.span
+            aria-hidden="true"
+            style={{ scaleX: fillScaleX, transformOrigin: "left" }}
+            className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${feat.accent} opacity-35`}
+          />
+          <motion.span
+            aria-hidden="true"
+            style={{ scaleX: fillScaleX, transformOrigin: "left" }}
+            className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r ${feat.accent} shadow-[0_0_10px_rgba(56,189,248,0.8)]`}
+          />
+        </>
+      )}
+
+      {/* Subtle completed underline for already-scrolled features */}
+      {isPast && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r ${feat.accent} opacity-50`}
+        />
+      )}
+
+      <FIcon
+        className={`relative z-10 h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 transition-colors ${
+          isActive ? "text-cyan-300" : isPast ? "text-teal-500" : "text-slate-400"
+        }`}
+      />
+      <span className="relative z-10 truncate">{feat.title}</span>
+    </button>
+  );
+}
+
 export default function LaptopScrollShowcase() {
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const targetPosRef = useRef(0);
 
   // Eagerly preload all feature images into browser cache on mount for zero-lag instant switching
   React.useEffect(() => {
@@ -136,20 +229,38 @@ export default function LaptopScrollShowcase() {
   const rawGlareX = useTransform(scrollYProgress, [0, 1], [-30, 30]);
   const glareX = useSpring(rawGlareX, { stiffness: 50, damping: 25 });
 
-  // Dynamic scroll index tracking with generous entrance & exit buffers
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    let idx = 0;
-    if (latest < 0.15) idx = 0;
-    else if (latest < 0.30) idx = 1;
-    else if (latest < 0.45) idx = 2;
-    else if (latest < 0.60) idx = 3;
-    else if (latest < 0.76) idx = 4;
-    else idx = 5;
+  // Spring-smoothed scroll progress for silky, zero-jitter cloth timeline scrubbing
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 65,
+    damping: 24,
+    mass: 0.7,
+  });
 
-    if (idx !== activeIndex) {
-      setActiveIndex(idx);
+  // Continuous timeline target [0.0 .. 5.0] + clean top/bottom snap when at start or end of showcase
+  useMotionValueEvent(smoothScrollProgress, "change", (latest) => {
+    const numPairs = FEATURES.length - 1; // 5 transitions (0..5)
+    const startP = 0.08;
+    const endP = 0.90;
+    const clamped = Math.max(0, Math.min(1, (latest - startP) / (endP - startP)));
+    targetPosRef.current = clamped * numPairs;
+  });
+
+  // Instant edge guard on raw scrollYProgress so scrolling above top always rests cleanly on Photo 1,
+  // and scrolling past bottom always rests cleanly on Last Photo with zero half-peeled cloth remaining!
+  useMotionValueEvent(scrollYProgress, "change", (raw) => {
+    const numPairs = FEATURES.length - 1;
+    if (raw <= 0.03) {
+      targetPosRef.current = -1; // sentinel: snap immediately to first photo (0)
+      setActiveIndex(0);
+    } else if (raw >= 0.96) {
+      targetPosRef.current = numPairs + 1; // sentinel: snap immediately to last photo (numPairs)
+      setActiveIndex(numPairs);
     }
   });
+
+  const handleVisualIndexChange = React.useCallback((idx) => {
+    setActiveIndex((prev) => (prev === idx ? prev : idx));
+  }, []);
 
   const activeFeature = FEATURES[activeIndex] || FEATURES[0];
   const IconComponent = activeFeature.icon;
@@ -159,8 +270,9 @@ export default function LaptopScrollShowcase() {
     const sectionTop = containerRef.current.getBoundingClientRect().top + window.scrollY;
     const sectionHeight = containerRef.current.offsetHeight;
     const maxScroll = sectionHeight - window.innerHeight;
-    const targets = [0, 0.18, 0.33, 0.48, 0.63, 0.82];
-    const progress = targets[index] ?? (index / (FEATURES.length - 1));
+    const numPairs = FEATURES.length - 1;
+    // Land cleanly inside the flat hold zone of the chosen feature
+    const progress = 0.08 + (index / numPairs) * 0.82;
     window.scrollTo({
       top: sectionTop + maxScroll * progress,
       behavior: "smooth"
@@ -239,7 +351,7 @@ export default function LaptopScrollShowcase() {
       <section
         ref={containerRef}
         id="features-showcase"
-        className="relative h-[550vh] text-slate-800 font-sans selection:bg-purple-100 z-10"
+        className="relative h-[620vh] text-slate-800 font-sans selection:bg-purple-100 z-10"
       >
         {/* STICKY VIEWPORT CONTAINER */}
         <div className="sticky top-0 h-screen w-full overflow-hidden">
@@ -315,7 +427,7 @@ export default function LaptopScrollShowcase() {
                         </div>
                       </div>
 
-                      {/* SCREEN CONTENT VIEWPORT */}
+                      {/* SCREEN CONTENT VIEWPORT — Real-Time 3D WebGL Cloth-Peel Unveil */}
                       <div className="relative w-full h-[calc(100%-24px)] sm:h-[calc(100%-28px)] bg-zinc-950 overflow-hidden rounded-b-sm">
                         {/* DYNAMIC SPECULAR GLASS REFLECTION */}
                         <motion.div
@@ -323,46 +435,23 @@ export default function LaptopScrollShowcase() {
                           className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.07] pointer-events-none z-20"
                         />
 
-                        {/* PRE-RENDERED STACKED IMAGES LAYER FOR INSTANT ZERO-LAG SWITCHING */}
-                        {FEATURES.map((feat, index) => {
-                          const isActive = index === activeIndex;
-                          return (
-                            <motion.div
-                              key={feat.id}
-                              initial={false}
-                              animate={{
-                                opacity: isActive ? 1 : 0,
-                                scale: isActive ? 1 : 1.02,
-                                filter: isActive ? "blur(0px)" : "blur(4px)",
-                              }}
-                              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                              className="absolute inset-0 w-full h-full flex items-center justify-center bg-zinc-950 pointer-events-none"
-                              style={{ zIndex: isActive ? 10 : 1 }}
-                            >
-                              <img
-                                src={feat.image}
-                                alt={feat.title}
-                                className="w-full h-full object-cover object-top select-none"
-                                loading="eager"
-                                onError={(e) => {
-                                  e.target.style.display = "none";
-                                  if (e.target.nextSibling) {
-                                    e.target.nextSibling.style.display = "flex";
-                                  }
-                                }}
-                              />
-                              
-                              {/* Fallback Display Card */}
-                              <div className="hidden absolute inset-0 flex-col items-center justify-center p-8 text-center bg-gradient-to-b from-zinc-900 to-zinc-950">
-                                <div className={`p-4 rounded-2xl bg-gradient-to-r ${feat.accent} mb-4 shadow-xl`}>
-                                  <IconComponent className="h-10 w-10 text-white" />
-                                </div>
-                                <h4 className="text-xl font-bold text-white mb-2">{feat.title}</h4>
-                                <p className="text-sm text-zinc-400 max-w-md">{feat.description}</p>
-                              </div>
-                            </motion.div>
-                          );
-                        })}
+                        {/* REAL 3D CLOTH-PEEL WEBGL TRANSITION ENGINE */}
+                        <React.Suspense
+                          fallback={
+                            <img
+                              src={activeFeature.image}
+                              alt={activeFeature.title}
+                              className="w-full h-full object-cover object-top select-none"
+                            />
+                          }
+                        >
+                          <LaptopClothScreen
+                            features={FEATURES}
+                            targetPosRef={targetPosRef}
+                            activeIndex={activeIndex}
+                            onVisualIndexChange={handleVisualIndexChange}
+                          />
+                        </React.Suspense>
                       </div>
                     </div>
 
@@ -381,30 +470,34 @@ export default function LaptopScrollShowcase() {
                 </motion.div>
               </div>
 
-              {/* RIGHT COLUMN: ACTIVE FEATURE DETAILS (5 COLS) — Frosted pastel glass card on mobile for crisp legibility */}
-              <div className="lg:col-span-5 flex flex-col justify-center bg-white/82 backdrop-blur-md border border-white/95 rounded-[24px] p-4 sm:p-5 shadow-[0_14px_34px_rgba(148,163,184,0.22)] lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
-                {/* TOP SUBHEADER BADGE */}
-                <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-slate-200 bg-white/90 backdrop-blur-md w-fit mb-1.5 sm:mb-2.5 xl:mb-4 shadow-sm">
-                  <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-cyan-500 animate-pulse" />
-                  <span className="font-mono text-[9.5px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-700">
-                    PLATFORM CAPABILITIES
-                  </span>
-                </div>
+              {/* RIGHT COLUMN: ACTIVE FEATURE DETAILS (5 COLS) — Crisp pastel clay card on mobile, transparent on desktop */}
+              <div className="lg:col-span-5 relative overflow-hidden lg:overflow-visible flex flex-col justify-center bg-white/95 backdrop-blur-xl border border-white rounded-[26px] p-4 sm:p-5 shadow-[0_18px_40px_rgba(148,163,184,0.28),inset_0_2px_4px_rgba(255,255,255,0.95)] lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:rounded-none lg:p-0 lg:shadow-none">
+                {/* Mobile-only active gradient accent hairline across top edge */}
+                <div className={`lg:hidden absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${activeFeature.accent}`} />
 
-                {/* FEATURE PROGRESS STEP INDICATORS */}
-                <div className="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3 xl:mb-5">
-                  {FEATURES.map((feat, index) => (
-                    <button
-                      key={feat.id}
-                      onClick={() => scrollToFeatureIndex(index)}
-                      className={`h-2 sm:h-2.5 rounded-full transition-all duration-500 cursor-pointer ${
-                        index === activeIndex
-                          ? `w-6 sm:w-10 bg-gradient-to-r ${feat.accent} shadow-[0_0_12px_rgba(6,182,212,0.4)]`
-                          : "w-2 sm:w-2.5 bg-slate-300 hover:bg-slate-400"
-                      }`}
-                      aria-label={`Jump to ${feat.title}`}
-                    />
-                  ))}
+                {/* TOP ROW: Subheader Badge + Progress Step Dots (aligned cleanly on mobile, stacked on desktop) */}
+                <div className="flex items-center justify-between gap-2 lg:flex-col lg:items-start mb-2.5 lg:mb-0">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-slate-200/80 bg-slate-50/90 lg:bg-white/90 backdrop-blur-md w-fit lg:mb-3 xl:mb-4 shadow-2xs lg:shadow-sm">
+                    <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-cyan-500 animate-pulse" />
+                    <span className="font-mono text-[9px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-700">
+                      PLATFORM CAPABILITIES
+                    </span>
+                  </div>
+
+                  {/* FEATURE PROGRESS STEP INDICATORS (Live Scroll-Fill Gauge on Mobile & Desktop) */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 lg:mb-3 xl:mb-5">
+                    {FEATURES.map((feat, index) => (
+                      <StepProgressDot
+                        key={feat.id}
+                        feat={feat}
+                        index={index}
+                        activeIndex={activeIndex}
+                        totalCount={FEATURES.length}
+                        smoothScrollProgress={smoothScrollProgress}
+                        onSelect={scrollToFeatureIndex}
+                      />
+                    ))}
+                  </div>
                 </div>
 
                 {/* DYNAMIC FEATURE CONTENT DISPLAY */}
@@ -415,63 +508,56 @@ export default function LaptopScrollShowcase() {
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -12, filter: "blur(3px)" }}
                     transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                    className="space-y-1 sm:space-y-2 xl:space-y-3"
+                    className="space-y-1.5 sm:space-y-2 xl:space-y-3"
                   >
                     {/* ACTIVE FEATURE NUMBER & BADGE */}
                     <div className="flex items-center gap-2 sm:gap-3">
                       <span className="font-mono text-base sm:text-xl xl:text-2xl font-black text-slate-400 tracking-tighter">
                         {activeFeature.number}
                       </span>
-                      <span className={`px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-mono font-bold tracking-wider border uppercase ${activeFeature.badgeBg}`}>
+                      <span className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9.5px] sm:text-[11px] font-mono font-bold tracking-wider border uppercase ${activeFeature.badgeBg}`}>
                         {activeFeature.tag}
                       </span>
                     </div>
 
                     {/* FEATURE TITLE */}
-                    <h3 className="font-display font-doodle font-black text-lg sm:text-2xl lg:text-[clamp(1.5rem,3vh+0.5rem,2.65rem)] tracking-tight text-slate-900 leading-tight">
+                    <h3 className="font-display font-doodle font-black text-[21px] sm:text-2xl lg:text-[clamp(1.5rem,3vh+0.5rem,2.65rem)] tracking-tight text-slate-900 leading-tight">
                       {activeFeature.title}
                     </h3>
 
                     {/* FEATURE DESCRIPTION */}
-                    <p className="text-slate-600 text-xs sm:text-sm lg:text-[clamp(0.825rem,1.3vh+0.28rem,1.025rem)] leading-relaxed font-normal max-w-xl">
+                    <p className="text-slate-600 text-[12.5px] sm:text-sm lg:text-[clamp(0.825rem,1.3vh+0.28rem,1.025rem)] leading-relaxed font-normal max-w-xl">
                       {activeFeature.description}
                     </p>
 
-                    {/* FEATURE HIGHLIGHT BULLETS */}
-                    <div className="pt-0.5 flex flex-col gap-1 sm:gap-1.5 text-xs sm:text-sm text-slate-700 font-medium">
+                    {/* FEATURE HIGHLIGHT BULLETS (Soft inset strip on mobile, open on desktop) */}
+                    <div className="mt-2 pt-2.5 pb-2.5 px-3 rounded-2xl bg-slate-50/90 border border-slate-100 lg:mt-0 lg:pt-0.5 lg:pb-0 lg:px-0 lg:rounded-none lg:bg-transparent lg:border-0 flex flex-col gap-1.5 text-xs sm:text-sm text-slate-700 font-semibold lg:font-medium">
                       {(activeFeature.highlights || [
                         "Real-time desktop & tablet responsiveness",
                         "Aligned with Cambridge Primary Framework"
                       ]).map((hl, hIdx) => (
-                        <div key={hIdx} className="flex items-center gap-1.5 sm:gap-2">
+                        <div key={hIdx} className="flex items-center gap-2">
                           <CheckCircle2 className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${hIdx === 0 ? "text-cyan-600" : "text-emerald-600"}`} />
-                          <span className="text-[11px] sm:text-[13px] xl:text-sm">{hl}</span>
+                          <span className="text-[11.5px] sm:text-[13px] xl:text-sm">{hl}</span>
                         </div>
                       ))}
                     </div>
                   </motion.div>
                 </AnimatePresence>
 
-                {/* QUICK SELECTOR PILL BUTTONS */}
+                {/* QUICK SELECTOR PILL BUTTONS WITH LIVE SCROLL-REMAINING LIQUID PROGRESS FILL */}
                 <div className="mt-2.5 lg:mt-3.5 xl:mt-5 pt-2.5 lg:pt-3.5 xl:pt-5 border-t border-slate-200 hidden sm:grid grid-cols-3 gap-1.5 sm:gap-2">
-                  {FEATURES.map((f, i) => {
-                    const isActive = i === activeIndex;
-                    const FIcon = f.icon;
-                    return (
-                      <button
-                        key={f.id}
-                        onClick={() => scrollToFeatureIndex(i)}
-                        className={`px-2.5 py-1.5 sm:px-3 sm:py-1.5 xl:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 sm:gap-2 transition-all duration-200 cursor-pointer border ${
-                          isActive
-                            ? "bg-slate-900 text-white border-slate-900 shadow-md scale-[1.02]"
-                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
-                        }`}
-                      >
-                        <FIcon className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 ${isActive ? "text-cyan-300" : "text-slate-400"}`} />
-                        <span className="truncate">{f.title}</span>
-                      </button>
-                    );
-                  })}
+                  {FEATURES.map((f, i) => (
+                    <FeatureSelectorPill
+                      key={f.id}
+                      feat={f}
+                      index={i}
+                      activeIndex={activeIndex}
+                      totalCount={FEATURES.length}
+                      smoothScrollProgress={smoothScrollProgress}
+                      onSelect={scrollToFeatureIndex}
+                    />
+                  ))}
                 </div>
               </div>
 

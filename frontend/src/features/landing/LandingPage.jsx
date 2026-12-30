@@ -1605,15 +1605,18 @@ function SubjectCard3DTilt({
           flex-col
           justify-between
           h-full
-          min-h-[440px]
+          min-h-[250px]
+          sm:min-h-[440px]
           overflow-hidden
-          rounded-[28px]
+          rounded-[20px]
+          sm:rounded-[28px]
           border
           border-white/80
           bg-gradient-to-b
           from-white
           to-[#F8FAFD]
-          p-6
+          p-3.5
+          sm:p-6
           transition-colors
           duration-300
           ${borderGlow}
@@ -1832,8 +1835,8 @@ function SubjectsGrid() {
   ];
 
   return (
-    <section id="subjects" data-testid="subjects-section" className="relative py-14 lg:py-20 bg-[#F4F6FC] border-t border-slate-200/50">
-      <div className="max-w-[1480px] mx-auto px-6 lg:px-12">
+    <section id="subjects" data-testid="subjects-section" className="relative py-12 sm:py-14 lg:py-20 bg-[#F4F6FC] border-t border-slate-200/50">
+      <div className="max-w-[1480px] mx-auto px-3.5 sm:px-6 lg:px-12">
         {/* Section Header */}
         <div className="mb-10 text-center max-w-2xl mx-auto">
           <span className="font-mono-label text-[10.5px] uppercase tracking-[0.24em] text-cyan-700 font-semibold px-4 py-1.5 rounded-full neu-pill bg-[#FAFBFD] border border-white/90 inline-block mb-3.5">
@@ -1847,39 +1850,41 @@ function SubjectsGrid() {
           </p>
         </div>
 
-        {/* 4-Column Soft Neumorphic Subject Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 4-Column Soft Neumorphic Subject Cards Grid (2x2 on mobile, 4-col on desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {SUBJECTS.map((s) => (
             <SubjectCard3DTilt key={s.id} borderGlow={s.borderGlow}>
               <div className="flex items-center justify-between">
                 <div 
-                  className={`h-11 w-11 rounded-2xl flex items-center justify-center ${s.iconBoxBg}`}
+                  className={`h-8 w-8 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl flex items-center justify-center ${s.iconBoxBg}`}
                   style={{
                     boxShadow: "inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 3px 6px rgba(0,0,0,0.04)"
                   }}
                 >
                   {s.icon}
                 </div>
-                <div className="h-9 w-9 rounded-full neu-pill bg-[#FAFBFD] border border-white group-hover:bg-cyan-500 group-hover:text-white flex items-center justify-center text-slate-500 transition-all duration-300">
-                  <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
+                <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-full neu-pill bg-[#FAFBFD] border border-white group-hover:bg-cyan-500 group-hover:text-white flex items-center justify-center text-slate-500 transition-all duration-300">
+                  <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.5]" />
                 </div>
               </div>
 
-              <div className="my-2 flex items-center justify-center">
-                {s.center3D}
+              <div className="my-1 sm:my-2 flex items-center justify-center max-h-[104px] sm:max-h-none overflow-visible">
+                <div className="w-full scale-[0.68] sm:scale-100 origin-center">
+                  {s.center3D}
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-200/50">
-                <h3 className="font-display font-doodle font-bold text-2xl text-slate-800 tracking-tight leading-tight group-hover:text-cyan-700 transition-colors">
+              <div className="pt-2 sm:pt-3 border-t border-slate-200/50">
+                <h3 className="font-display font-doodle font-bold text-base sm:text-2xl text-slate-800 tracking-tight leading-tight group-hover:text-cyan-700 transition-colors">
                   {s.name}
                 </h3>
-                <p className="text-slate-600 text-xs font-normal mt-1.5 leading-relaxed line-clamp-2">
+                <p className="text-slate-600 text-[10.5px] sm:text-xs font-normal mt-1 sm:mt-1.5 leading-snug sm:leading-relaxed line-clamp-2">
                   {s.subtitle}
                 </p>
-                <div className="mt-4 flex items-center justify-between">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl neu-inset bg-[#F8FAFD] border border-white text-slate-700">
-                    <BarChart3 className="h-3.5 w-3.5 text-cyan-600" />
-                    <span className="font-mono text-xs font-semibold tracking-wider">
+                <div className="mt-2.5 sm:mt-4 flex items-center justify-between">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl neu-inset bg-[#F8FAFD] border border-white text-slate-700">
+                    <BarChart3 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-cyan-600 shrink-0" />
+                    <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-wide sm:tracking-wider whitespace-nowrap">
                       {s.topics} Topics
                     </span>
                   </div>
@@ -2342,29 +2347,52 @@ function Footer() {
 
   const COLS = [
     { title: "Platform", links: ["Simulations", "Worksheets", "Auto Exams", "Analytics"] },
-    { title: "Curriculum", links: ["Cambridge Primary Science", "Cambridge Primary Math", "Cambridge Primary English", "Cambridge Global Perspectives"] },
+    { title: "Curriculum", links: ["Science", "Mathematics", "English", "Global Perspectives"] },
     { title: "Company", links: ["About", "Educators", "Careers"] },
     { title: "Resources", links: ["Blog", "Help center"] },
   ];
 
   return (
     <>
-      <footer data-testid="site-footer" className="relative pt-12 pb-8 bg-[#FAFBFD] border-t border-slate-200/50 overflow-hidden">
-        {/* Glow */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-64 w-[60%] bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-emerald-500/5 blur-3xl pointer-events-none" />
+      <footer data-testid="site-footer" className="relative pt-7 pb-5 sm:pt-8 sm:pb-6 bg-[#FAFBFD] border-t border-slate-200/60 overflow-hidden">
+        {/* Subtle Glow */}
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-44 w-[60%] bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-emerald-500/5 blur-3xl pointer-events-none" />
 
-        <div className="max-w-[1480px] mx-auto px-6 lg:px-12 relative">
-          {/* Links grid */}
-          <div className="grid lg:grid-cols-12 gap-10 pb-8">
-            <div className="lg:col-span-4">
-              <div className="flex items-center gap-3 mb-5">
-                <img src="/mentara-new.png" alt="Mentara Learning Logo" className="h-9 w-9 object-contain" />
-                <span className="font-display font-doodle font-bold text-[20px] tracking-tight animate-live-logo-gradient">Mentara Learning</span>
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-12 relative">
+          {/* Compact Main Row */}
+          <div className="grid lg:grid-cols-12 gap-5 lg:gap-8 pb-5">
+            <div className="lg:col-span-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between lg:justify-start gap-3 mb-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <img src="/mentara-new.png" alt="Mentara Learning Logo" className="h-7 w-7 sm:h-8 sm:w-8 object-contain" />
+                    <span className="font-display font-doodle font-bold text-[17px] sm:text-[18px] tracking-tight animate-live-logo-gradient">Mentara Learning</span>
+                  </div>
+                  {/* Compact inline socials on mobile */}
+                  <div className="flex lg:hidden items-center gap-2">
+                    {[
+                      { icon: Instagram, href: "https://www.instagram.com/mentaralabsmentp/?hl=en", label: "Instagram" },
+                      { icon: Linkedin, href: "#", label: "LinkedIn" },
+                      { icon: Youtube, href: "#", label: "YouTube" },
+                    ].map(({ icon: Icon, href, label }, i) => (
+                      <a
+                        key={i}
+                        href={href}
+                        target={href !== "#" ? "_blank" : undefined}
+                        rel={href !== "#" ? "noopener noreferrer" : undefined}
+                        aria-label={label}
+                        className="h-8 w-8 rounded-full border border-white neu-pill bg-[#FAFBFD] grid place-items-center text-slate-500 hover:text-cyan-700 transition-all"
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed max-w-xs font-normal">
+                  Interactive 3D labs, practice worksheets, and Cambridge Primary tools crafted for joyful learning.
+                </p>
               </div>
-              <p className="text-sm text-slate-600 leading-relaxed max-w-sm font-normal">
-                Interactive 3D labs, practice worksheets, and Cambridge Primary tools crafted to help every student learn with joy and confidence.
-              </p>
-              <div className="flex items-center gap-3 mt-6">
+              <div className="hidden lg:flex items-center gap-2.5 mt-3.5">
                 {[
                   { icon: Instagram, href: "https://www.instagram.com/mentaralabsmentp/?hl=en", label: "Instagram" },
                   { icon: Linkedin, href: "#", label: "LinkedIn" },
@@ -2377,24 +2405,24 @@ function Footer() {
                     rel={href !== "#" ? "noopener noreferrer" : undefined}
                     data-testid={`social-${i}`}
                     aria-label={label}
-                    className="h-9 w-9 rounded-full border border-white neu-pill bg-[#FAFBFD] grid place-items-center text-slate-500 hover:text-cyan-700 hover:border-cyan-200 transition-all"
+                    className="h-8 w-8 rounded-full border border-white neu-pill bg-[#FAFBFD] grid place-items-center text-slate-500 hover:text-cyan-700 hover:border-cyan-200 transition-all"
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-3.5 w-3.5" />
                   </a>
                 ))}
               </div>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4 sm:gap-6">
               {COLS.map((c) => (
                 <div key={c.title}>
-                  <div className="font-mono-label text-[10px] uppercase tracking-[0.22em] text-slate-400 mb-4 font-semibold">
+                  <div className="font-mono-label text-[9.5px] uppercase tracking-[0.2em] text-slate-400 mb-2 font-semibold">
                     {c.title}
                   </div>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-1.5">
                     {c.links.map((l) => (
                       <li key={l}>
-                        <a href="#" className="text-sm text-slate-600 hover:text-cyan-600 transition-colors font-medium">
+                        <a href="#" className="text-xs sm:text-[13px] text-slate-600 hover:text-cyan-600 transition-colors font-medium">
                           {l}
                         </a>
                       </li>
@@ -2405,11 +2433,11 @@ function Footer() {
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="font-mono-label text-[10px] uppercase tracking-[0.22em] text-slate-400 font-semibold">
+          <div className="pt-4 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="font-mono-label text-[9.5px] uppercase tracking-[0.18em] text-slate-400 font-semibold">
               © 2026 Mentara Learning · All rights reserved
             </div>
-            <div className="flex items-center gap-5 text-[12px] text-slate-500 font-medium">
+            <div className="flex items-center gap-4 text-[11.5px] text-slate-500 font-medium">
               <button onClick={() => setActiveModal("privacy")} className="hover:text-slate-800 transition-colors">Privacy Policy</button>
               <button onClick={() => setActiveModal("terms")} className="hover:text-slate-800 transition-colors">Terms of Service</button>
               <button onClick={() => setActiveModal("cookies")} className="hover:text-slate-800 transition-colors">Cookie Policy</button>
@@ -2428,7 +2456,6 @@ function Footer() {
     </>
   );
 }
-
 function CookieBanner({ onOpenPolicy }) {
   const [accepted, setAccepted] = useState(() => {
     try {
