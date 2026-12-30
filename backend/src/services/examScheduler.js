@@ -6,11 +6,13 @@
 const db = require('../config/db');
 const Notification = require('../models/Notification');
 const { emitToStudents } = require('../sockets');
+const { ensureAutoSubmitColumn } = require('../controllers/student/examsubmit.controller');
 
 async function tick() {
   let client = null;
 
   try {
+    await ensureAutoSubmitColumn();
     client = await db.pool.connect();
 
     await client.query('BEGIN');
@@ -162,7 +164,8 @@ async function tick() {
           score=$1,
           total_marks=$2,
           percentage=$3,
-          passed=$4
+          passed=$4,
+          is_auto_submitted=true
         WHERE id=$5
         `,
         [

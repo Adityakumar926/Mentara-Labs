@@ -3,7 +3,7 @@ import {
   Search, Users, Star, Filter, ShieldCheck, GraduationCap, 
   Crown, Calendar, Mail, CheckCircle2, UserCheck, Sparkles, RefreshCw,
   Eye, Activity, Flame, Award, BookOpen, Clock, XCircle, FileText, Video, Layers, ChevronRight,
-  Trash2, Edit3, Check
+  Trash2, Edit3, Check, Phone
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageWrapper, Badge, Skeleton, EmptyState, Modal, Input, Button, ConfirmDialog } from '@/components/ui';
@@ -505,7 +505,7 @@ export default function StudentsPage() {
             <input
               type="text"
               className="sp-search-input"
-              placeholder="Search by student name or email..."
+              placeholder="Search by name, email, or phone..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -573,6 +573,7 @@ export default function StudentsPage() {
                 <thead>
                   <tr>
                     <th>User Profile</th>
+                    <th>Phone Number</th>
                     <th>Enrolled Stage</th>
                     <th>Account Role</th>
                     <th>Joined Date</th>
@@ -607,6 +608,18 @@ export default function StudentsPage() {
                               <p className="sp-student-email">{s.email}</p>
                             </div>
                           </div>
+                        </td>
+
+                        {/* Phone Number */}
+                        <td>
+                          {s.phone ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-200 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-lg whitespace-nowrap">
+                              <Phone size={11} className="text-cyan-400 shrink-0" />
+                              {s.phone}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-500 font-medium italic">Not Provided</span>
+                          )}
                         </td>
 
                         {/* Enrolled Stage (Display Only) */}
@@ -722,6 +735,12 @@ export default function StudentsPage() {
                 <div>
                   <h3 className="text-base font-bold text-white">{selectedUserForView.full_name}</h3>
                   <p className="text-xs text-slate-400 font-mono">{selectedUserForView.email}</p>
+                  {(details.user?.phone || selectedUserForView.phone) && (
+                    <p className="text-xs text-cyan-300 font-mono mt-0.5 flex items-center gap-1.5">
+                      <Phone size={11} className="text-cyan-400" />
+                      {details.user?.phone || selectedUserForView.phone}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -803,6 +822,12 @@ export default function StudentsPage() {
                         <div className="flex justify-between py-1 border-b border-slate-800">
                           <span className="text-slate-400">Account ID:</span>
                           <span className="font-mono text-slate-200">{details.user?.id}</span>
+                        </div>
+                        <div className="flex justify-between py-1 border-b border-slate-800">
+                          <span className="text-slate-400">Phone Number:</span>
+                          <span className="font-mono text-cyan-300 font-semibold">
+                            {details.user?.phone || selectedUserForView.phone || 'Not Provided'}
+                          </span>
                         </div>
                         <div className="flex justify-between py-1 border-b border-slate-800">
                           <span className="text-slate-400">Joined Date:</span>

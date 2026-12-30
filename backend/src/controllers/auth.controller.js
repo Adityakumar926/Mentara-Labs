@@ -19,6 +19,20 @@ const signRefreshToken = (id) =>
 
 const stripHash = ({ password_hash, ...user }) => user;
 
+let _phoneColumnReady = null;
+const ensurePhoneColumn = () => {
+  if (!_phoneColumnReady) {
+    _phoneColumnReady = db
+      .query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30)`)
+      .catch((err) => {
+        console.warn('[Auth] ensurePhoneColumn warning:', err.message);
+        _phoneColumnReady = null;
+      });
+  }
+  return _phoneColumnReady;
+};
+exports.ensurePhoneColumn = ensurePhoneColumn;
+
 // ─── REGISTER ─────────────────────────────────────────────────────────────────
 
 exports.register = async (req, res) => {
@@ -50,8 +64,10 @@ exports.register = async (req, res) => {
       [refreshToken, user.id]
     );
 
-    // Fire-and-forget personalized welcome email
-    emailService.triggerWelcomeOrLoginEmail(user, 'register').catch(() => {});
+    // Only send the welcome email immediately if already onboarded; otherwise it fires after onboarding completes
+    if (user.onboarded) {
+      emailService.triggerWelcomeOrLoginEmail(user, 'register').catch(() => {});
+    }
 
     res.status(201).json({ success: true, accessToken, refreshToken, user }); // ← inside try
   } catch (err) {
@@ -102,8 +118,10 @@ exports.login = async (req, res) => {
       [refreshToken, user.id]
     );
 
-    // Fire-and-forget welcome-back login email (respects Admin toggle & cooldown)
-    emailService.triggerWelcomeOrLoginEmail(user, 'login').catch(() => {});
+    // Fire-and-forget welcome-back login email (respects Admin toggle & cooldown; skip until onboarded)
+    if (user.onboarded) {
+      emailService.triggerWelcomeOrLoginEmail(user, 'login').catch(() => {});
+    }
 
     res.json({ success: true, accessToken, refreshToken, user });
   } catch (err) {
@@ -116,9 +134,10 @@ exports.login = async (req, res) => {
 
 exports.me = async (req, res) => {
   try {
+    await ensurePhoneColumn();
     const { rows } = await db.query(
       `SELECT u.id, u.email, u.full_name, u.role, u.is_premium,
-              u.premium_expires_at, u.avatar_url, u.curriculum_id, u.class_id, u.onboarded, u.created_at,
+              u.premium_expires_at, u.avatar_url, u.phone, u.curriculum_id, u.class_id, u.onboarded, u.created_at,
               cl.name AS class_name,
               cl.name AS stage,
               cl.name AS stage_name,
@@ -191,26 +210,52 @@ exports.logout = async (req, res) => {
   }
 };
 
-// Onboarding selection endpoint
+// Onboarding selection endpoint (Role + Curriculum + Stage + optional Phone)
 exports.onboard = async (req, res) => {
   try {
-    const { curriculum_id, class_id } = req.body;
+    await ensurePhoneColumn();
+    const { role, curriculum_id, class_id, phone } = req.body;
     if (!curriculum_id || !class_id)
       return res.status(400).json({ success: false, message: 'curriculum_id and class_id are required' });
 
+    // Only allow selecting student or teacher (never admin, and never downgrade an existing admin)
+    const allowedRole =
+      req.user.role !== 'admin' && ['student', 'teacher'].includes(role)
+        ? role
+        : null;
+
+    // Sanitize optional phone number (keep +, digits, spaces, dashes, parens; max 30 chars)
+    let cleanPhone = null;
+    if (typeof phone === 'string' && phone.trim().length > 0) {
+      const stripped = phone.trim().replace(/[^\d+\-\s()]/g, '').slice(0, 30).trim();
+      const digitCount = stripped.replace(/\D/g, '').length;
+      if (digitCount > 0 && (digitCount < 6 || digitCount > 15)) {
+        return res.status(400).json({ success: false, message: 'Please enter a valid phone number (6–15 digits) or leave it blank.' });
+      }
+      cleanPhone = digitCount > 0 ? stripped : null;
+    }
+
+    const { rows: prevRows } = await db.query(
+      `SELECT onboarded FROM users WHERE id = $1`,
+      [req.user.id]
+    );
+    const wasOnboarded = Boolean(prevRows[0]?.onboarded);
+
     await db.query(
       `UPDATE users
-       SET curriculum_id = $1,
-           class_id = $2,
+       SET role = COALESCE($1, role),
+           curriculum_id = $2,
+           class_id = $3,
+           phone = COALESCE($4, phone),
            onboarded = true,
            updated_at = NOW()
-       WHERE id = $3`,
-      [curriculum_id, class_id, req.user.id]
+       WHERE id = $5`,
+      [allowedRole, curriculum_id, class_id, cleanPhone, req.user.id]
     );
 
     const { rows } = await db.query(
       `SELECT u.id, u.email, u.full_name, u.role, u.is_premium,
-              u.premium_expires_at, u.avatar_url, u.curriculum_id, u.class_id, u.onboarded, u.created_at,
+              u.premium_expires_at, u.avatar_url, u.phone, u.curriculum_id, u.class_id, u.onboarded, u.created_at,
               cl.name AS class_name,
               cl.name AS stage,
               cl.name AS stage_name,
@@ -221,6 +266,11 @@ exports.onboard = async (req, res) => {
        WHERE u.id = $1`,
       [req.user.id]
     );
+
+    // Send the personalized welcome email once full registration (role, curriculum, stage) is completed
+    if (!wasOnboarded && rows[0]) {
+      emailService.triggerWelcomeOrLoginEmail(rows[0], 'register').catch(() => {});
+    }
 
     res.json({ success: true, user: rows[0] });
   } catch (err) {
@@ -295,25 +345,26 @@ exports.googleLogin = async (req, res) => {
 
     if (!user) {
       isNewGoogleUser = true;
-      // If logging in without an existing account, refuse auto-registration and prompt role selection on /register
-      if (mode === 'login' || !roleInput) {
+      // If logging in without an existing account, refuse auto-registration and redirect to /register
+      if (mode === 'login') {
         return res.status(404).json({
           success: false,
           code: 'USER_NOT_FOUND',
-          message: 'No account found with this Google email. Please select a role on the registration page.'
+          message: 'No account found with this Google email. Please create an account on the registration page.'
         });
       }
 
+      await ensurePhoneColumn();
       const role = ['student', 'teacher'].includes(roleInput) ? roleInput : 'student';
 
-      // Register new user with the selected role
+      // Register new user — role, curriculum, stage, and optional phone are finalized in the onboarding wizard
       const dummyPassword = Math.random().toString(36).substring(2, 15);
       const hash = await bcrypt.hash(dummyPassword, 12);
       
       const insertRes = await db.query(
         `INSERT INTO users (email, password_hash, full_name, role, onboarded)
          VALUES ($1, $2, $3, $4, false)
-         RETURNING id, email, full_name, role, is_premium, premium_expires_at, avatar_url, curriculum_id, class_id, onboarded, created_at`,
+         RETURNING id, email, full_name, role, is_premium, premium_expires_at, avatar_url, phone, curriculum_id, class_id, onboarded, created_at`,
         [email, hash, full_name, role]
       );
       user = insertRes.rows[0];
@@ -328,10 +379,10 @@ exports.googleLogin = async (req, res) => {
       [refreshToken, user.id]
     );
 
-    // Fire-and-forget personalized welcome/login email for Google auth
-    emailService
-      .triggerWelcomeOrLoginEmail(cleanUser, isNewGoogleUser ? 'register' : 'login')
-      .catch(() => {});
+    // Defer welcome email for new/un-onboarded users until they finish Role + Curriculum + Stage onboarding
+    if (!isNewGoogleUser && cleanUser.onboarded) {
+      emailService.triggerWelcomeOrLoginEmail(cleanUser, 'login').catch(() => {});
+    }
 
     res.json({ success: true, accessToken, refreshToken, user: cleanUser });
   } catch (err) {

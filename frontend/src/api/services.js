@@ -14,7 +14,8 @@ export const authApi = {
 // ── ADMIN ─────────────────────────────────────────────────────────────────────
 export const adminApi = {
   // Dashboard
-  getDashboard: () => api.get('/admin/dashboard'),
+  getDashboard:    ()       => api.get('/admin/dashboard'),
+  getExamAttempts: (params) => api.get('/admin/exam-attempts', { params }),
 
   // Curriculums
   getCurriculums:   ()         => api.get('/admin/curriculums'),
@@ -258,7 +259,7 @@ export const studentApi = {
     fd.append('photo', file);
     return api.post(`/student/exams/${examId}/submissions/${submissionId}/answers/photo`, fd);
   },
-  submitExam:   (examId, submissionId) => api.post(`/student/exams/${examId}/submissions/${submissionId}/submit`),
+  submitExam:   (examId, submissionId, data) => api.post(`/student/exams/${examId}/submissions/${submissionId}/submit`, data || {}),
   getMyResult:  (examId)               => api.get(`/student/exams/${examId}/result`),
   getAllResults: ()                     => api.get('/student/results'),
 

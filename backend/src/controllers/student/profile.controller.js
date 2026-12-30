@@ -1,15 +1,17 @@
 const db     = require('../../config/db');
 const bcrypt = require('bcryptjs');
 const { computeStudentStreak } = require('./streak.controller');
+const { ensurePhoneColumn } = require('../auth.controller');
 
 // ─── PROFILE ──────────────────────────────────────────────────────────────────
 
 exports.getProfile = async (req, res) => {
   try {
+    await ensurePhoneColumn();
     await computeStudentStreak(req.user.id);
     const { rows } = await db.query(
       `SELECT
-         u.id, u.email, u.full_name, u.role,
+         u.id, u.email, u.full_name, u.role, u.phone,
          u.is_premium, u.premium_expires_at, u.avatar_url, u.created_at,
          cl.name AS class_name,
          c.name AS curriculum_name,
@@ -39,14 +41,25 @@ exports.getProfile = async (req, res) => {
  */
 exports.updateProfile = async (req, res) => {
   try {
-    const { full_name } = req.body;
+    await ensurePhoneColumn();
+    const { full_name, phone } = req.body;
+    let cleanPhone = null;
+    if (phone !== undefined && typeof phone === 'string' && phone.trim().length > 0) {
+      const stripped = phone.trim().replace(/[^\d+\-\s()]/g, '').slice(0, 30).trim();
+      const digitCount = stripped.replace(/\D/g, '').length;
+      if (digitCount < 6 || digitCount > 15) {
+        return res.status(400).json({ success: false, message: 'Please enter a valid phone number (6–15 digits) or leave it blank.' });
+      }
+      cleanPhone = stripped;
+    }
     const { rows } = await db.query(
       `UPDATE users
        SET full_name  = COALESCE($1, full_name),
+           phone      = CASE WHEN $2::boolean THEN $3 ELSE phone END,
            updated_at = NOW()
-       WHERE id = $2
-       RETURNING id, email, full_name, avatar_url, is_premium`,
-      [full_name, req.user.id]
+       WHERE id = $4
+       RETURNING id, email, full_name, phone, avatar_url, is_premium`,
+      [full_name ?? null, phone !== undefined, cleanPhone, req.user.id]
     );
     res.json({ success: true, data: rows[0] });
   } catch (err) {

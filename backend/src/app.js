@@ -69,6 +69,10 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 const { startScheduler } = require('./services/examScheduler');
 startScheduler();
 
+// Ensure optional onboarding columns exist on users table
+const { ensurePhoneColumn } = require('./controllers/auth.controller');
+ensurePhoneColumn().catch((err) => console.error('[Users Init Error]', err.message));
+
 // Email marketing & automation scheduler — welcome/weekly/festival/material alerts
 const { initEmailTables } = require('./services/emailDbInit');
 const { startEmailScheduler } = require('./services/emailScheduler.service');

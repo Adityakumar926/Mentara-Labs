@@ -1421,7 +1421,7 @@ export default function ExamTakePage() {
           }
         }
       }
-      await studentApi.submitExam(examId, submissionId);
+      await studentApi.submitExam(examId, submissionId, { auto_submitted: Boolean(auto) });
       if (!auto) toast.success('Exam submitted!');
       navigate(`/exams/${examId}/result`);
     } catch (err) {

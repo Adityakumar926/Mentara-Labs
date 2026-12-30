@@ -1,9 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   Users, FileText, HelpCircle, Star, TrendingUp, Activity, Plus, 
   Search, ArrowUpRight, ShieldCheck, Layers, Zap, Clock, Sparkles, 
-  BarChart3, CheckCircle2, ChevronRight
+  BarChart3, CheckCircle2, ChevronRight, RefreshCw, Timer, Radio, CheckCircle, AlertTriangle
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, 
@@ -294,6 +294,26 @@ const CSS = `
   .db-badge-ended    { background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.2); color: #94A3B8; }
   .db-badge-upcoming { background: rgba(124, 58, 237, 0.15); border-color: rgba(124, 58, 237, 0.35); color: #C4B5FD; }
   .db-badge-draft    { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); color: #FCD34D; }
+  .db-badge-progress { background: rgba(0, 212, 255, 0.14); border-color: rgba(0, 212, 255, 0.4); color: #67E8F9; box-shadow: 0 0 12px rgba(0, 212, 255, 0.18); }
+  .db-badge-auto     { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #FCD34D; }
+  .db-badge-manual   { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.38); color: #6EE7B7; }
+
+  .db-attempt-search {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 0.48rem 0.85rem 0.48rem 2.1rem;
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    outline: none;
+    min-width: 220px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .db-attempt-search::placeholder { color: #64748B; }
+  .db-attempt-search:focus {
+    border-color: rgba(0, 212, 255, 0.55);
+    box-shadow: 0 0 14px rgba(0, 212, 255, 0.2);
+  }
 
   /* Score Bar */
   .db-score-wrap { display: flex; align-items: center; gap: 0.6rem; min-width: 130px; }
@@ -338,14 +358,88 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function DashboardPage() {
   const { data, loading } = useApi(adminApi.getDashboard);
+  const { data: attemptsData, loading: loadingAttempts, refetch: refetchAttempts } = useApi(
+    adminApi.getExamAttempts,
+    { limit: 150 },
+    []
+  );
   const navigate = useNavigate();
   const [filterStatus, setFilterStatus] = useState('all');
   const [examSearch, setExamSearch] = useState('');
   const [qSearch, setQSearch] = useState('');
   const [qType, setQType] = useState('all');
+  const [attemptFilter, setAttemptFilter] = useState('all');
+  const [attemptSearch, setAttemptSearch] = useState('');
+
+  // Auto-refresh live exam monitor every 30s so active students appear in real time
+  useEffect(() => {
+    const id = setInterval(() => {
+      refetchAttempts();
+    }, 30000);
+    return () => clearInterval(id);
+  }, [refetchAttempts]);
 
   const allQuestions = data?.allQuestions ?? [];
   const recentExams = data?.recentExams ?? [];
+  const allAttempts = attemptsData ?? [];
+
+  const attemptCounts = useMemo(() => {
+    let inProgress = 0;
+    let submitted = 0;
+    let autoSubmitted = 0;
+    for (const a of allAttempts) {
+      if (a.attempt_state === 'in_progress') inProgress++;
+      else if (a.attempt_state === 'auto_submitted') autoSubmitted++;
+      else submitted++;
+    }
+    return { all: allAttempts.length, in_progress: inProgress, submitted, auto_submitted: autoSubmitted };
+  }, [allAttempts]);
+
+  const filteredAttempts = useMemo(() => {
+    const q = attemptSearch.trim().toLowerCase();
+    return allAttempts.filter((a) => {
+      if (attemptFilter !== 'all' && a.attempt_state !== attemptFilter) return false;
+      if (!q) return true;
+      return (
+        (a.student_name || '').toLowerCase().includes(q) ||
+        (a.student_email || '').toLowerCase().includes(q) ||
+        (a.exam_title || '').toLowerCase().includes(q) ||
+        (a.subject_name || '').toLowerCase().includes(q)
+      );
+    });
+  }, [allAttempts, attemptFilter, attemptSearch]);
+
+  const fmtTime = (d) => {
+    if (!d) return '—';
+    return new Date(d).toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const fmtDuration = (start, end) => {
+    if (!start) return null;
+    const ms = (end ? new Date(end).getTime() : Date.now()) - new Date(start).getTime();
+    if (!Number.isFinite(ms) || ms < 0) return null;
+    const totalSec = Math.floor(ms / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    if (mins >= 60) {
+      const hrs = Math.floor(mins / 60);
+      return `${hrs}h ${mins % 60}m`;
+    }
+    return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+  };
+
+  const fmtRemaining = (deadline) => {
+    if (!deadline) return null;
+    const diffMs = new Date(deadline).getTime() - Date.now();
+    if (diffMs <= 0) return 'Time up (awaiting auto-submit)';
+    const mins = Math.ceil(diffMs / 60000);
+    return `${mins}m left`;
+  };
 
   const filteredExams = useMemo(() => {
     return recentExams.filter(e => {
@@ -631,6 +725,287 @@ export default function DashboardPage() {
 
         </div>
 
+        {/* ── LIVE EXAM ACTIVITY & STUDENT SUBMISSIONS MONITOR ── */}
+        <motion.div
+          className="db-card mb-7"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45, duration: 0.4 }}
+        >
+          <div className="db-card-header flex-wrap gap-3">
+            <div>
+              <div className="db-card-title flex-wrap">
+                <span
+                  className="db-card-dot"
+                  style={{
+                    background: attemptCounts.in_progress > 0 ? '#00D4FF' : '#10B981',
+                    boxShadow: `0 0 10px ${attemptCounts.in_progress > 0 ? '#00D4FF' : '#10B981'}`,
+                  }}
+                />
+                <span>Live Exam Activity &amp; Submissions</span>
+                {attemptCounts.in_progress > 0 && (
+                  <span className="db-badge db-badge-progress text-[10px] ml-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-ping" />
+                    {attemptCounts.in_progress} Giving Exam Now
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Track who is currently taking an exam, which exam they&apos;re on, and whether they submitted manually or were auto-submitted.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  className="db-attempt-search"
+                  placeholder="Search student or exam..."
+                  value={attemptSearch}
+                  onChange={(e) => setAttemptSearch(e.target.value)}
+                />
+              </div>
+
+              <div className="flex items-center gap-1 bg-slate-900/80 border border-slate-800 p-1 rounded-xl">
+                {[
+                  { key: 'all',            label: `All (${attemptCounts.all})` },
+                  { key: 'in_progress',    label: `Giving Now (${attemptCounts.in_progress})` },
+                  { key: 'submitted',      label: `Submitted (${attemptCounts.submitted})` },
+                  { key: 'auto_submitted', label: `Auto-Submitted (${attemptCounts.auto_submitted})` },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setAttemptFilter(tab.key)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
+                      attemptFilter === tab.key
+                        ? tab.key === 'in_progress'
+                          ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
+                          : tab.key === 'auto_submitted'
+                          ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
+                          : 'bg-purple-600 text-white shadow-md'
+                        : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={refetchAttempts}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 text-xs font-bold transition-all"
+                title="Refresh live exam activity"
+              >
+                <RefreshCw size={12} className={loadingAttempts ? 'animate-spin' : ''} />
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {loadingAttempts && allAttempts.length === 0 ? (
+            <div className="space-y-2">
+              {Array(4).fill(0).map((_, i) => (
+                <div key={i} className="h-14 bg-slate-900/50 rounded-xl animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="db-table-container max-h-[420px] overflow-y-auto pr-1">
+              <table className="db-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Exam &amp; Subject</th>
+                    <th>Submission Status</th>
+                    <th>Progress / Score</th>
+                    <th>Timing</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAttempts.map((a) => {
+                    const isLive = a.attempt_state === 'in_progress';
+                    const isAuto = a.attempt_state === 'auto_submitted';
+                    const ansPct = a.total_questions > 0
+                      ? Math.min(100, Math.round((a.answered_count / a.total_questions) * 100))
+                      : 0;
+                    const dur = fmtDuration(a.started_at, isLive ? null : a.submitted_at);
+                    const rem = isLive ? fmtRemaining(a.deadline_at) : null;
+
+                    return (
+                      <tr key={a.id}>
+                        {/* Student */}
+                        <td>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500/30 to-cyan-500/20 border border-white/10 flex items-center justify-center text-xs font-black text-white shrink-0 overflow-hidden">
+                              {a.student_avatar ? (
+                                <img src={a.student_avatar} alt={a.student_name} className="w-full h-full object-cover" />
+                              ) : (
+                                a.student_name?.[0]?.toUpperCase() || 'U'
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-white text-xs truncate max-w-[160px]">{a.student_name}</span>
+                                {a.stage_name && (
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                                    {a.stage_name}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-slate-400 truncate max-w-[200px]">{a.student_email}</div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Exam & Subject */}
+                        <td>
+                          <div className="min-w-0">
+                            <div className="font-bold text-white text-xs truncate max-w-[220px]" title={a.exam_title}>
+                              {a.exam_title}
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                              <span>{a.subject_name || 'General'}</span>
+                              {a.duration_minutes ? <span>· {a.duration_minutes} min</span> : null}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Attempt Status */}
+                        <td>
+                          {isLive ? (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="db-badge db-badge-progress">
+                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-ping" />
+                                Giving Exam Now
+                              </span>
+                              {rem && (
+                                <span className="text-[10px] font-semibold text-cyan-300/90 flex items-center gap-1">
+                                  <Timer size={10} /> {rem}
+                                </span>
+                              )}
+                            </div>
+                          ) : isAuto ? (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="db-badge db-badge-auto">
+                                <Clock size={11} />
+                                Auto-Submitted
+                              </span>
+                              <span className="text-[10px] text-amber-300/80 font-medium">
+                                Time expired / system submit
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="db-badge db-badge-manual">
+                                <CheckCircle size={11} />
+                                Submitted
+                              </span>
+                              <span className="text-[10px] text-emerald-300/80 font-medium">
+                                Completed by student
+                              </span>
+                            </div>
+                          )}
+                        </td>
+
+                        {/* Progress / Score */}
+                        <td>
+                          {isLive ? (
+                            <div className="min-w-[125px]">
+                              <div className="flex items-center justify-between text-[11px] font-bold mb-1">
+                                <span className="text-cyan-300">{a.answered_count} / {a.total_questions || '?'} answered</span>
+                                <span className="text-slate-400">{ansPct}%</span>
+                              </div>
+                              <div className="db-score-track">
+                                <div
+                                  className="db-score-fill"
+                                  style={{ width: `${ansPct}%`, background: '#00D4FF', boxShadow: '0 0 8px #00D4FF' }}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="min-w-[130px]">
+                              {a.percentage !== null && a.percentage !== undefined ? (
+                                <>
+                                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-white">
+                                    <span style={{ color: scoreColor(a.percentage) }}>
+                                      {parseFloat(a.percentage).toFixed(1)}%
+                                    </span>
+                                    <span className="text-[11px] text-slate-400 font-semibold">
+                                      ({a.score ?? 0}/{a.total_marks ?? 0})
+                                    </span>
+                                    {a.passed !== null && (
+                                      <span
+                                        className={`text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded ${
+                                          a.passed
+                                            ? 'bg-emerald-500/20 text-emerald-300'
+                                            : 'bg-rose-500/20 text-rose-300'
+                                        }`}
+                                      >
+                                        {a.passed ? 'Pass' : 'Fail'}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-slate-400 mt-0.5">
+                                    {a.answered_count} / {a.total_questions || '?'} answered
+                                  </div>
+                                </>
+                              ) : (
+                                <span className="text-xs text-slate-400 font-semibold">
+                                  {a.answered_count} / {a.total_questions || '?'} answered
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </td>
+
+                        {/* Timing */}
+                        <td>
+                          <div className="text-[11px] space-y-0.5 whitespace-nowrap">
+                            <div className="text-slate-300 font-semibold">
+                              <span className="text-slate-500">Start:</span> {fmtTime(a.started_at)}
+                            </div>
+                            {!isLive && a.submitted_at ? (
+                              <div className="text-slate-400">
+                                <span className="text-slate-500">End:</span> {fmtTime(a.submitted_at)}
+                                {dur ? <span className="text-slate-500"> ({dur})</span> : null}
+                              </div>
+                            ) : dur ? (
+                              <div className="text-cyan-300/90 font-semibold">Elapsed: {dur}</div>
+                            ) : null}
+                          </div>
+                        </td>
+
+                        {/* Action */}
+                        <td className="text-right">
+                          <button
+                            onClick={() => navigate(`/admin/exams/${a.exam_id}`)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
+                          >
+                            Inspect <ChevronRight size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {filteredAttempts.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="text-center py-8 text-slate-500 text-xs font-semibold">
+                        {attemptFilter === 'in_progress'
+                          ? 'No students are actively giving an exam right now.'
+                          : attemptFilter === 'auto_submitted'
+                          ? 'No auto-submitted exam attempts recorded yet.'
+                          : 'No exam attempts found matching your filter.'}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </motion.div>
+
         {/* ── SECONDARY CHARTS & BREAKDOWN ── */}
         <div className="db-sec-grid">
           {/* Question Type Breakdown */}
@@ -802,7 +1177,7 @@ export default function DashboardPage() {
                         </td>
                         <td>
                           <button
-                            onClick={() => navigate('/admin/exams')}
+                            onClick={() => navigate(e.id ? `/admin/exams/${e.id}` : '/admin/exams')}
                             className="inline-flex items-center gap-1 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors"
                           >
                             View Details <ChevronRight size={14} />

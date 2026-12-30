@@ -38,7 +38,8 @@ router.use(authorizeReadOrWrite);
 router.get('/hierarchy', hierarchyCtrl.getTree);
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
-router.get('/dashboard', dashCtrl.getStats);
+router.get('/dashboard',     dashCtrl.getStats);
+router.get('/exam-attempts', dashCtrl.getExamAttempts);
 
 // ─── CURRICULUMS ──────────────────────────────────────────────────────────────
 router.get('/curriculums',        currCtrl.getAll);
@@ -197,10 +198,13 @@ router.patch('/animations/:id/premium', animCtrl.togglePremium);
 router.get('/animations/:id/preview',   animCtrl.preview);
 
 
+const { ensurePhoneColumn } = require('../controllers/auth.controller');
+
 // ─── STUDENTS / USERS ─────────────────────────────────────────────────────────
 router.get('/students', async (req, res) => {
   const db = require('../config/db');
   try {
+    await ensurePhoneColumn();
     const search = req.query.search;
     const isPremiumQuery = req.query.is_premium;
     const role = req.query.role;
@@ -216,7 +220,7 @@ router.get('/students', async (req, res) => {
 
     if (search && search.trim()) {
       params.push(`%${search.trim()}%`);
-      conditions.push(`(u.full_name ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
+      conditions.push(`(u.full_name ILIKE $${params.length} OR u.email ILIKE $${params.length} OR COALESCE(u.phone, '') ILIKE $${params.length})`);
     }
 
     if (isPremiumQuery !== undefined && isPremiumQuery !== '' && isPremiumQuery !== null) {
@@ -241,7 +245,7 @@ router.get('/students', async (req, res) => {
 
     const { rows } = await db.query(
       `SELECT 
-         u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
+         u.id, u.email, u.full_name, u.phone, u.role, u.is_premium, u.premium_expires_at, 
          u.avatar_url, u.onboarded, u.created_at,
          u.class_id, u.curriculum_id,
          cl.name AS class_name,
@@ -272,9 +276,10 @@ router.get('/students', async (req, res) => {
 router.get('/students/:id/details', async (req, res) => {
   const db = require('../config/db');
   try {
+    await ensurePhoneColumn();
     const userId = req.params.id;
     const { rows: userRows } = await db.query(
-      `SELECT u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
+      `SELECT u.id, u.email, u.full_name, u.phone, u.role, u.is_premium, u.premium_expires_at, 
               u.avatar_url, u.onboarded, u.created_at,
               cl.name AS class_name,
               c.name AS curriculum_name
@@ -388,7 +393,7 @@ router.patch('/students/:id', async (req, res) => {
     if (!rows[0]) return res.status(404).json({ success: false, message: 'User not found' });
 
     const { rows: fullUser } = await db.query(
-      `SELECT u.id, u.email, u.full_name, u.role, u.is_premium, u.premium_expires_at, 
+      `SELECT u.id, u.email, u.full_name, u.phone, u.role, u.is_premium, u.premium_expires_at, 
               u.avatar_url, u.onboarded, u.created_at,
               cl.name AS class_name,
               c.name AS curriculum_name

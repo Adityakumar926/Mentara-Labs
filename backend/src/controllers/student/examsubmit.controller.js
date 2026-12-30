@@ -1,10 +1,25 @@
 const db = require('../../config/db');
 const { computeStudentStreak } = require('./streak.controller');
 
+let _autoSubmitColReady = null;
+const ensureAutoSubmitColumn = () => {
+  if (!_autoSubmitColReady) {
+    _autoSubmitColReady = db
+      .query(`ALTER TABLE exam_submissions ADD COLUMN IF NOT EXISTS is_auto_submitted BOOLEAN DEFAULT false`)
+      .catch((err) => {
+        console.warn('[ExamSubmit] ensureAutoSubmitColumn warning:', err.message);
+        _autoSubmitColReady = null;
+      });
+  }
+  return _autoSubmitColReady;
+};
+exports.ensureAutoSubmitColumn = ensureAutoSubmitColumn;
+
 // ─── START EXAM ───────────────────────────────────────────────────────────────
 // Creates an in-progress attempt; prevents duplicate active sessions
 
 exports.startExam = async (req, res) => {
+  await ensureAutoSubmitColumn();
   const client = await db.pool.connect();
   try {
     const { examId } = req.params;
@@ -55,7 +70,7 @@ exports.startExam = async (req, res) => {
         finalDeadline = newDeadline;
         await client.query(
           `UPDATE exam_submissions
-           SET status = 'in_progress', started_at = NOW(), submitted_at = NULL, deadline_at = $3, score = NULL, percentage = NULL, passed = NULL
+           SET status = 'in_progress', started_at = NOW(), submitted_at = NULL, deadline_at = $3, score = NULL, percentage = NULL, passed = NULL, is_auto_submitted = false
            WHERE exam_id = $1 AND student_id = $2`,
           [examId, studentId, finalDeadline]
         );
@@ -91,10 +106,10 @@ exports.startExam = async (req, res) => {
 
     const { rows: submissionRows } = await client.query(
       `INSERT INTO exam_submissions
-         (exam_id, student_id, status, started_at, deadline_at)
-       VALUES ($1, $2, 'in_progress', NOW(), $3)
+         (exam_id, student_id, status, started_at, deadline_at, is_auto_submitted)
+       VALUES ($1, $2, 'in_progress', NOW(), $3, false)
        ON CONFLICT (exam_id, student_id) DO UPDATE
-         SET status = 'in_progress', deadline_at = EXCLUDED.deadline_at
+         SET status = 'in_progress', deadline_at = EXCLUDED.deadline_at, is_auto_submitted = false
        RETURNING id, started_at, deadline_at, status`,
       [examId, studentId, finalDeadline]
     );
@@ -151,8 +166,9 @@ exports.getExamQuestions = async (req, res) => {
 
     // Auto-submit if past deadline (only for regular students)
     if (session[0]?.deadline_at && new Date(session[0].deadline_at) < new Date() && !isTeacher) {
+      await ensureAutoSubmitColumn();
       await db.query(
-        `UPDATE exam_submissions SET status = 'submitted', submitted_at = NOW()
+        `UPDATE exam_submissions SET status = 'submitted', submitted_at = NOW(), is_auto_submitted = true
          WHERE id = $1`,
         [session[0].id]
       );
@@ -432,6 +448,7 @@ exports.savePhotoAnswer = async (req, res) => {
 // Scores all answers atomically, calculates percentage, marks pass/fail
 
 exports.submitExam = async (req, res) => {
+  await ensureAutoSubmitColumn();
   const client = await db.pool.connect();
   try {
     const { submissionId } = req.params;
@@ -507,18 +524,24 @@ exports.submitExam = async (req, res) => {
 
     const passed = passing_marks !== null ? score >= passing_marks : null;
 
+    const isAutoSubmitted = Boolean(
+      req.body?.auto_submitted ||
+      (session[0].deadline_at && new Date(session[0].deadline_at).getTime() <= Date.now() + 1500)
+    );
+
     // Finalise submission
     const { rows: finalRows } = await client.query(
       `UPDATE exam_submissions
-       SET status       = 'submitted',
-           submitted_at = NOW(),
-           score        = $1,
-           total_marks  = $2,
-           percentage   = $3,
-           passed       = $4
-       WHERE id = $5
+       SET status            = 'submitted',
+           submitted_at      = NOW(),
+           score             = $1,
+           total_marks       = $2,
+           percentage        = $3,
+           passed            = $4,
+           is_auto_submitted = $5
+       WHERE id = $6
        RETURNING *`,
-      [score, total_marks, percentage, passed, submissionId]
+      [score, total_marks, percentage, passed, isAutoSubmitted, submissionId]
     );
 
     // Auto-generate certificate if enabled & passed/completed

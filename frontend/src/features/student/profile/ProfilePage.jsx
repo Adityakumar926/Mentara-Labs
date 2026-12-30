@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { User, Lock, TrendingUp, Award, BookOpen, Flame, Calendar, Activity, Camera, Shield, ChevronLeft, ChevronRight, Star, BarChart3, LineChart } from 'lucide-react';
+import { User, Lock, TrendingUp, Award, BookOpen, Flame, Calendar, Activity, Camera, Shield, ChevronLeft, ChevronRight, Star, BarChart3, LineChart, Phone } from 'lucide-react';
 import { motion, AnimatePresence, useSpring, useMotionValue, useTransform } from 'framer-motion';
 import { PageWrapper, Button, Input, Badge, Skeleton } from '@/components/ui';
 import { useApi, useMutation } from '@/hooks/useApi';
@@ -501,10 +501,22 @@ export default function ProfilePage() {
 
   const [profileForm, setProfileForm] = useState({
     full_name: user?.full_name ?? '',
+    phone: user?.phone ?? '',
   });
+  const [phoneError, setPhoneError] = useState('');
   const [avatarFile,    setAvatarFile]    = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(user?.avatar_url ?? null);
   const avatarInputRef = useRef(null);
+
+  const { data: profile, loading: loadingProfile, refetch: refetchProfile } = useApi(studentApi.getProfile);
+
+  // Keep form synced when user/profile loads
+  useEffect(() => {
+    setProfileForm((prev) => ({
+      full_name: profile?.full_name ?? user?.full_name ?? prev.full_name,
+      phone: (profile?.phone !== undefined ? profile.phone : user?.phone) ?? '',
+    }));
+  }, [profile?.full_name, profile?.phone, user?.full_name, user?.phone]);
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
@@ -515,32 +527,47 @@ export default function ProfilePage() {
 
   const { mutate: saveName, loading: savingName } = useMutation(
     studentApi.updateProfile,
-    { onSuccess: () => fetchMe(), successMsg: 'Profile updated' }
+    {
+      onSuccess: () => {
+        fetchMe();
+        refetchProfile();
+      },
+      successMsg: 'Profile updated',
+    }
   );
 
   const { mutate: uploadAvatar, loading: uploadingAvatar } = useMutation(
     studentApi.uploadAvatar,
-    { onSuccess: () => { setAvatarFile(null); fetchMe(); }, successMsg: 'Avatar updated' }
+    { onSuccess: () => { setAvatarFile(null); fetchMe(); refetchProfile(); }, successMsg: 'Avatar updated' }
   );
 
   const savingProfile = savingName || uploadingAvatar;
 
   const handleSaveProfile = async () => {
-    // Fire both in parallel if both changed, or just whichever changed
+    const trimmedPhone = (profileForm.phone ?? '').trim();
+    if (trimmedPhone) {
+      const digits = trimmedPhone.replace(/\D/g, '');
+      if (digits.length < 6 || digits.length > 15) {
+        setPhoneError('Please enter a valid phone number (6–15 digits) or leave it blank.');
+        return;
+      }
+    }
+    setPhoneError('');
+
     const calls = [];
-    if (profileForm.full_name !== (user?.full_name ?? '')) {
-      calls.push(saveName({ full_name: profileForm.full_name }));
+    const currentName = profile?.full_name ?? user?.full_name ?? '';
+    const currentPhone = (profile?.phone ?? user?.phone ?? '').trim();
+    if (profileForm.full_name !== currentName || trimmedPhone !== currentPhone) {
+      calls.push(saveName({ full_name: profileForm.full_name, phone: trimmedPhone }));
     }
     if (avatarFile) {
       calls.push(uploadAvatar(avatarFile));
     }
-    // If nothing changed, still save name (matches original behaviour)
     if (calls.length === 0) {
-      saveName({ full_name: profileForm.full_name });
+      saveName({ full_name: profileForm.full_name, phone: trimmedPhone });
     }
   };
 
-  const { data: profile, loading: loadingProfile } = useApi(studentApi.getProfile);
   const { data: progress, loading: loadingProgress } = useApi(studentApi.getProgress);
 
   const [calYear,  setCalYear]  = useState(now.getFullYear());
@@ -698,6 +725,11 @@ export default function ProfilePage() {
                   title={user?.email}
                 >
                   {user?.email}
+                  {(profile?.phone || user?.phone) && (
+                    <span style={{ marginLeft: '0.65rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', opacity: 0.9 }}>
+                      · <Phone size={11} /> {profile?.phone || user?.phone}
+                    </span>
+                  )}
                 </motion.p>
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
                   {user?.is_premium ? (
@@ -796,7 +828,7 @@ export default function ProfilePage() {
                   <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.3rem' }}>
                     Edit Profile
                   </h2>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Update your display name and avatar.</p>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Update your display name, phone number, and avatar.</p>
                 </div>
 
                 <div className="prof-form-field">
@@ -807,6 +839,32 @@ export default function ProfilePage() {
                     onChange={(e) => setProfileForm({ ...profileForm, full_name: e.target.value })}
                     placeholder="Your full name"
                   />
+                </div>
+
+                <div className="prof-form-field">
+                  <label className="prof-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Phone size={12} style={{ color: 'var(--cyan)' }} />
+                    PHONE NUMBER <span style={{ color: 'var(--muted)', fontWeight: 400 }}>(optional)</span>
+                  </label>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    className={clsx('prof-input', phoneError && 'error')}
+                    value={profileForm.phone}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^\d+\-\s()]/g, '').slice(0, 30);
+                      setProfileForm({ ...profileForm, phone: val });
+                      if (phoneError) setPhoneError('');
+                    }}
+                    placeholder="e.g. +91 98765 43210"
+                  />
+                  {phoneError ? (
+                    <span className="field-error">{phoneError}</span>
+                  ) : (
+                    <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                      Include country code (e.g. +91). Leave blank to remove.
+                    </span>
+                  )}
                 </div>
 
                 <div className="prof-form-field">
