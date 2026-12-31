@@ -410,15 +410,30 @@ const CSS = `
     box-shadow: 0 4px 15px rgba(139, 92, 246, 0.15);
   }
 
-  .sd-tabs-bar {
+  .sd-arena-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.35rem;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 18px;
-    margin-bottom: 1.65rem;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--card-bdr);
+  }
+  html.light .sd-arena-header {
+    border-bottom-color: #F1F5F9;
+  }
+
+  .sd-tabs-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    align-items: center;
+    max-width: 100%;
   }
 
   html.light .sd-tabs-bar {
@@ -427,58 +442,67 @@ const CSS = `
   }
 
   .sd-tab-btn {
-    flex: 1 1 auto;
-    min-width: 140px;
-    padding: 0.65rem 1.1rem;
-    border-radius: 14px;
-    font-size: 0.88rem;
-    font-weight: 800;
+    flex: 0 0 auto;
+    padding: 0.5rem 0.95rem;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
     color: var(--muted);
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     white-space: nowrap;
   }
 
   .sd-tab-btn:hover {
     color: var(--cream);
-    background: rgba(255, 255, 255, 0.06);
-    transform: none;
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  html.light .sd-tab-btn {
+    color: #475569;
   }
 
   html.light .sd-tab-btn:hover {
     color: #0F172A;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.7);
   }
 
   .sd-tab-btn.active {
-    color: #ffffff;
-    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
-    border: none;
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
-    transform: none;
+    color: #F8FAFC;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(14, 165, 233, 0.2) 100%);
+    border-color: rgba(129, 140, 248, 0.38);
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.22);
+    font-weight: 800;
   }
 
+  html.light .sd-tab-btn.active,
   html.light .sd-tab-btn.active:hover {
-    color: #ffffff;
-    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+    color: #3730A3;
+    background: #FFFFFF;
+    border-color: #C7D2FE;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
   }
 
   .sd-resource-card {
     background: var(--card-bg);
     border: 1.5px solid var(--card-bdr);
-    border-radius: 20px;
-    padding: 1.1rem 1.35rem;
+    border-radius: 18px;
+    padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: all 0.25s ease;
-    margin-bottom: 0.85rem;
+    gap: 1rem;
+    transition: all 0.22s ease;
+    margin-bottom: 0.75rem;
+  }
+  .sd-resource-card:last-child {
+    margin-bottom: 0;
   }
 
   .sd-resource-card:hover {
@@ -1111,18 +1135,30 @@ const getSubjectStyle = (name, isLight = false) => {
     : { iconBg: 'rgba(139, 92, 246, 0.18)', color: '#A78BFA', avatar: '📖', btnBg: '#8B5CF6', bar: '#8B5CF6' };
 };
 
-function SafeLottie({ src, style, fallbackIcon, lazy = true }) {
+function SafeLottie({ src, style, fallbackIcon, lazy = false }) {
   const [hasError, setHasError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [isVisible, setIsVisible] = useState(!lazy);
   const containerRef = useRef(null);
 
+  // Reset error/retry state whenever animation source changes
   useEffect(() => {
-    if (!lazy || isVisible) return;
+    setHasError(false);
+    setRetryCount(0);
+  }, [src]);
+
+  useEffect(() => {
+    if (!lazy) {
+      setIsVisible(true);
+      return;
+    }
+    if (isVisible) return;
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
       setIsVisible(true);
       return;
     }
 
+    const scrollRoot = document.querySelector('.sl-main') || null;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -1130,15 +1166,34 @@ function SafeLottie({ src, style, fallbackIcon, lazy = true }) {
           observer.disconnect();
         }
       },
-      { rootMargin: '150px' }
+      { root: scrollRoot, rootMargin: '250px' }
     );
 
     if (containerRef.current) {
       observer.observe(containerRef.current);
     }
 
-    return () => observer.disconnect();
+    // Safety fallback so a remount during AnimatePresence can never stay stuck on emoji
+    const fallbackTimer = setTimeout(() => {
+      setIsVisible(true);
+      observer.disconnect();
+    }, 600);
+
+    return () => {
+      clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, [lazy, isVisible]);
+
+  const handleLottieError = () => {
+    if (retryCount < 2) {
+      setTimeout(() => {
+        setRetryCount((c) => c + 1);
+      }, 300);
+    } else {
+      setHasError(true);
+    }
+  };
 
   if (hasError || !src) {
     return (
@@ -1152,11 +1207,12 @@ function SafeLottie({ src, style, fallbackIcon, lazy = true }) {
     <div ref={containerRef} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', ...style }}>
       {isVisible ? (
         <DotLottieReact
+          key={`${src}-${retryCount}`}
           src={src}
           loop
           autoplay
           style={{ width: '100%', height: '100%', ...style }}
-          onError={() => setHasError(true)}
+          onError={handleLottieError}
         />
       ) : (
         fallbackIcon || <GraduationCap size={40} color="var(--violet-l)" />
@@ -2416,7 +2472,7 @@ export default function StudentDashboardPage() {
                                           src={lottieSrc}
                                           style={{ width: '85px', height: '85px' }}
                                           fallbackIcon={<span style={{ fontSize: '2.5rem' }}>{style.avatar}</span>}
-                                          lazy={true}
+                                          lazy={false}
                                         />
                                       ) : (
                                         style.avatar
@@ -2876,54 +2932,92 @@ export default function StudentDashboardPage() {
               {/* Full-Page Interactive Content Arena */}
               <div style={{
                 background: 'var(--navy2)',
-                border: isLight ? '1.5px solid #E2E8F0' : '2px solid var(--card-bdr)',
-                borderRadius: '28px',
-                padding: '1.65rem',
-                boxShadow: isLight ? '0 8px 26px rgba(15, 23, 42, 0.05)' : 'none'
+                border: isLight ? '1.5px solid #E2E8F0' : '1.5px solid var(--card-bdr)',
+                borderRadius: '24px',
+                padding: '1.4rem 1.55rem',
+                boxShadow: isLight ? '0 8px 26px rgba(15, 23, 42, 0.05)' : '0 10px 28px rgba(0, 0, 0, 0.2)'
               }}>
                 {loadingContents ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    <Skeleton style={{ height: 48, borderRadius: 16 }} />
-                    {Array(3).fill(0).map((_, i) => (
-                      <Skeleton key={i} style={{ height: 68, borderRadius: 20 }} />
+                    <Skeleton style={{ height: 44, borderRadius: 14, maxWidth: 340 }} />
+                    {Array(2).fill(0).map((_, i) => (
+                      <Skeleton key={i} style={{ height: 72, borderRadius: 18 }} />
                     ))}
                   </div>
                 ) : availableTabs.length === 0 ? (
                   renderEmptyState('default', isLight)
                 ) : (
                   <>
-                    {/* Tab Navigation — only shows columns that have material */}
-                    <div className="sd-tabs-bar" role="tablist" aria-label="Learning Resource Tabs">
-                      {availableTabs.map((t) => (
-                        <button
-                          key={t.id}
-                          role="tab"
-                          aria-selected={activeTab === t.id}
-                          aria-label={`${t.label} (${t.count} items)`}
-                          className={`sd-tab-btn ${activeTab === t.id ? 'active' : ''}`}
-                          onClick={() => setActiveTab(t.id)}
-                        >
-                          <span>{t.label}</span>
-                          <span style={{
-                            fontSize: '0.72rem',
-                            fontWeight: 900,
-                            padding: '0.15rem 0.55rem',
-                            borderRadius: '50px',
-                            background: activeTab === t.id
-                              ? 'rgba(255,255,255,0.25)'
-                              : (isLight ? '#E2E8F0' : 'rgba(255,255,255,0.08)'),
-                            color: activeTab === t.id
-                              ? '#FFF'
-                              : (isLight ? '#334155' : 'var(--muted)')
-                          }}>
-                            {t.count}
+                    {/* Compact Arena Header — Clean single-category header OR compact left-aligned segmented tabs */}
+                    {(() => {
+                      const totalAvailable = availableTabs.reduce((sum, tab) => sum + tab.count, 0);
+                      return (
+                        <div className="sd-arena-header">
+                          {availableTabs.length === 1 ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                              <span style={{
+                                fontFamily: 'Outfit, sans-serif',
+                                fontSize: '1.05rem',
+                                fontWeight: 800,
+                                color: 'var(--cream)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.45rem'
+                              }}>
+                                {availableTabs[0].label}
+                              </span>
+                              <span style={{
+                                fontSize: '0.72rem',
+                                fontWeight: 800,
+                                padding: '0.2rem 0.65rem',
+                                borderRadius: '999px',
+                                background: isLight ? '#EEF2FF' : 'rgba(99, 102, 241, 0.16)',
+                                border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(129, 140, 248, 0.28)',
+                                color: isLight ? '#4338CA' : '#A5B4FC',
+                              }}>
+                                {availableTabs[0].count} {availableTabs[0].count === 1 ? 'Item' : 'Items'}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="sd-tabs-bar" role="tablist" aria-label="Learning Resource Tabs">
+                              {availableTabs.map((t) => (
+                                <button
+                                  key={t.id}
+                                  role="tab"
+                                  aria-selected={activeTab === t.id}
+                                  aria-label={`${t.label} (${t.count} items)`}
+                                  className={`sd-tab-btn ${activeTab === t.id ? 'active' : ''}`}
+                                  onClick={() => setActiveTab(t.id)}
+                                >
+                                  <span>{t.label}</span>
+                                  <span style={{
+                                    fontSize: '0.7rem',
+                                    fontWeight: 800,
+                                    padding: '0.1rem 0.48rem',
+                                    borderRadius: '999px',
+                                    background: activeTab === t.id
+                                      ? (isLight ? '#EEF2FF' : 'rgba(255,255,255,0.16)')
+                                      : (isLight ? '#E2E8F0' : 'rgba(255,255,255,0.08)'),
+                                    color: activeTab === t.id
+                                      ? (isLight ? '#4338CA' : '#FFFFFF')
+                                      : (isLight ? '#475569' : 'var(--muted)')
+                                  }}>
+                                    {t.count}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--muted)' }}>
+                            {totalAvailable} {totalAvailable === 1 ? 'resource' : 'resources'} available
                           </span>
-                        </button>
-                      ))}
-                    </div>
+                        </div>
+                      );
+                    })()}
 
                     {/* Resource Lists */}
-                    <div style={{ minHeight: '220px' }}>
+                    <div>
                         {activeTab === 'notes' && (
                           notesAndVideos.length === 0 ? (
                             renderEmptyState('notes', isLight)
