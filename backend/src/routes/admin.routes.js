@@ -436,10 +436,35 @@ router.delete('/students/:id', async (req, res) => {
       await client.query('DELETE FROM exam_submissions WHERE student_id = $1', [userId]);
     }
 
-    // Teacher records
-    await client.query('UPDATE classrooms SET teacher_id = NULL WHERE teacher_id = $1', [userId]);
+    // Teacher records: classrooms.teacher_id is NOT NULL, so a teacher's classrooms
+    // must be removed (members, exams, materials, announcements cascade with them).
     await client.query('DELETE FROM classroom_announcements WHERE author_id = $1', [userId]);
     await client.query('DELETE FROM classroom_invitations WHERE invited_by = $1', [userId]);
+    await client.query('DELETE FROM classrooms WHERE teacher_id = $1', [userId]);
+
+    // Safety net: resolve any remaining foreign keys pointing at users(id) that do not
+    // already CASCADE / SET NULL (e.g. created_by / uploaded_by columns). Nullable
+    // columns are detached (SET NULL) so shared content is preserved; NOT NULL
+    // columns have their rows removed.
+    const { rows: fkRefs } = await client.query(`
+      SELECT c.conrelid::regclass::text AS tbl,
+             quote_ident(a.attname)     AS col,
+             a.attnotnull               AS not_null
+      FROM pg_constraint c
+      JOIN pg_attribute a
+        ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+      WHERE c.contype = 'f'
+        AND c.confrelid = 'public.users'::regclass
+        AND array_length(c.conkey, 1) = 1
+        AND c.confdeltype IN ('a', 'r')
+    `);
+    for (const ref of fkRefs) {
+      if (ref.not_null) {
+        await client.query(`DELETE FROM ${ref.tbl} WHERE ${ref.col} = $1`, [userId]);
+      } else {
+        await client.query(`UPDATE ${ref.tbl} SET ${ref.col} = NULL WHERE ${ref.col} = $1`, [userId]);
+      }
+    }
 
     // Finally delete from users table
     const { rows: delRows } = await client.query('DELETE FROM users WHERE id = $1 RETURNING id, full_name, email', [userId]);
@@ -451,9 +476,14 @@ router.delete('/students/:id', async (req, res) => {
     await client.query('COMMIT');
     res.json({ success: true, message: `User ${delRows[0].full_name || delRows[0].email} removed successfully` });
   } catch (err) {
-    await client.query('ROLLBACK');
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
+    }
     console.error('Delete student error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    const message = err.code === '23503'
+      ? 'This user is still linked to other records and could not be removed. Please try again or contact support.'
+      : err.message;
+    res.status(500).json({ success: false, message });
   } finally {
     if (client) client.release();
   }
