@@ -5,7 +5,8 @@ import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import {
   BookOpen, ChevronRight, Play, Eye, FileText, Sparkles, Image,
   Activity, GraduationCap, Video, CheckCircle, ArrowLeft, Clock,
-  Trophy, Palette, Gamepad2, Map, Star, ArrowRight, Crown, Lock, Check
+  Trophy, Palette, Gamepad2, Map, Star, ArrowRight, Crown, Lock, Check,
+  Search, SlidersHorizontal, PenTool, Users, HelpCircle, Wand2, Layers, X
 } from 'lucide-react';
 import { PageWrapper, Skeleton, Modal } from '@/components/ui';
 import { useApi } from '@/hooks/useApi';
@@ -409,6 +410,319 @@ const CSS = `
     }
   }
 
+  /* Teacher Filter System Bar (Unified Dashboard Teacher Extra) */
+  .sd-teacher-toolbar {
+    background: var(--navy2);
+    border: 2px solid var(--card-bdr);
+    border-radius: 26px;
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  }
+  html.light .sd-teacher-toolbar {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  .sd-tf-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .sd-tf-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+  }
+  .sd-tf-search {
+    width: 100%;
+    padding: 0.6rem 2.1rem 0.6rem 2.4rem;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-bdr);
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .sd-tf-search::placeholder { color: var(--muted); font-weight: 600; }
+  .sd-tf-search:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+  }
+  .sd-tf-select {
+    padding: 0.58rem 0.95rem;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-bdr);
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    outline: none;
+    cursor: pointer;
+  }
+  html.light .sd-tf-select { background: #F8FAFC; }
+  .sd-tf-select option { background: #0E1424; color: #F4F6FC; }
+  html.light .sd-tf-select option { background: #FFFFFF; color: #0F172A; }
+
+  .sd-tf-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sd-tf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border: 1.5px solid var(--card-bdr);
+    background: var(--card-bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .sd-tf-pill:hover {
+    color: var(--cream);
+    border-color: var(--violet);
+    transform: translateY(-1px);
+  }
+  .sd-tf-pill.active {
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+  }
+  .sd-tf-pill.zone.active {
+    background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%);
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+  }
+
+  .sd-teacher-quickbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+  }
+  .sd-tq-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.52rem 1rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border: 1.5px solid rgba(139, 92, 246, 0.35);
+    background: rgba(139, 92, 246, 0.14);
+    color: var(--cream);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .sd-tq-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35);
+  }
+  html.light .sd-tq-btn {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(124, 58, 237, 0.28);
+    color: #1E1B4B;
+  }
+  html.light .sd-tq-btn:hover {
+    color: #FFFFFF;
+  }
+
+  /* ── MODERN FULL-PAGE DRILL-DOWN NAVIGATION & CARDS ── */
+  .sd-drill-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 20px;
+    background: var(--navy2);
+    border: 1.5px solid var(--card-bdr);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .sd-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, rgba(6, 182, 212, 0.14) 100%);
+    border: 1.5px solid rgba(139, 92, 246, 0.35);
+    color: var(--cream);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .sd-back-pill:hover {
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    transform: translateX(-2px);
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.32);
+  }
+  .sd-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .sd-crumb-btn {
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.55rem;
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sd-crumb-btn:hover {
+    color: var(--cream);
+    background: var(--card-bg);
+  }
+  .sd-crumb-current {
+    color: var(--cream);
+    font-weight: 800;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.14);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+  }
+
+  /* Focus Banner for Subject / Strand / Topic full-page screens */
+  .sd-focus-banner {
+    position: relative;
+    background: var(--navy2);
+    border: 2px solid var(--card-bdr);
+    border-radius: 28px;
+    padding: 1.75rem 2rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+  }
+  html.light .sd-focus-banner {
+    background: #FFFFFF;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  }
+  .sd-focus-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 0.35rem 0 0.4rem;
+    line-height: 1.15;
+  }
+  .sd-focus-sub {
+    font-size: 0.92rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 0;
+    max-width: 620px;
+    line-height: 1.5;
+  }
+
+  /* Modern Full-Page Selection Cards Grid (Strands & Sub-strands) */
+  .sd-drill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.15rem;
+  }
+  .sd-drill-card {
+    position: relative;
+    background: var(--navy2);
+    border: 2px solid var(--card-bdr);
+    border-radius: 24px;
+    padding: 1.4rem 1.45rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.05rem;
+    min-height: 148px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    text-align: left;
+    overflow: hidden;
+  }
+  html.light .sd-drill-card {
+    background: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  }
+  .sd-drill-card:hover {
+    border-color: var(--violet);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(139, 92, 246, 0.2);
+  }
+  .sd-drill-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .sd-drill-card-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--cream);
+    line-height: 1.3;
+    margin: 0;
+  }
+  .sd-drill-card-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 0.35rem 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sd-drill-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--card-bdr);
+  }
+
   /* Mobile Responsiveness for Student Dashboard */
   @media (max-width: 767px) {
     .sd-root {
@@ -525,6 +839,27 @@ const getSubjectStyle = (name) => {
       btnBg: '#A855F7',
     };
   }
+  if (n.includes('active')) {
+    return { iconBg: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', avatar: '⚡', btnBg: '#F59E0B' };
+  }
+  if (n.includes('assessment')) {
+    return { iconBg: 'rgba(239, 68, 68, 0.18)', color: '#F87171', avatar: '🎯', btnBg: '#EF4444' };
+  }
+  if (n.includes('language')) {
+    return { iconBg: 'rgba(236, 72, 153, 0.18)', color: '#F472B6', avatar: '🗣️', btnBg: '#EC4899' };
+  }
+  if (n.includes('differentiation')) {
+    return { iconBg: 'rgba(6, 182, 212, 0.18)', color: '#22D3EE', avatar: '🧩', btnBg: '#06B6D4' };
+  }
+  if (n.includes('question')) {
+    return { iconBg: 'rgba(99, 102, 241, 0.18)', color: '#818CF8', avatar: '❓', btnBg: '#6366F1' };
+  }
+  if (n.includes('metacognition')) {
+    return { iconBg: 'rgba(168, 85, 247, 0.18)', color: '#C084FC', avatar: '🧠', btnBg: '#9333EA' };
+  }
+  if (n.includes('life') || n.includes('awareness')) {
+    return { iconBg: 'rgba(16, 185, 129, 0.18)', color: '#34D399', avatar: '🚀', btnBg: '#10B981' };
+  }
   return {
     iconBg: 'rgba(139, 92, 246, 0.18)',
     color: '#A78BFA',
@@ -633,11 +968,17 @@ const renderEmptyState = (type) => {
 export default function StudentDashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const isTeacher = user?.role === 'teacher';
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [selectedTopic, setSelectedTopic] = useState(null);
   const [activeTab, setActiveTab] = useState('exams');
   const [pendingVoiceAction, setPendingVoiceAction] = useState(null);
   const [highlightedItemId, setHighlightedItemId] = useState(null);
+
+  // Teacher-only filter state (Curriculum + Stage/Zone + Live Search)
+  const [teacherCurrFilter, setTeacherCurrFilter] = useState('ALL');
+  const [teacherStageFilter, setTeacherStageFilter] = useState('INIT');
+  const [teacherSearch, setTeacherSearch] = useState('');
 
   const [pdfUrl, setPdfUrl] = useState(null);
   const [videoToken, setVideoToken] = useState(null);
@@ -666,8 +1007,65 @@ export default function StudentDashboardPage() {
 
   const curriculumId = user?.curriculum_id;
 
-  const { data: subjectsRes, loading: loadingSubjects } = useApi(
+  // Teacher full hierarchy fetch (for dynamic Curriculum & Stage/Zone filter system)
+  const { data: teacherHierarchyRes, loading: loadingTeacherHierarchy } = useApi(
+    () => (isTeacher ? studentApi.getHierarchy() : null),
+    null,
+    [isTeacher]
+  );
+
+  const teacherCurriculums = useMemo(() => {
+    const raw = teacherHierarchyRes?.data ?? teacherHierarchyRes;
+    return Array.isArray(raw) ? raw : [];
+  }, [teacherHierarchyRes]);
+
+  const teacherStages = useMemo(() => {
+    if (!isTeacher) return [];
+    const filteredCurrs = teacherCurrFilter === 'ALL'
+      ? teacherCurriculums
+      : teacherCurriculums.filter((c) => c.id === teacherCurrFilter);
+    const list = filteredCurrs.flatMap((c) =>
+      (c.classes || []).map((cls) => ({
+        ...cls,
+        curriculum_id: cls.curriculum_id || c.id,
+        curriculum_name: cls.curriculum_name || c.name,
+      }))
+    );
+    return [...list].sort((a, b) => {
+      const aIsZone = a.name?.toLowerCase().includes('teacher') || a.name?.toLowerCase().includes('zone');
+      const bIsZone = b.name?.toLowerCase().includes('teacher') || b.name?.toLowerCase().includes('zone');
+      if (aIsZone && !bIsZone) return 1;
+      if (!aIsZone && bIsZone) return -1;
+      return (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' });
+    });
+  }, [isTeacher, teacherCurriculums, teacherCurrFilter]);
+
+  // Default teacher stage filter to their enrolled stage (or first academic stage) once hierarchy loads
+  useEffect(() => {
+    if (!isTeacher || teacherStages.length === 0) return;
+    if (teacherStageFilter === 'INIT') {
+      const enrolled = user?.class_id && teacherStages.find((s) => s.id === user.class_id);
+      if (enrolled) {
+        setTeacherStageFilter(enrolled.id);
+      } else {
+        const firstAcademic = teacherStages.find(
+          (s) => !s.name?.toLowerCase().includes('teacher') && !s.name?.toLowerCase().includes('zone')
+        );
+        setTeacherStageFilter(firstAcademic ? firstAcademic.id : teacherStages[0].id);
+      }
+    } else if (teacherStageFilter !== 'ALL' && !teacherStages.some((s) => s.id === teacherStageFilter)) {
+      setTeacherStageFilter(teacherStages[0].id);
+    }
+  }, [isTeacher, teacherStages, teacherStageFilter, user?.class_id]);
+
+  const activeTeacherStageObj = useMemo(
+    () => teacherStages.find((s) => s.id === teacherStageFilter) || null,
+    [teacherStages, teacherStageFilter]
+  );
+
+  const { data: subjectsRes, loading: loadingStudentSubjects } = useApi(
     async () => {
+      if (isTeacher) return { data: [] };
       let cid = curriculumId;
       if (!cid) {
         try {
@@ -718,30 +1116,84 @@ export default function StudentDashboardPage() {
       return { data: Array.isArray(list) ? list : [] };
     },
     [],
-    [curriculumId]
+    [curriculumId, isTeacher]
   );
+
+  const loadingSubjects = isTeacher ? loadingTeacherHierarchy : loadingStudentSubjects;
   const rawSubjects = Array.isArray(subjectsRes?.data) ? subjectsRes.data : (Array.isArray(subjectsRes) ? subjectsRes : []);
   const allowedStudentSubjects = ['english', 'mathematics', 'maths', 'math', 'science', 'global perspectives', 'global'];
 
   const studentStageLower = (stageName || user?.stage || profile?.stage || '').toString().toLowerCase().trim();
 
-  const subjects = [];
-  rawSubjects.forEach(s => {
-    if (!s || !s.name) return;
-    const lowerName = s.name.trim().toLowerCase();
-    const isAllowed = allowedStudentSubjects.some(t => lowerName.includes(t));
-    if (!isAllowed || s.destination === 'teacher') return;
+  const subjects = useMemo(() => {
+    if (isTeacher) {
+      const q = teacherSearch.trim().toLowerCase();
+      const targetStages =
+        teacherStageFilter === 'ALL' || teacherStageFilter === 'INIT'
+          ? teacherStages
+          : teacherStages.filter((st) => st.id === teacherStageFilter);
 
-    const existingIdx = subjects.findIndex(existing => existing.name.trim().toLowerCase() === lowerName);
-    if (existingIdx === -1) {
-      subjects.push(s);
-    } else {
-      const cName = (s.class_name || '').toString().toLowerCase().trim();
-      if (studentStageLower && cName && (cName.includes(studentStageLower) || studentStageLower.includes(cName))) {
-        subjects[existingIdx] = s;
-      }
+      const collected = [];
+      targetStages.forEach((st) => {
+        (st.subjects || []).forEach((sub) => {
+          if (!sub || !sub.id) return;
+          if (q) {
+            const matchName = (sub.name || '').toLowerCase().includes(q);
+            const matchDesc = (sub.description || '').toLowerCase().includes(q);
+            const matchStage = (st.name || '').toLowerCase().includes(q);
+            const matchTopic = (sub.topics || []).some(
+              (t) =>
+                (t.name || '').toLowerCase().includes(q) ||
+                (t.subtopics || []).some((subT) => (subT.name || '').toLowerCase().includes(q))
+            );
+            if (!matchName && !matchDesc && !matchStage && !matchTopic) return;
+          }
+          collected.push({
+            ...sub,
+            class_id: st.id,
+            class_name: st.name,
+            curriculum_name: st.curriculum_name,
+          });
+        });
+      });
+      return collected;
     }
-  });
+
+    const list = [];
+    rawSubjects.forEach((s) => {
+      if (!s || !s.name) return;
+      const lowerName = s.name.trim().toLowerCase();
+      const isAllowed = allowedStudentSubjects.some((t) => lowerName.includes(t));
+      if (!isAllowed || s.destination === 'teacher') return;
+
+      const existingIdx = list.findIndex((existing) => existing.name.trim().toLowerCase() === lowerName);
+      if (existingIdx === -1) {
+        list.push(s);
+      } else {
+        const cName = (s.class_name || '').toString().toLowerCase().trim();
+        if (studentStageLower && cName && (cName.includes(studentStageLower) || studentStageLower.includes(cName))) {
+          list[existingIdx] = s;
+        }
+      }
+    });
+    return list;
+  }, [isTeacher, teacherStages, teacherStageFilter, teacherSearch, rawSubjects, studentStageLower]);
+
+  // Reset selected subject when teacher changes Curriculum or Stage filter
+  const handleTeacherStageChange = (stageId) => {
+    setTeacherStageFilter(stageId);
+    setSelectedSubject(null);
+    setSelectedStrand(null);
+    setSelectedTopic(null);
+  };
+
+  const handleTeacherCurrChange = (currId) => {
+    setTeacherCurrFilter(currId);
+    setTeacherStageFilter('INIT');
+    setSelectedSubject(null);
+    setSelectedStrand(null);
+    setSelectedTopic(null);
+  };
 
 
 
@@ -842,6 +1294,10 @@ export default function StudentDashboardPage() {
           return cleanName.includes(cleanPendingTopic) || cleanPendingTopic.includes(cleanName);
         });
         if (targetTopic) {
+          const parentStrand = targetTopic.parent_topic_id
+            ? allTopics.find(t => t.id === targetTopic.parent_topic_id) || targetTopic
+            : targetTopic;
+          setSelectedStrand(parentStrand);
           setSelectedTopic(targetTopic);
         }
       }
@@ -1267,415 +1723,821 @@ export default function StudentDashboardPage() {
   );
   const worksheets = safeItems.filter(c => c.content_type === 'worksheet');
 
+  // Only show resource tabs that actually contain material for this topic
+  const availableTabs = useMemo(() => {
+    return [
+      { id: 'exams',      label: '🏆 Mock Quests',     count: safeExams.length },
+      { id: 'worksheets', label: '🎨 Coloring Sheets', count: worksheets.length },
+      { id: 'simulators', label: '🎮 Play Simulators', count: simulators.length },
+      { id: 'notes',      label: '📖 Study Adventure', count: notesAndVideos.length },
+    ].filter((t) => t.count > 0);
+  }, [safeExams.length, worksheets.length, simulators.length, notesAndVideos.length]);
+
+  // Automatically jump to the first tab that has content
+  useEffect(() => {
+    if (loadingContents || availableTabs.length === 0) return;
+    if (!availableTabs.some((t) => t.id === activeTab)) {
+      setActiveTab(availableTabs[0].id);
+    }
+  }, [loadingContents, availableTabs, activeTab]);
+
+  // Scroll the dashboard viewport smoothly to top whenever the user drills into or back from a view
+  useEffect(() => {
+    const scroller = document.querySelector('.sl-main');
+    if (scroller) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [selectedSubject?.id, selectedStrand?.id, selectedTopic?.id]);
+
+  // Derived full-page view level:
+  // 'subjects' -> 'strands' -> 'topics' -> 'content'
+  const activeSubtopics = useMemo(() => {
+    if (!selectedStrand) return [];
+    return allTopics.filter((t) => t.parent_topic_id === selectedStrand.id);
+  }, [selectedStrand, allTopics]);
+
+  const viewLevel = !selectedSubject
+    ? 'subjects'
+    : !selectedStrand
+    ? 'strands'
+    : !selectedTopic
+    ? 'topics'
+    : 'content';
+
+  const selectedSubStyle = selectedSubject ? getSubjectStyle(selectedSubject.name) : null;
+  const selectedSubLottie = useMemo(() => {
+    if (!selectedSubject?.name) return null;
+    const s = selectedSubject.name.toLowerCase();
+    if (s.includes('english')) return '/english_animation.json';
+    if (s.includes('math') || s.includes('arithmetic')) return '/maths_animation.json';
+    if (s.includes('science')) return '/Science_animation.json';
+    if (s.includes('global') || s.includes('perspective')) return '/globe_animation.json';
+    return null;
+  }, [selectedSubject?.name]);
+
+  const handleOpenSubject = (sub) => {
+    setSelectedSubject(sub);
+    setSelectedStrand(null);
+    setSelectedTopic(null);
+  };
+
+  const handleOpenStrand = (root) => {
+    const subs = allTopics.filter((t) => t.parent_topic_id === root.id);
+    setSelectedStrand(root);
+    // If a strand has no sub-strands, jump directly to its content arena (no extra wasted click)
+    if (subs.length === 0) {
+      setSelectedTopic(root);
+    } else {
+      setSelectedTopic(null);
+    }
+  };
+
+  const handleBackFromContent = () => {
+    // If this strand had no sub-strands (so selectedTopic === selectedStrand), go back to strands
+    if (selectedStrand && selectedTopic && selectedTopic.id === selectedStrand.id) {
+      setSelectedTopic(null);
+      setSelectedStrand(null);
+    } else {
+      setSelectedTopic(null);
+    }
+  };
+
   return (
     <PageWrapper className="p-6">
       <SEOHead
-        title="Student Learning Dashboard | Cambridge Primary | Mentara Learning"
+        title={isTeacher ? 'Teacher Workspace Dashboard | Cambridge Primary | Mentara Learning' : 'Student Learning Dashboard | Cambridge Primary | Mentara Learning'}
         description="Interactive Cambridge Primary learning dashboard with Stage 1-5 questions, worksheets, 3D simulations and mock checkpoint assessments."
-        canonical="/student/dashboard"
+        canonical={isTeacher ? '/courses' : '/student/dashboard'}
       />
       <style>{CSS}</style>
       <div className="sd-root">
-        
-        {/* ── 1. Animated Hero Welcome Banner ── */}
-        <motion.div
-          className="sd-hero-banner"
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          {/* Left Text & CTA */}
-          <div style={{ flex: 1, zIndex: 5 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
-              <div className="sd-badge-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'rgba(139,92,246,0.15)', border: '1.5px solid rgba(139,92,246,0.3)', color: '#A78BFA', fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-                🎓 Cambridge Primary Quest
-              </div>
+        <AnimatePresence mode="wait">
 
-              {stageName && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'linear-gradient(135deg, rgba(0,212,255,0.18) 0%, rgba(16,185,129,0.15) 100%)', border: '1.5px solid rgba(0,212,255,0.4)', color: '#67E8F9', fontSize: '0.78rem', fontWeight: 900, letterSpacing: '0.04em', boxShadow: '0 0 15px rgba(0,212,255,0.2)' }}>
-                  <Sparkles size={13} className="text-cyan-300 animate-pulse" />
-                  <span>{stageName}</span>
-                </div>
-              )}
-            </div>
-
-            <h1 className="sd-hero-title">
-              Hello, {firstName}! 👋
-            </h1>
-            <p className="sd-hero-sub">
-              Ready for a learning adventure?<br />
-              Explore fun lessons, exciting activities, and amazing discoveries today! 🚀
-            </p>
-          </div>
-
-          {/* Animated Mascot Lottie Graphic */}
-          <div style={{ width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <SafeLottie
-              src="/header_card_animation.json"
-              style={{ width: '100%', height: '100%' }}
-              lazy={false}
-            />
-          </div>
-        </motion.div>
-
-        {/* ── 2. Dynamic 3D Subjects List Grid ── */}
-        <div>
-          <h2 className="sd-section-title" style={{ margin: '0 0 1.25rem' }}>
-            <span>Explore Subjects</span> <Sparkles size={20} color="#F59E0B" />
-          </h2>
-
-          {loadingSubjects ? (
-            <div className="sd-grid-3">
-              {Array(3).fill(0).map((_, i) => (
-                <Skeleton key={i} style={{ height: 160, borderRadius: 28 }} />
-              ))}
-            </div>
-          ) : subjects.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--muted)', fontWeight: 700 }}>No subjects allocated yet.</div>
-          ) : (
-            <div className="sd-grid-3">
-              {subjects.map((sub, i) => {
-                if (!sub) return null;
-                const isActive = selectedSubject?.id === sub.id;
-                const subTitle = sub.name || 'Subject';
-                const style = getSubjectStyle(subTitle);
-                const sName = subTitle.toLowerCase();
-
-                return (
-                  <motion.div
-                    key={sub.id || i}
-                    className={`sd-subject-card ${isActive ? 'active' : ''}`}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08, duration: 0.3 }}
-                    onClick={() => {
-                      setSelectedSubject(sub);
-                      setSelectedStrand(null);
-                      setSelectedTopic(null);
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div>
-                        <h3 style={{ fontSize: subTitle.length > 15 ? '1.1rem' : '1.25rem', fontWeight: 800, margin: 0, color: style.color, lineHeight: 1.2 }}>
-                          {subTitle}
-                        </h3>
-                        <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: '0.35rem', margin: 0, fontWeight: 500, lineHeight: 1.4, maxWidth: '210px' }}>
-                          {sub.description || 'Access worksheets, games & illustrated stories.'}
-                        </p>
-                      </div>
-                      {(() => {
-                        const isEnglish = sName.includes('english');
-                        const isMath = sName.includes('math') || sName.includes('arithmetic');
-                        const isScience = sName.includes('science');
-                        const isGlobal = sName.includes('global') || sName.includes('perspective');
-                        const isLottie = isEnglish || isMath || isScience || isGlobal;
-                        const lottieSrc = isEnglish
-                          ? '/english_animation.json'
-                          : isMath
-                          ? '/maths_animation.json'
-                          : isScience
-                          ? '/Science_animation.json'
-                          : isGlobal
-                          ? '/globe_animation.json'
-                          : null;
-
-                        return (
-                          <div
-                            className={`sd-subject-icon ${isLottie ? '' : 'shadow-inner'}`}
-                            style={{ background: isLottie ? 'transparent' : style.iconBg, overflow: 'hidden' }}
-                          >
-                            {isLottie ? (
-                              <SafeLottie
-                                src={lottieSrc}
-                                style={{ width: '85px', height: '85px' }}
-                                fallbackIcon={<span style={{ fontSize: '2.5rem' }}>{style.avatar}</span>}
-                                lazy={true}
-                              />
-                            ) : (
-                              style.avatar
-                            )}
-                          </div>
-                        );
-                      })()}
+          {/* ════════════════════════════════════════════════════════════════
+              VIEW 1: SUBJECTS HOME (Full Page)
+          ════════════════════════════════════════════════════════════════ */}
+          {viewLevel === 'subjects' && (
+            <motion.div
+              key="view-subjects"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.65rem' }}
+            >
+              {/* 1. Animated Hero Welcome Banner */}
+              <div className="sd-hero-banner">
+                <div style={{ flex: 1, zIndex: 5 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
+                    <div className="sd-badge-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'rgba(139,92,246,0.15)', border: '1.5px solid rgba(139,92,246,0.3)', color: '#A78BFA', fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                      {isTeacher ? '👩‍🏫 Teacher Workspace · Cambridge Primary' : '🎓 Cambridge Primary Quest'}
                     </div>
 
-                    <button
-                      className="sd-subj-btn"
-                      style={{ background: style.btnBg }}
-                      aria-label={`Explore ${subTitle}`}
-                    >
-                      {isActive ? 'Selected' : `Explore ${
-                        sName.includes('global') || sName.includes('perspective')
-                          ? 'Global'
-                          : sName.includes('math')
-                          ? 'Math'
-                          : subTitle
-                      }`} <ArrowRight size={14} />
-                    </button>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* ── 3. Selected Subject View (Strands Left -> Sub-strands Right -> Content Down) ── */}
-        {!selectedSubject && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{
-              background: 'var(--navy2)',
-              border: '2px solid var(--card-bdr)',
-              borderRadius: '28px',
-              padding: '3.5rem 1.5rem',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.75rem'
-            }}
-          >
-            <div style={{ fontSize: '2.5rem' }}>🎓</div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--cream)', fontFamily: 'Outfit, sans-serif' }}>
-              Choose a Subject to Begin Your Quest!
-            </div>
-            <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0, fontWeight: 500, maxWidth: '420px', lineHeight: 1.45 }}>
-              Click any subject card above (English, Mathematics, Science, or Global Perspectives) to start your learning adventure!
-            </p>
-          </motion.div>
-        )}
-
-        {selectedSubject && (
-          <motion.div
-            key={selectedSubject.id || 'selected-subject'}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-          >
-              {/* TOP SPLIT ROW: STRANDS (LEFT) & SUB-STRANDS (RIGHT) */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-                
-                {/* LEFT PANEL: 1. SELECT STRAND */}
-                <div style={{ background: 'var(--navy2)', border: '2px solid var(--card-bdr)', borderRadius: '28px', padding: '1.35rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.1rem' }}>
-                    <Activity size={18} style={{ color: 'var(--cyan)' }} />
-                    <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: 800, margin: 0 }}>
-                      1. Select Strand
-                    </h3>
+                    {(isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName) && (
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'linear-gradient(135deg, rgba(0,212,255,0.18) 0%, rgba(16,185,129,0.15) 100%)', border: '1.5px solid rgba(0,212,255,0.4)', color: '#67E8F9', fontSize: '0.78rem', fontWeight: 900, letterSpacing: '0.04em', boxShadow: '0 0 15px rgba(0,212,255,0.2)' }}>
+                        <Sparkles size={13} className="text-cyan-300 animate-pulse" />
+                        <span>{isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName}</span>
+                      </div>
+                    )}
                   </div>
 
-                  {loadingTopics ? (
-                    <Skeleton style={{ height: 160, borderRadius: 18 }} />
-                  ) : topics.length === 0 ? (
-                    <p style={{ fontSize: '0.85rem', color: 'var(--muted)', textAlign: 'center', padding: '1.5rem 0', fontWeight: 700 }}>No strands found.</p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                      {topics.map((root) => {
-                        const isStrandActive = selectedStrand?.id === root.id;
-                        const subCount = allTopics.filter(t => t.parent_topic_id === root.id).length;
+                  <h1 className="sd-hero-title">
+                    Hello, {firstName}! 👋
+                  </h1>
+                  <p className="sd-hero-sub">
+                    {isTeacher ? (
+                      <>
+                        Switch across any Stage, explore curriculum labs, launch the Smart Board, and manage your classrooms from one place. 🚀
+                      </>
+                    ) : (
+                      <>
+                        Pick a subject below to dive into focused lessons, 3D simulations, worksheets, and fun quests! 🚀
+                      </>
+                    )}
+                  </p>
 
-                        return (
-                          <motion.div
-                            key={root.id}
-                            whileHover={{ scale: 1.01, x: 3 }}
-                            whileTap={{ scale: 0.98 }}
-                            className={`sd-topic-item ${isStrandActive ? 'active' : ''}`}
-                            style={{
-                              marginBottom: 0,
-                              padding: '0.85rem 1.15rem',
-                              borderRadius: '20px',
-                              background: isStrandActive ? 'linear-gradient(90deg, rgba(139, 92, 246, 0.25) 0%, rgba(15, 22, 41, 0.95) 100%)' : 'rgba(255, 255, 255, 0.02)',
-                              border: isStrandActive ? '2px solid var(--violet)' : '1.5px solid var(--card-bdr)',
-                              boxShadow: isStrandActive ? '0 8px 25px rgba(139, 92, 246, 0.25)' : 'none',
-                              cursor: 'pointer'
-                            }}
-                            onClick={() => {
-                              setSelectedStrand(root);
-                              setSelectedTopic(null);
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: 0 }}>
-                              <div style={{
-                                width: '32px',
-                                height: '32px',
-                                borderRadius: '10px',
-                                background: isStrandActive ? 'rgba(139, 92, 246, 0.3)' : 'rgba(255, 255, 255, 0.05)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: isStrandActive ? '#A78BFA' : 'var(--muted)'
-                              }}>
-                                <Sparkles size={15} />
-                              </div>
-                              <span style={{ fontWeight: 800, color: '#FFF', fontSize: '0.93rem' }}>{root.name}</span>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-                              {subCount > 0 && (
-                                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--violet-l)', background: 'rgba(139, 92, 246, 0.2)', padding: '0.2rem 0.65rem', borderRadius: '50px', border: '1px solid rgba(139,92,246,0.3)' }}>
-                                  {subCount} sub-strands
-                                </span>
-                              )}
-                              <ChevronRight size={16} style={{ color: isStrandActive ? 'var(--cyan)' : 'var(--muted)' }} />
-                            </div>
-                          </motion.div>
-                        );
-                      })}
+                  {isTeacher && (
+                    <div className="sd-teacher-quickbar">
+                      <button
+                        type="button"
+                        className="sd-tq-btn"
+                        onClick={() => window.dispatchEvent(new Event('open-explanation-board'))}
+                      >
+                        <PenTool size={14} />
+                        <span>Explanation Board</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="sd-tq-btn"
+                        onClick={() => navigate('/classrooms')}
+                      >
+                        <Users size={14} />
+                        <span>My Classrooms</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="sd-tq-btn"
+                        onClick={() => navigate('/questions')}
+                      >
+                        <HelpCircle size={14} />
+                        <span>Question Bank</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="sd-tq-btn"
+                        onClick={() => navigate('/question-generator')}
+                      >
+                        <Wand2 size={14} />
+                        <span>AI Question Generator</span>
+                      </button>
                     </div>
                   )}
                 </div>
 
-                {/* RIGHT PANEL: 2. SELECT SUB-STRAND FLASHCARDS */}
-                <div style={{ background: 'var(--navy2)', border: '2px solid var(--card-bdr)', borderRadius: '28px', padding: '1.35rem', perspective: '1000px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Sparkles size={18} style={{ color: 'var(--violet-l)' }} />
-                      <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: 800, margin: 0 }}>
-                        2. Select Sub-strand Topic
-                      </h3>
+                <div style={{ width: '210px', height: '210px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <SafeLottie
+                    src="/header_card_animation.json"
+                    style={{ width: '100%', height: '100%' }}
+                    lazy={false}
+                  />
+                </div>
+              </div>
+
+              {/* 1.5 TEACHER-ONLY FILTER BAR */}
+              {isTeacher && (
+                <div className="sd-teacher-toolbar">
+                  <div className="sd-tf-top">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                      <div style={{
+                        width: 34, height: 34, borderRadius: 11,
+                        background: 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.18))',
+                        border: '1px solid rgba(139,92,246,0.35)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: '#A78BFA',
+                      }}>
+                        <SlidersHorizontal size={16} />
+                      </div>
+                      <div>
+                        <div style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: '0.96rem', color: 'var(--cream)', lineHeight: 1.15 }}>
+                          Teacher Stage &amp; Curriculum Filter
+                        </div>
+                        <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--muted)' }}>
+                          Showing {subjects.length} {subjects.length === 1 ? 'subject' : 'subjects'}
+                          {activeTeacherStageObj ? ` in ${activeTeacherStageObj.name}` : ' across all stages'}
+                        </div>
+                      </div>
                     </div>
 
-                    {selectedStrand && (
-                      <span style={{ fontSize: '0.75rem', color: 'var(--cyan)', fontWeight: 900, background: 'rgba(0,212,255,0.12)', border: '1.5px solid rgba(0,212,255,0.3)', padding: '0.25rem 0.75rem', borderRadius: 50 }}>
-                        ✨ {selectedStrand.name}
-                      </span>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', flex: '1 1 auto', justifyContent: 'flex-end' }}>
+                      {teacherCurriculums.length > 1 && (
+                        <select
+                          aria-label="Filter by curriculum"
+                          className="sd-tf-select"
+                          value={teacherCurrFilter}
+                          onChange={(e) => handleTeacherCurrChange(e.target.value)}
+                        >
+                          <option value="ALL">All Curriculums</option>
+                          {teacherCurriculums.map((c) => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                          ))}
+                        </select>
+                      )}
+
+                      <div className="sd-tf-search-wrap">
+                        <Search size={15} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)', pointerEvents: 'none' }} />
+                        <input
+                          type="text"
+                          className="sd-tf-search"
+                          placeholder="Filter subjects, strands, or topics..."
+                          value={teacherSearch}
+                          onChange={(e) => setTeacherSearch(e.target.value)}
+                        />
+                        {teacherSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setTeacherSearch('')}
+                            aria-label="Clear search"
+                            style={{ position: 'absolute', right: '0.65rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', display: 'flex' }}
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  <AnimatePresence mode="wait">
-                    {(() => {
-                      const activeSubtopics = selectedStrand ? allTopics.filter(t => t.parent_topic_id === selectedStrand.id) : [];
+                  <div className="sd-tf-pills">
+                    <button
+                      type="button"
+                      className={`sd-tf-pill ${teacherStageFilter === 'ALL' ? 'active' : ''}`}
+                      onClick={() => handleTeacherStageChange('ALL')}
+                    >
+                      <Layers size={13} />
+                      <span>All Stages</span>
+                    </button>
 
-                      if (!selectedStrand) {
-                        return (
-                          <motion.div
-                            key="no-strand"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            style={{ textAlign: 'center', padding: '2.5rem 1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1.5px dashed var(--card-bdr)' }}
-                          >
-                            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>👈</div>
-                            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--cream)', marginBottom: '0.25rem' }}>Select a Strand</div>
-                            <p style={{ fontSize: '0.8rem', color: 'var(--muted)', margin: 0, fontWeight: 600 }}>Click any strand on the left panel to flip open its interactive sub-strand flashcards!</p>
-                          </motion.div>
-                        );
-                      }
+                    {teacherStages.map((st) => {
+                      const isZone = st.name?.toLowerCase().includes('teacher') || st.name?.toLowerCase().includes('zone');
+                      const isActive = teacherStageFilter === st.id;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          className={`sd-tf-pill ${isZone ? 'zone' : ''} ${isActive ? 'active' : ''}`}
+                          onClick={() => handleTeacherStageChange(st.id)}
+                        >
+                          {isZone ? <Sparkles size={13} /> : <GraduationCap size={13} />}
+                          <span>{st.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-                      if (activeSubtopics.length === 0) {
-                        return (
-                          <motion.div
-                            key="single-strand"
-                            initial={{ opacity: 0, rotateY: -30 }}
-                            animate={{ opacity: 1, rotateY: 0 }}
-                            transition={{ type: 'spring', stiffness: 200 }}
-                            className="sd-topic-item active"
-                            style={{ padding: '1rem 1.15rem', borderRadius: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
-                            onClick={() => setSelectedTopic(selectedStrand)}
-                          >
-                            <span style={{ fontWeight: 800, color: '#FFF', fontSize: '0.92rem' }}>{selectedStrand.name} (General Content)</span>
-                            <Check size={18} color="var(--cyan)" />
-                          </motion.div>
-                        );
-                      }
+              {/* 2. Subjects Grid */}
+              <div>
+                <h2 className="sd-section-title" style={{ margin: '0 0 1.15rem' }}>
+                  <span>Choose a Subject</span> <Sparkles size={20} color="#F59E0B" />
+                </h2>
+
+                {loadingSubjects ? (
+                  <div className="sd-grid-3">
+                    {Array(4).fill(0).map((_, i) => (
+                      <Skeleton key={i} style={{ height: 175, borderRadius: 28 }} />
+                    ))}
+                  </div>
+                ) : subjects.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '3rem', borderRadius: 24, background: 'var(--navy2)', border: '2px dashed var(--card-bdr)', color: 'var(--muted)', fontWeight: 700 }}>
+                    No subjects found for this filter yet.
+                  </div>
+                ) : (
+                  <div className="sd-grid-3">
+                    {subjects.map((sub, i) => {
+                      if (!sub) return null;
+                      const subTitle = sub.name || 'Subject';
+                      const style = getSubjectStyle(subTitle);
+                      const sName = subTitle.toLowerCase();
 
                       return (
                         <motion.div
-                          key={selectedStrand.id}
-                          initial="hidden"
-                          animate="show"
-                          variants={{
-                            hidden: { opacity: 0 },
-                            show: { opacity: 1, transition: { staggerChildren: 0.07 } }
-                          }}
-                          style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}
+                          key={sub.id || i}
+                          className="sd-subject-card"
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: Math.min(i * 0.05, 0.25), duration: 0.28 }}
+                          whileTap={{ scale: 0.985 }}
+                          onClick={() => handleOpenSubject(sub)}
                         >
-                          {activeSubtopics.map((sub, sIdx) => {
-                            const isSubActive = selectedTopic?.id === sub.id;
-                            return (
-                              <motion.div
-                                key={sub.id}
-                                variants={{
-                                  hidden: { opacity: 0, rotateY: -60, y: 15 },
-                                  show: { opacity: 1, rotateY: 0, y: 0 }
-                                }}
-                                transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                                whileHover={{ scale: 1.02, x: 4 }}
-                                whileTap={{ scale: 0.97 }}
-                                style={{
-                                  padding: '0.85rem 1.1rem',
-                                  borderRadius: '18px',
-                                  background: isSubActive ? 'linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(139, 92, 246, 0.2) 100%)' : 'rgba(255, 255, 255, 0.025)',
-                                  border: isSubActive ? '2px solid #06B6D4' : '1.5px solid var(--card-bdr)',
-                                  boxShadow: isSubActive ? '0 8px 24px rgba(6, 182, 212, 0.25)' : '0 4px 12px rgba(0,0,0,0.08)',
-                                  cursor: 'pointer',
-                                  display: 'flex',
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+                            <div>
+                              {isTeacher && teacherStageFilter === 'ALL' && sub.class_name && (
+                                <span style={{
+                                  display: 'inline-flex',
                                   alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                  backdropFilter: 'blur(8px)'
-                                }}
-                                onClick={() => setSelectedTopic(sub)}
-                              >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: 0 }}>
-                                  <div style={{
-                                    width: '32px',
-                                    height: '32px',
-                                    borderRadius: '10px',
-                                    background: isSubActive ? 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)' : 'rgba(255, 255, 255, 0.06)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    color: isSubActive ? '#FFF' : 'var(--cyan)',
-                                    fontWeight: 900
-                                  }}>
-                                    <BookOpen size={15} />
-                                  </div>
-                                  <span style={{ fontWeight: 800, color: isSubActive ? '#00D4FF' : 'var(--cream)', fontSize: '0.91rem' }}>
-                                    {sub.name}
-                                  </span>
-                                </div>
+                                  gap: '4px',
+                                  fontSize: '0.68rem',
+                                  fontWeight: 800,
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  background: 'rgba(139, 92, 246, 0.16)',
+                                  border: '1px solid rgba(139, 92, 246, 0.3)',
+                                  color: 'var(--violet-l)',
+                                  marginBottom: '0.45rem',
+                                }}>
+                                  {sub.class_name}
+                                </span>
+                              )}
+                              <h3 style={{ fontSize: subTitle.length > 15 ? '1.15rem' : '1.3rem', fontWeight: 800, margin: 0, color: style.color, lineHeight: 1.2 }}>
+                                {subTitle}
+                              </h3>
+                              <p style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '0.4rem', marginBottom: 0, fontWeight: 600, lineHeight: 1.45, maxWidth: '215px' }}>
+                                {sub.description || 'Explore strands, 3D labs, worksheets & challenge quests.'}
+                              </p>
+                            </div>
+                            {(() => {
+                              const isEnglish = sName.includes('english');
+                              const isMath = sName.includes('math') || sName.includes('arithmetic');
+                              const isScience = sName.includes('science');
+                              const isGlobal = sName.includes('global') || sName.includes('perspective');
+                              const isLottie = isEnglish || isMath || isScience || isGlobal;
+                              const lottieSrc = isEnglish
+                                ? '/english_animation.json'
+                                : isMath
+                                ? '/maths_animation.json'
+                                : isScience
+                                ? '/Science_animation.json'
+                                : isGlobal
+                                ? '/globe_animation.json'
+                                : null;
 
-                                {isSubActive ? (
-                                  <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#06B6D4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <Check size={13} color="#FFF" />
-                                  </div>
-                                ) : (
-                                  <ChevronRight size={16} style={{ color: 'var(--muted)', opacity: 0.6 }} />
-                                )}
-                              </motion.div>
-                            );
-                          })}
+                              return (
+                                <div
+                                  className={`sd-subject-icon ${isLottie ? '' : 'shadow-inner'}`}
+                                  style={{ background: isLottie ? 'transparent' : style.iconBg, overflow: 'hidden' }}
+                                >
+                                  {isLottie ? (
+                                    <SafeLottie
+                                      src={lottieSrc}
+                                      style={{ width: '85px', height: '85px' }}
+                                      fallbackIcon={<span style={{ fontSize: '2.5rem' }}>{style.avatar}</span>}
+                                      lazy={true}
+                                    />
+                                  ) : (
+                                    style.avatar
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </div>
+
+                          <button
+                            type="button"
+                            className="sd-subj-btn"
+                            style={{ background: style.btnBg }}
+                            aria-label={`Open ${subTitle}`}
+                          >
+                            Open {
+                              sName.includes('global') || sName.includes('perspective')
+                                ? 'Global'
+                                : sName.includes('math')
+                                ? 'Maths'
+                                : subTitle
+                            } <ArrowRight size={14} />
+                          </button>
                         </motion.div>
                       );
-                    })()}
-                  </AnimatePresence>
-                </div>
-
+                    })}
+                  </div>
+                )}
               </div>
 
-              {/* BOTTOM PANEL: 3. INTERACTIVE CONTENT INTERFACE */}
-              <div style={{ background: 'var(--navy2)', border: '2px solid var(--card-bdr)', borderRadius: '28px', padding: '1.65rem' }}>
-                {selectedTopic ? (
-                  <>
-                    <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.35rem' }}>
-                      {selectedTopic.name}
-                    </h3>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--muted)', marginBottom: '1.35rem', fontWeight: 600 }}>
-                      {selectedTopic.description || 'Interactive games, coloring sheets & challenge mock checkpoints.'}
-                    </p>
+              {/* Bottom Superstar Mascot Banner */}
+              <div className="sd-superstar-banner">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div style={{ width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <SafeLottie
+                      src="/Cute Tiger_animation.json"
+                      style={{ width: '100%', height: '100%' }}
+                      fallbackIcon={<span style={{ fontSize: '2.75rem' }}>⭐</span>}
+                      lazy={true}
+                    />
+                  </div>
+                  <div>
+                    <h2 className="sd-superstar-title" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em', color: 'var(--cream)', lineHeight: 1.25, margin: 0 }}>
+                      {isTeacher ? 'Inspire every learner today! ⭐' : 'Keep going, superstar! ⭐'}
+                    </h2>
+                    <div className="sd-superstar-sub" style={{ fontSize: '0.96rem', color: 'var(--muted)', marginTop: '0.35rem', fontWeight: 700, lineHeight: 1.4 }}>
+                      {isTeacher
+                        ? 'Use the stage filter, 3D simulations, and Explanation Board to make every lesson unforgettable!'
+                        : 'Every lesson brings you one step closer to your dreams!'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
 
-                    {/* Tab Navigation */}
+          {/* ════════════════════════════════════════════════════════════════
+              VIEW 2: SELECTED SUBJECT → STRANDS (Full Page)
+          ════════════════════════════════════════════════════════════════ */}
+          {viewLevel === 'strands' && selectedSubject && (
+            <motion.div
+              key={`view-strands-${selectedSubject.id}`}
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}
+            >
+              {/* Top Back & Breadcrumb Bar */}
+              <div className="sd-drill-topbar">
+                <button
+                  type="button"
+                  className="sd-back-pill"
+                  onClick={() => { setSelectedSubject(null); setSelectedStrand(null); setSelectedTopic(null); }}
+                >
+                  <ArrowLeft size={16} />
+                  <span>All Subjects</span>
+                </button>
+
+                <div className="sd-breadcrumbs" aria-label="Breadcrumb">
+                  <button
+                    type="button"
+                    className="sd-crumb-btn"
+                    onClick={() => { setSelectedSubject(null); setSelectedStrand(null); setSelectedTopic(null); }}
+                  >
+                    Subjects
+                  </button>
+                  <ChevronRight size={14} />
+                  <span className="sd-crumb-current">{selectedSubject.name}</span>
+                </div>
+              </div>
+
+              {/* Subject Focus Header */}
+              <div
+                className="sd-focus-banner"
+                style={{
+                  borderColor: `${selectedSubStyle?.color || '#8B5CF6'}55`,
+                  background: `linear-gradient(135deg, ${selectedSubStyle?.iconBg || 'rgba(139,92,246,0.14)'} 0%, var(--navy2) 65%)`,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{
+                      fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
+                      padding: '0.3rem 0.8rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
+                      color: selectedSubStyle?.color || '#A78BFA',
+                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                    }}>
+                      {selectedSubject.class_name || stageName || 'Subject'}
+                    </span>
+                    <span style={{
+                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
+                      background: 'var(--card-bg)', border: '1px solid var(--card-bdr)', color: 'var(--muted)',
+                    }}>
+                      {loadingTopics ? 'Loading strands…' : `${topics.length} ${topics.length === 1 ? 'Strand' : 'Strands'}`}
+                    </span>
+                  </div>
+                  <h1 className="sd-focus-title">{selectedSubject.name}</h1>
+                  <p className="sd-focus-sub">
+                    {selectedSubject.description || 'Pick a strand below to explore its topics, simulations, coloring sheets, and quests.'}
+                  </p>
+                </div>
+
+                <div style={{ width: '96px', height: '96px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, borderRadius: '24px', background: selectedSubLottie ? 'transparent' : selectedSubStyle?.iconBg }}>
+                  {selectedSubLottie ? (
+                    <SafeLottie
+                      src={selectedSubLottie}
+                      style={{ width: '96px', height: '96px' }}
+                      fallbackIcon={<span style={{ fontSize: '2.8rem' }}>{selectedSubStyle?.avatar || '📚'}</span>}
+                      lazy={false}
+                    />
+                  ) : (
+                    <span style={{ fontSize: '2.8rem' }}>{selectedSubStyle?.avatar || '📚'}</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Full-Page Strands Card Grid */}
+              <div>
+                <h2 className="sd-section-title" style={{ fontSize: '1.25rem', margin: '0 0 1rem' }}>
+                  <Activity size={19} style={{ color: selectedSubStyle?.color || 'var(--cyan)' }} />
+                  <span>Select a Strand</span>
+                </h2>
+
+                {loadingTopics ? (
+                  <div className="sd-drill-grid">
+                    {Array(6).fill(0).map((_, i) => (
+                      <Skeleton key={i} style={{ height: 148, borderRadius: 24 }} />
+                    ))}
+                  </div>
+                ) : topics.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', borderRadius: 24, background: 'var(--navy2)', border: '2px dashed var(--card-bdr)', color: 'var(--muted)', fontWeight: 700 }}>
+                    No strands added for {selectedSubject.name} yet.
+                  </div>
+                ) : (
+                  <div className="sd-drill-grid">
+                    {topics.map((root, idx) => {
+                      const subCount = allTopics.filter((t) => t.parent_topic_id === root.id).length;
+                      return (
+                        <motion.button
+                          key={root.id}
+                          type="button"
+                          className="sd-drill-card"
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: Math.min(idx * 0.04, 0.25), duration: 0.25 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleOpenStrand(root)}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.9rem' }}>
+                            <div
+                              className="sd-drill-num"
+                              style={{
+                                background: selectedSubStyle?.iconBg || 'rgba(139, 92, 246, 0.16)',
+                                color: selectedSubStyle?.color || '#A78BFA',
+                                border: `1.5px solid ${selectedSubStyle?.color || '#8B5CF6'}40`,
+                              }}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </div>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <h3 className="sd-drill-card-title">{root.name}</h3>
+                              {root.description && (
+                                <p className="sd-drill-card-desc">{root.description}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="sd-drill-card-footer">
+                            <span style={{
+                              fontSize: '0.74rem', fontWeight: 800, padding: '0.26rem 0.72rem', borderRadius: '999px',
+                              background: 'rgba(139, 92, 246, 0.14)', border: '1px solid rgba(139, 92, 246, 0.28)',
+                              color: 'var(--violet-l)',
+                            }}>
+                              {subCount > 0 ? `${subCount} ${subCount === 1 ? 'Topic' : 'Topics'}` : 'Open Lessons'}
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', fontWeight: 800, color: selectedSubStyle?.color || 'var(--cyan)' }}>
+                              <span>Explore</span>
+                              <ArrowRight size={14} />
+                            </span>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ════════════════════════════════════════════════════════════════
+              VIEW 3: SELECTED STRAND → SUB-STRAND TOPICS (Full Page)
+          ════════════════════════════════════════════════════════════════ */}
+          {viewLevel === 'topics' && selectedSubject && selectedStrand && (
+            <motion.div
+              key={`view-topics-${selectedStrand.id}`}
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}
+            >
+              {/* Top Back & Breadcrumb Bar */}
+              <div className="sd-drill-topbar">
+                <button
+                  type="button"
+                  className="sd-back-pill"
+                  onClick={() => { setSelectedStrand(null); setSelectedTopic(null); }}
+                >
+                  <ArrowLeft size={16} />
+                  <span>Back to {selectedSubject.name}</span>
+                </button>
+
+                <div className="sd-breadcrumbs" aria-label="Breadcrumb">
+                  <button
+                    type="button"
+                    className="sd-crumb-btn"
+                    onClick={() => { setSelectedSubject(null); setSelectedStrand(null); setSelectedTopic(null); }}
+                  >
+                    Subjects
+                  </button>
+                  <ChevronRight size={14} />
+                  <button
+                    type="button"
+                    className="sd-crumb-btn"
+                    onClick={() => { setSelectedStrand(null); setSelectedTopic(null); }}
+                  >
+                    {selectedSubject.name}
+                  </button>
+                  <ChevronRight size={14} />
+                  <span className="sd-crumb-current">{selectedStrand.name}</span>
+                </div>
+              </div>
+
+              {/* Strand Focus Header */}
+              <div
+                className="sd-focus-banner"
+                style={{
+                  borderColor: 'rgba(6, 182, 212, 0.35)',
+                  background: `linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, var(--navy2) 65%)`,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{
+                      fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
+                      padding: '0.3rem 0.8rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
+                      color: selectedSubStyle?.color || '#A78BFA',
+                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                    }}>
+                      {selectedSubject.name}
+                    </span>
+                    <span style={{
+                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
+                      background: 'rgba(6, 182, 212, 0.14)', border: '1px solid rgba(6, 182, 212, 0.3)', color: 'var(--cyan)',
+                    }}>
+                      {activeSubtopics.length} {activeSubtopics.length === 1 ? 'Sub-strand Topic' : 'Sub-strand Topics'}
+                    </span>
+                  </div>
+                  <h1 className="sd-focus-title">{selectedStrand.name}</h1>
+                  <p className="sd-focus-sub">
+                    {selectedStrand.description || 'Choose a topic below to open its interactive mock quests, coloring sheets, 3D simulators, and study stories.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Full-Page Sub-strand Topics Grid */}
+              <div>
+                <h2 className="sd-section-title" style={{ fontSize: '1.25rem', margin: '0 0 1rem' }}>
+                  <BookOpen size={19} style={{ color: 'var(--cyan)' }} />
+                  <span>Select a Topic</span>
+                </h2>
+
+                <div className="sd-drill-grid">
+                  {activeSubtopics.map((sub, sIdx) => (
+                    <motion.button
+                      key={sub.id}
+                      type="button"
+                      className="sd-drill-card"
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(sIdx * 0.04, 0.25), duration: 0.25 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => setSelectedTopic(sub)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.9rem' }}>
+                        <div
+                          className="sd-drill-num"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.2))',
+                            color: 'var(--cyan)',
+                            border: '1.5px solid rgba(6, 182, 212, 0.35)',
+                          }}
+                        >
+                          <BookOpen size={18} />
+                        </div>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <h3 className="sd-drill-card-title">{sub.name}</h3>
+                          {sub.description && (
+                            <p className="sd-drill-card-desc">{sub.description}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="sd-drill-card-footer">
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--muted)' }}>
+                          Topic {sIdx + 1} of {activeSubtopics.length}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', fontWeight: 800, color: 'var(--cyan)' }}>
+                          <span>Open Arena</span>
+                          <ArrowRight size={14} />
+                        </span>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ════════════════════════════════════════════════════════════════
+              VIEW 4: SELECTED TOPIC → INTERACTIVE LEARNING ARENA (Full Page)
+          ════════════════════════════════════════════════════════════════ */}
+          {viewLevel === 'content' && selectedSubject && selectedTopic && (
+            <motion.div
+              key={`view-content-${selectedTopic.id}`}
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}
+            >
+              {/* Top Back & Full Clickable Breadcrumb Bar */}
+              <div className="sd-drill-topbar">
+                <button
+                  type="button"
+                  className="sd-back-pill"
+                  onClick={handleBackFromContent}
+                >
+                  <ArrowLeft size={16} />
+                  <span>
+                    {selectedStrand && selectedTopic.id === selectedStrand.id
+                      ? `Back to ${selectedSubject.name}`
+                      : `Back to ${selectedStrand?.name || 'Topics'}`}
+                  </span>
+                </button>
+
+                <div className="sd-breadcrumbs" aria-label="Breadcrumb">
+                  <button
+                    type="button"
+                    className="sd-crumb-btn"
+                    onClick={() => { setSelectedSubject(null); setSelectedStrand(null); setSelectedTopic(null); }}
+                  >
+                    Subjects
+                  </button>
+                  <ChevronRight size={14} />
+                  <button
+                    type="button"
+                    className="sd-crumb-btn"
+                    onClick={() => { setSelectedStrand(null); setSelectedTopic(null); }}
+                  >
+                    {selectedSubject.name}
+                  </button>
+                  {selectedStrand && selectedTopic.id !== selectedStrand.id && (
+                    <>
+                      <ChevronRight size={14} />
+                      <button
+                        type="button"
+                        className="sd-crumb-btn"
+                        onClick={() => setSelectedTopic(null)}
+                      >
+                        {selectedStrand.name}
+                      </button>
+                    </>
+                  )}
+                  <ChevronRight size={14} />
+                  <span className="sd-crumb-current">{selectedTopic.name}</span>
+                </div>
+              </div>
+
+              {/* Topic Focus Header */}
+              <div
+                className="sd-focus-banner"
+                style={{
+                  borderColor: 'rgba(139, 92, 246, 0.35)',
+                  background: `linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, var(--navy2) 65%)`,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{
+                      fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
+                      padding: '0.3rem 0.8rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
+                      color: selectedSubStyle?.color || '#A78BFA',
+                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                    }}>
+                      {selectedSubject.name}
+                    </span>
+                    {selectedStrand && selectedTopic.id !== selectedStrand.id && (
+                      <span style={{
+                        fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
+                        background: 'rgba(6, 182, 212, 0.14)', border: '1px solid rgba(6, 182, 212, 0.3)', color: 'var(--cyan)',
+                      }}>
+                        {selectedStrand.name}
+                      </span>
+                    )}
+                  </div>
+                  <h1 className="sd-focus-title">{selectedTopic.name}</h1>
+                  <p className="sd-focus-sub">
+                    {selectedTopic.description || 'Interactive mock quests, coloring sheets, 3D simulators, and study adventure lessons.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Full-Page Interactive Content Arena */}
+              <div style={{ background: 'var(--navy2)', border: '2px solid var(--card-bdr)', borderRadius: '28px', padding: '1.65rem' }}>
+                {loadingContents ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <Skeleton style={{ height: 48, borderRadius: 16 }} />
+                    {Array(3).fill(0).map((_, i) => (
+                      <Skeleton key={i} style={{ height: 68, borderRadius: 20 }} />
+                    ))}
+                  </div>
+                ) : availableTabs.length === 0 ? (
+                  renderEmptyState('default')
+                ) : (
+                  <>
+                    {/* Tab Navigation — only shows columns that have material */}
                     <div className="sd-tabs-bar" role="tablist" aria-label="Learning Resource Tabs">
-                      {[
-                        { id: 'exams', label: '🏆 Mock Quests', count: safeExams.length },
-                        { id: 'worksheets', label: '🎨 Coloring Sheets', count: worksheets.length },
-                        { id: 'simulators', label: '🎮 Play Simulators', count: simulators.length },
-                        { id: 'notes', label: '📖 Study Adventure', count: notesAndVideos.length }
-                      ].map((t) => (
+                      {availableTabs.map((t) => (
                         <button
                           key={t.id}
                           role="tab"
@@ -1700,14 +2562,7 @@ export default function StudentDashboardPage() {
                     </div>
 
                     {/* Resource Lists */}
-                    {loadingContents ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {Array(3).fill(0).map((_, i) => (
-                          <Skeleton key={i} style={{ height: 60, borderRadius: 20 }} />
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ minHeight: '200px' }}>
+                    <div style={{ minHeight: '220px' }}>
                         {activeTab === 'notes' && (
                           notesAndVideos.length === 0 ? (
                             renderEmptyState('notes')
@@ -1866,8 +2721,23 @@ export default function StudentDashboardPage() {
                               <div style={{ fontSize: '1.3rem', flexShrink: 0 }}>
                                 📝
                               </div>
-                              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.45 }}>
-                                <strong style={{ color: '#FBBF24', fontWeight: 800 }}>Note:</strong> No robots marking here! 🤖 Your answers go to your teacher, because reasoning matters just as much as the final answer.
+                              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.45, flex: 1 }}>
+                                {isTeacher ? (
+                                  <>
+                                    <strong style={{ color: '#FBBF24', fontWeight: 800 }}>Teacher Mode:</strong> Preview any assessment quest below, or assign exams and track student progress from{' '}
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate('/classrooms')}
+                                      style={{ background: 'none', border: 'none', color: '#38BDF8', fontWeight: 800, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+                                    >
+                                      My Classrooms
+                                    </button>.
+                                  </>
+                                ) : (
+                                  <>
+                                    <strong style={{ color: '#FBBF24', fontWeight: 800 }}>Note:</strong> No robots marking here! 🤖 Your answers go to your teacher, because reasoning matters just as much as the final answer.
+                                  </>
+                                )}
                               </div>
                             </div>
 
@@ -1948,45 +2818,13 @@ export default function StudentDashboardPage() {
                           )}
                         </div>
                         )}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div style={{ textAlign: 'center', padding: '3.5rem 1.5rem', background: 'rgba(255, 255, 255, 0.015)', borderRadius: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.65rem' }}>
-                    <div style={{ fontSize: '2.2rem' }}>👇</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--cream)', fontFamily: 'Outfit, sans-serif' }}>
-                      Select a Sub-strand Topic
                     </div>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--muted)', margin: 0, fontWeight: 500, maxWidth: '380px', lineHeight: 1.45 }}>
-                      Click any sub-strand flashcard box above to reveal its interactive learning quests, coloring sheets & games!
-                    </p>
-                  </div>
+                  </>
                 )}
               </div>
             </motion.div>
           )}
-
-        {/* ── 4. Bottom Superstar Mascot Banner ── */}
-        <div className="sd-superstar-banner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <div style={{ width: '115px', height: '115px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <SafeLottie
-                src="/Cute Tiger_animation.json"
-                style={{ width: '100%', height: '100%' }}
-                fallbackIcon={<span style={{ fontSize: '3rem' }}>⭐</span>}
-                lazy={true}
-              />
-            </div>
-            <div>
-              <h2 className="sd-superstar-title" style={{ fontSize: '1.65rem', fontWeight: 900, letterSpacing: '-0.02em', color: 'var(--cream)', lineHeight: 1.25, textShadow: '0 2px 10px rgba(245, 158, 11, 0.3)', margin: 0 }}>
-                Keep going, superstar! ⭐
-              </h2>
-              <div className="sd-superstar-sub" style={{ fontSize: '1.05rem', color: 'rgba(255, 255, 255, 0.85)', marginTop: '0.4rem', fontWeight: 700, lineHeight: 1.4 }}>
-                Every lesson brings you one step closer to your dreams!
-              </div>
-            </div>
-          </div>
-        </div>
+        </AnimatePresence>
 
         {/* Custom Protected PDF Reader Modal */}
         <Suspense fallback={null}>
@@ -2060,7 +2898,7 @@ export default function StudentDashboardPage() {
                 Close
               </button>
               <button
-                onClick={() => { setPremiumModalContent(null); navigate('/student/premium'); }}
+                onClick={() => { setPremiumModalContent(null); navigate(isTeacher ? '/premium' : '/student/premium'); }}
                 style={{ padding: '0.65rem 1.4rem', borderRadius: '12px', background: 'linear-gradient(135deg, #F59E0B 0%, #7C3AED 100%)', border: 'none', color: '#FFF', fontSize: '0.85rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 15px rgba(245,158,11,0.3)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
               >
                 <Crown size={15} style={{ fill: '#FFF' }} /> Upgrade to VIP

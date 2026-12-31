@@ -748,7 +748,7 @@ export default function StudentLayout() {
 
 
 /* ── Smart Explanation Whiteboard for Teachers ── */
-function TeacherWhiteboard() {
+export function TeacherWhiteboard({ compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
 
   // Listen for dashboard 'open-explanation-board' trigger
@@ -1512,21 +1512,46 @@ function TeacherWhiteboard() {
   ];
 
   return (
-    <div className="px-3 mb-2">
+    <div className={compact ? 'px-2 mb-2' : 'px-3 mb-2'}>
       {/* Smart Board Toggle Button in Sidebar */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-indigo-100 bg-indigo-50/70 text-indigo-700 font-bold hover:bg-indigo-100/80 hover:border-indigo-200 transition-all text-[12.5px] select-none cursor-pointer shadow-xs"
-      >
-        <div className="flex items-center gap-2.5">
-          <PenTool size={15} className="text-indigo-600 stroke-[2.2]" />
-          <span>Explanation Board</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
-          <span className="text-[10px] text-indigo-600 font-semibold">Launch</span>
-        </div>
-      </button>
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="sl-nav-item"
+          style={{
+            background: 'linear-gradient(135deg, rgba(99,102,241,0.14) 0%, rgba(6,182,212,0.12) 100%)',
+            border: '1.5px solid rgba(99,102,241,0.32)',
+            color: 'var(--local-cream)',
+            cursor: 'pointer',
+            width: '100%',
+            textAlign: 'left',
+          }}
+          title="Open Smart Explanation Whiteboard"
+        >
+          <PenTool size={18} className="sl-nav-icon" style={{ color: '#818CF8' }} />
+          <span className="sl-nav-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <span>Explanation Board</span>
+            <span style={{ fontSize: '0.66rem', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', background: 'rgba(99,102,241,0.22)', color: '#A5B4FC' }}>
+              Live
+            </span>
+          </span>
+        </button>
+      ) : (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-indigo-100 bg-indigo-50/70 text-indigo-700 font-bold hover:bg-indigo-100/80 hover:border-indigo-200 transition-all text-[12.5px] select-none cursor-pointer shadow-xs"
+        >
+          <div className="flex items-center gap-2.5">
+            <PenTool size={15} className="text-indigo-600 stroke-[2.2]" />
+            <span>Explanation Board</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
+            <span className="text-[10px] text-indigo-600 font-semibold">Launch</span>
+          </div>
+        </button>
+      )}
 
       {/* Draggable & Resizable Whiteboard Window Popup */}
       {isOpen && createPortal(

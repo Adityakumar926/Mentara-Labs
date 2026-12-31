@@ -285,10 +285,10 @@ export default function App() {
             <Route path="/onboarding" element={<OnboardingPage />} />
           </Route>
 
-          {/* ── Teacher Dashboard & Learning ────────────────────────────────── */}
+          {/* ── Teacher Dashboard & Learning (Unified Student/Teacher Dashboard + Teacher Extras) ── */}
           <Route element={<ProtectedRoute role="teacher" />}>
-            <Route element={<StudentLayout />}>
-              <Route path="/courses"                                           element={<CoursesPage />} />
+            <Route element={<StudentUserLayout />}>
+              <Route path="/courses"                                           element={<StudentDashboardPage />} />
               <Route path="/courses/:id"                                       element={<CurriculumDetail />} />
               <Route path="/materials"                                         element={<Navigate to="/explore" replace />} />
               <Route path="/subjects/:subjectId"                               element={<TopicsPage />} />

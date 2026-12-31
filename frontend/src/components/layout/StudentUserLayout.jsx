@@ -1,16 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, User, LogOut, ChevronRight, Sparkles, Sun, Moon, Award, Users } from 'lucide-react';
+import { BookOpen, User, LogOut, ChevronRight, Sparkles, Sun, Moon, Award, Users, FileText, HelpCircle, Compass, Wand2 } from 'lucide-react';
 import useAuthStore from '@/store/authStore';
 import NotificationBell from '@/components/shared/NotificationBell';
 import VoiceTutor from '@/components/shared/VoiceTutor';
+import { TeacherWhiteboard } from '@/components/layout/StudentLayout';
 
-const NAV = [
+const STUDENT_NAV = [
   { to: '/student/dashboard',          icon: BookOpen, label: 'Dashboard' },
   { to: '/student/classrooms',         icon: Users,    label: 'Classrooms'},
   { to: '/student/certificates',       icon: Award,    label: 'Certificates' },
   { to: '/student/profile',            icon: User,     label: 'Profile'   },
+];
+
+const TEACHER_NAV = [
+  { to: '/courses',            icon: BookOpen,   label: 'Dashboard'       },
+  { to: '/classrooms',         icon: Users,      label: 'Classrooms'      },
+  { to: '/exams',              icon: FileText,   label: 'Exams & Quizzes' },
+  { to: '/questions',          icon: HelpCircle, label: 'Question Bank'   },
+  { to: '/question-generator', icon: Wand2,      label: 'AI Generator'    },
+  { to: '/explore',            icon: Compass,    label: 'Explore'         },
+  { to: '/profile',            icon: User,       label: 'Profile'         },
+];
+
+const TEACHER_MOBILE_NAV = [
+  { to: '/courses',    icon: BookOpen,   label: 'Dashboard'  },
+  { to: '/classrooms', icon: Users,      label: 'Classrooms' },
+  { to: '/exams',      icon: FileText,   label: 'Exams'      },
+  { to: '/questions',  icon: HelpCircle, label: 'Questions'  },
+  { to: '/profile',    icon: User,       label: 'Profile'    },
 ];
 
 const CSS = `
@@ -24,11 +43,19 @@ const CSS = `
     --color-surface-card: rgba(255, 255, 255, 0.03);
     --color-surface-border: rgba(255, 255, 255, 0.08);
     --color-surface-hover: rgba(255, 255, 255, 0.06);
+    --local-navy: #080C16;
+    --local-navy2: #0E1424;
+    --local-card-bg: rgba(255, 255, 255, 0.04);
+    --local-card-bdr: rgba(255, 255, 255, 0.08);
     --local-cream: #F4F6FC;
     --local-muted: #94A3B8;
+    --local-lavender: #C4B5FD;
     --local-purple: #8B5CF6;
     --local-purple-l: #A78BFA;
     --local-cyan: #06B6D4;
+    --color-text-primary: #F4F6FC;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
   }
 
   html.light .sl-root, .light .sl-root {
@@ -38,11 +65,19 @@ const CSS = `
     --color-surface-card: #FFFFFF;
     --color-surface-border: #CBD5E1;
     --color-surface-hover: #F1F5F9;
+    --local-navy: #F0F4F8;
+    --local-navy2: #FFFFFF;
+    --local-card-bg: #FFFFFF;
+    --local-card-bdr: #E2E8F0;
     --local-cream: #0F172A;
     --local-muted: #64748B;
+    --local-lavender: #6366F1;
     --local-purple: #7C3AED;
     --local-purple-l: #8B5CF6;
     --local-cyan: #0284C7;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #334155;
+    --color-text-muted: #64748B;
   }
 
   .sl-aside-wrapper {
@@ -321,16 +356,20 @@ export default function StudentUserLayout() {
     };
   }, []);
 
+  const isTeacher = user?.role === 'teacher';
+  const desktopNav = isTeacher ? TEACHER_NAV : STUDENT_NAV;
+  const mobileNav  = isTeacher ? TEACHER_MOBILE_NAV : STUDENT_NAV;
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
 
   const handleUpgradeClick = () => {
-    navigate('/student/premium');
+    navigate(isTeacher ? '/premium' : '/student/premium');
   };
 
-  const initial = user?.full_name?.[0]?.toUpperCase() ?? 'S';
+  const initial = user?.full_name?.[0]?.toUpperCase() ?? (isTeacher ? 'T' : 'S');
 
   return (
     <>
@@ -345,7 +384,9 @@ export default function StudentUserLayout() {
             </div>
             <div className="flex flex-col">
               <span className="font-['Outfit'] font-extrabold text-sm text-[var(--local-cream)] leading-tight">Mentara Learning</span>
-              <span className="text-[10px] font-bold text-[#06B6D4] leading-tight">Cambridge Primary</span>
+              <span className="text-[10px] font-bold text-[#06B6D4] leading-tight">
+                {isTeacher ? 'Teacher Workspace' : 'Cambridge Primary'}
+              </span>
             </div>
           </div>
 
@@ -389,17 +430,20 @@ export default function StudentUserLayout() {
                 </div>
                 <div className="sl-logo-text-group">
                   <span className="sl-logo-text">Mentara Learning</span>
-                  <span className="sl-logo-subtext">Cambridge Primary</span>
+                  <span className="sl-logo-subtext">
+                    {isTeacher ? 'Teacher Workspace' : 'Cambridge Primary'}
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Nav */}
             <nav className="sl-nav" aria-label="Main Navigation">
-              {NAV.map(({ to, icon: Icon, label }) => (
+              {desktopNav.map(({ to, icon: Icon, label }) => (
                 <NavLink
                   key={to}
                   to={to}
+                  end={to === '/courses' || to === '/student/dashboard'}
                   className={({ isActive }) => `sl-nav-item${isActive ? ' active' : ''}`}
                 >
                   <Icon size={18} className="sl-nav-icon" />
@@ -408,6 +452,9 @@ export default function StudentUserLayout() {
                 </NavLink>
               ))}
             </nav>
+
+            {/* Teacher-only Smart Explanation Whiteboard */}
+            {isTeacher && <TeacherWhiteboard compact />}
 
             {/* Theme & Notifications Bar */}
             <div className="sl-theme-bar">
@@ -473,10 +520,11 @@ export default function StudentUserLayout() {
 
         {/* ── Bottom Mobile Navigation Bar (Mobile only) ── */}
         <nav className="sl-mobile-bottom-nav">
-          {NAV.map(({ to, icon: Icon, label }) => (
+          {mobileNav.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}
+              end={to === '/courses' || to === '/student/dashboard'}
               className={({ isActive }) => `sl-mobile-nav-item${isActive ? ' active' : ''}`}
             >
               <Icon size={20} />
