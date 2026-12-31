@@ -1488,16 +1488,31 @@ export function TeacherWhiteboard({ compact = false }) {
     }
   };
 
-  const getBgClass = () => {
+  const getBgStyle = () => {
     if (wbTheme === 'light') {
-      return wbGrid ? 'wb-grid-light' : 'bg-white';
-    } else {
-      return wbGrid ? 'wb-grid-dark' : 'bg-zinc-950';
+      return wbGrid
+        ? {
+            backgroundColor: '#f8fafc',
+            backgroundSize: '20px 20px',
+            backgroundImage:
+              'linear-gradient(to right, rgba(15, 23, 42, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 1px, transparent 1px)',
+          }
+        : { backgroundColor: '#ffffff', backgroundImage: 'none' };
     }
+    return wbGrid
+      ? {
+          backgroundColor: '#09090b',
+          backgroundSize: '20px 20px',
+          backgroundImage:
+            'linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px)',
+        }
+      : { backgroundColor: '#09090b', backgroundImage: 'none' };
   };
 
   const COLOR_PALETTE = [
-    { hex: '#0F172A', name: 'Black Ink' },
+    wbTheme === 'dark'
+      ? { hex: '#F8FAFC', name: 'White Chalk' }
+      : { hex: '#0F172A', name: 'Black Ink' },
     { hex: '#2563EB', name: 'Marker Blue' },
     { hex: '#DC2626', name: 'Crimson Red' },
     { hex: '#059669', name: 'Forest Green' },
@@ -1510,6 +1525,87 @@ export function TeacherWhiteboard({ compact = false }) {
     { size: 4, dot: 8, label: 'Medium' },
     { size: 8, dot: 12, label: 'Bold' },
   ];
+
+  // Unified eye-friendly theme tokens for Explanation Board header, buttons & floating dock
+  const wbUI = isLight
+    ? {
+        winBorder: '#CBD5E1',
+        headerBg: '#F8FAFC',
+        headerBdr: '#E2E8F0',
+        titleColor: '#0F172A',
+        logoBg: '#EEF2FF',
+        logoBdr: '#C7D2FE',
+        logoColor: '#4F46E5',
+        btnBg: '#FFFFFF',
+        btnBdr: '#E2E8F0',
+        btnColor: '#475569',
+        btnStrong: '#0F172A',
+        btnDisabled: '#CBD5E1',
+        divider: '#E2E8F0',
+        gridActiveBg: '#EEF2FF',
+        gridActiveBdr: '#C7D2FE',
+        gridActiveColor: '#4F46E5',
+        clearBg: '#FEF2F2',
+        clearBdr: '#FECACA',
+        clearColor: '#DC2626',
+        dockBg: '#FFFFFF',
+        dockBdr: '#CBD5E1',
+        dockShadow: '0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06)',
+        groupBg: '#F8FAFC',
+        groupBdr: '#E2E8F0',
+        shapeActiveBg: '#EEF2FF',
+        shapeActiveBdr: '#4F46E5',
+        shapeActiveColor: '#4F46E5',
+        swatchRing: '#FFFFFF',
+        swatchBdr: 'rgba(15,23,42,0.18)',
+        strokeDot: '#475569',
+        strokeActiveDot: '#4F46E5',
+        rulerActiveBg: '#F0F9FF',
+        rulerActiveBdr: '#BAE6FD',
+        rulerActiveColor: '#0284C7',
+        protActiveBg: '#F5F3FF',
+        protActiveBdr: '#DDD6FE',
+        protActiveColor: '#6D28D9',
+      }
+    : {
+        winBorder: '#272C3F',
+        headerBg: '#111420',
+        headerBdr: '#22283B',
+        titleColor: '#F1F5F9',
+        logoBg: 'rgba(99, 102, 241, 0.18)',
+        logoBdr: 'rgba(129, 140, 248, 0.35)',
+        logoColor: '#A5B4FC',
+        btnBg: '#1A1F30',
+        btnBdr: '#2B334A',
+        btnColor: '#CBD5E1',
+        btnStrong: '#F8FAFC',
+        btnDisabled: '#475569',
+        divider: '#2B334A',
+        gridActiveBg: 'rgba(99, 102, 241, 0.22)',
+        gridActiveBdr: 'rgba(129, 140, 248, 0.45)',
+        gridActiveColor: '#A5B4FC',
+        clearBg: 'rgba(239, 68, 68, 0.14)',
+        clearBdr: 'rgba(248, 113, 113, 0.35)',
+        clearColor: '#FCA5A5',
+        dockBg: 'rgba(17, 20, 32, 0.94)',
+        dockBdr: '#2B334A',
+        dockShadow: '0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35)',
+        groupBg: '#1A1F30',
+        groupBdr: '#2B334A',
+        shapeActiveBg: 'rgba(99, 102, 241, 0.22)',
+        shapeActiveBdr: '#818CF8',
+        shapeActiveColor: '#A5B4FC',
+        swatchRing: '#111420',
+        swatchBdr: 'rgba(255,255,255,0.22)',
+        strokeDot: '#94A3B8',
+        strokeActiveDot: '#A5B4FC',
+        rulerActiveBg: 'rgba(14, 165, 233, 0.18)',
+        rulerActiveBdr: 'rgba(56, 189, 248, 0.42)',
+        rulerActiveColor: '#38BDF8',
+        protActiveBg: 'rgba(139, 92, 246, 0.2)',
+        protActiveBdr: 'rgba(167, 139, 250, 0.45)',
+        protActiveColor: '#C4B5FD',
+      };
 
   return (
     <div className={compact ? 'px-2 mb-2' : 'px-3 mb-2'}>
@@ -1563,10 +1659,10 @@ export function TeacherWhiteboard({ compact = false }) {
             width: isFullScreen ? '100vw' : `${windowSize.width}px`,
             height: isFullScreen ? '100vh' : `${windowSize.height}px`,
             zIndex: 9999,
-            background: '#FFFFFF',
+            background: isLight ? '#FFFFFF' : '#09090b',
             borderRadius: isFullScreen ? 0 : 18,
-            border: isFullScreen ? 'none' : '1px solid #CBD5E1',
-            boxShadow: isFullScreen ? 'none' : '0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08)',
+            border: isFullScreen ? 'none' : `1px solid ${wbUI.winBorder}`,
+            boxShadow: isFullScreen ? 'none' : (isLight ? '0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08)' : '0 24px 60px rgba(0, 0, 0, 0.65)'),
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -1580,26 +1676,27 @@ export function TeacherWhiteboard({ compact = false }) {
             onTouchStart={handleWindowDragStart}
             style={{
               height: 48,
-              background: '#F8FAFC',
-              borderBottom: '1px solid #E2E8F0',
+              background: wbUI.headerBg,
+              borderBottom: `1px solid ${wbUI.headerBdr}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '0 14px',
               cursor: isFullScreen ? 'default' : 'move',
               flexShrink: 0,
+              transition: 'background 0.2s ease, border-color 0.2s ease',
             }}
           >
             {/* Left: Board Title */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 8,
-                background: '#EEF2FF', border: '1px solid #C7D2FE',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4F46E5'
+                background: wbUI.logoBg, border: `1px solid ${wbUI.logoBdr}`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: wbUI.logoColor
               }}>
                 <PenTool size={14} />
               </div>
-              <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
+              <span style={{ fontSize: '0.86rem', fontWeight: 700, color: wbUI.titleColor, letterSpacing: '-0.01em' }}>
                 Explanation Board
               </span>
             </div>
@@ -1607,7 +1704,7 @@ export function TeacherWhiteboard({ compact = false }) {
             {/* Right: Board Utilities (Undo, Redo, Grid, Theme, Save, Clear, Expand, Close) */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               {/* Undo / Redo group */}
-              <div style={{ display: 'flex', alignItems: 'center', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 8, padding: 2 }}>
+              <div style={{ display: 'flex', alignItems: 'center', background: wbUI.btnBg, border: `1px solid ${wbUI.btnBdr}`, borderRadius: 8, padding: 2 }}>
                 <button
                   type="button"
                   onClick={undo}
@@ -1615,14 +1712,14 @@ export function TeacherWhiteboard({ compact = false }) {
                   title="Undo"
                   style={{
                     width: 28, height: 26, borderRadius: 6, border: 'none', background: 'transparent',
-                    color: historyIndex <= 0 ? '#CBD5E1' : '#475569',
+                    color: historyIndex <= 0 ? wbUI.btnDisabled : wbUI.btnColor,
                     cursor: historyIndex <= 0 ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}
                 >
                   <Undo size={14} />
                 </button>
-                <div style={{ width: 1, height: 14, background: '#E2E8F0' }} />
+                <div style={{ width: 1, height: 14, background: wbUI.divider }} />
                 <button
                   type="button"
                   onClick={redo}
@@ -1630,7 +1727,7 @@ export function TeacherWhiteboard({ compact = false }) {
                   title="Redo"
                   style={{
                     width: 28, height: 26, borderRadius: 6, border: 'none', background: 'transparent',
-                    color: historyIndex >= history.length - 1 ? '#CBD5E1' : '#475569',
+                    color: historyIndex >= history.length - 1 ? wbUI.btnDisabled : wbUI.btnColor,
                     cursor: historyIndex >= history.length - 1 ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}
@@ -1646,9 +1743,9 @@ export function TeacherWhiteboard({ compact = false }) {
                 title={wbGrid ? 'Hide Grid' : 'Show Grid'}
                 style={{
                   height: 30, padding: '0 10px', borderRadius: 8,
-                  border: wbGrid ? '1px solid #C7D2FE' : '1px solid #E2E8F0',
-                  background: wbGrid ? '#EEF2FF' : '#FFFFFF',
-                  color: wbGrid ? '#4F46E5' : '#475569',
+                  border: `1px solid ${wbGrid ? wbUI.gridActiveBdr : wbUI.btnBdr}`,
+                  background: wbGrid ? wbUI.gridActiveBg : wbUI.btnBg,
+                  color: wbGrid ? wbUI.gridActiveColor : wbUI.btnColor,
                   fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '5px'
                 }}
@@ -1660,13 +1757,18 @@ export function TeacherWhiteboard({ compact = false }) {
               {/* Board Surface Toggle */}
               <button
                 type="button"
-                onClick={() => setWbTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+                onClick={() => {
+                  const next = wbTheme === 'dark' ? 'light' : 'dark';
+                  setWbTheme(next);
+                  if (next === 'dark' && color.toLowerCase() === '#0f172a') setColor('#F8FAFC');
+                  if (next === 'light' && color.toLowerCase() === '#f8fafc') setColor('#0F172A');
+                }}
                 title={wbTheme === 'light' ? 'Switch to Dark Board' : 'Switch to White Board'}
                 style={{
                   height: 30, padding: '0 10px', borderRadius: 8,
-                  border: '1px solid #E2E8F0',
-                  background: '#FFFFFF',
-                  color: '#475569',
+                  border: `1px solid ${wbUI.btnBdr}`,
+                  background: wbUI.btnBg,
+                  color: wbUI.btnColor,
                   fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '5px'
                 }}
@@ -1682,9 +1784,9 @@ export function TeacherWhiteboard({ compact = false }) {
                 title="Download board as PNG"
                 style={{
                   height: 30, padding: '0 10px', borderRadius: 8,
-                  border: '1px solid #E2E8F0',
-                  background: '#FFFFFF',
-                  color: '#0F172A',
+                  border: `1px solid ${wbUI.btnBdr}`,
+                  background: wbUI.btnBg,
+                  color: wbUI.btnStrong,
                   fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '5px'
                 }}
@@ -1700,9 +1802,9 @@ export function TeacherWhiteboard({ compact = false }) {
                 title="Clear entire board"
                 style={{
                   height: 30, padding: '0 10px', borderRadius: 8,
-                  border: '1px solid #FECACA',
-                  background: '#FEF2F2',
-                  color: '#DC2626',
+                  border: `1px solid ${wbUI.clearBdr}`,
+                  background: wbUI.clearBg,
+                  color: wbUI.clearColor,
                   fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '5px'
                 }}
@@ -1711,7 +1813,7 @@ export function TeacherWhiteboard({ compact = false }) {
                 <span>Clear</span>
               </button>
 
-              <div style={{ width: 1, height: 18, background: '#E2E8F0', margin: '0 2px' }} />
+              <div style={{ width: 1, height: 18, background: wbUI.divider, margin: '0 2px' }} />
 
               {/* Fullscreen Toggle */}
               <button
@@ -1720,8 +1822,8 @@ export function TeacherWhiteboard({ compact = false }) {
                 title={isFullScreen ? 'Exit Full Screen' : 'Full Screen'}
                 style={{
                   width: 30, height: 30, borderRadius: 8,
-                  border: '1px solid #E2E8F0', background: '#FFFFFF',
-                  color: '#475569', cursor: 'pointer',
+                  border: `1px solid ${wbUI.btnBdr}`, background: wbUI.btnBg,
+                  color: wbUI.btnColor, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }}
               >
@@ -1735,8 +1837,8 @@ export function TeacherWhiteboard({ compact = false }) {
                 title="Close Explanation Board"
                 style={{
                   width: 30, height: 30, borderRadius: 8,
-                  border: '1px solid #E2E8F0', background: '#FFFFFF',
-                  color: '#64748B', cursor: 'pointer',
+                  border: `1px solid ${wbUI.btnBdr}`, background: wbUI.btnBg,
+                  color: wbUI.btnColor, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '0.85rem', fontWeight: 700
                 }}
@@ -1748,7 +1850,7 @@ export function TeacherWhiteboard({ compact = false }) {
 
           {/* ── Canvas Area ── */}
           <div className="relative flex-1 w-full overflow-hidden touch-none">
-            <div className={`absolute inset-0 w-full h-full transition-colors duration-200 ${getBgClass()}`}>
+            <div className="absolute inset-0 w-full h-full transition-colors duration-200" style={getBgStyle()}>
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 w-full h-full cursor-crosshair touch-none"
@@ -2014,20 +2116,22 @@ export function TeacherWhiteboard({ compact = false }) {
                 left: '50%',
                 transform: 'translateX(-50%)',
                 zIndex: 10001,
-                background: '#FFFFFF',
-                border: '1px solid #CBD5E1',
+                background: wbUI.dockBg,
+                backdropFilter: 'blur(12px)',
+                border: `1px solid ${wbUI.dockBdr}`,
                 borderRadius: 16,
                 padding: '6px 10px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                boxShadow: '0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06)',
+                boxShadow: wbUI.dockShadow,
                 maxWidth: 'calc(100% - 24px)',
                 overflowX: 'auto',
+                transition: 'background 0.2s ease, border-color 0.2s ease',
               }}
             >
               {/* 1. Primary Drawing Tools (Pen, Laser, Eraser) */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#F8FAFC', padding: '3px', borderRadius: 11, border: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: wbUI.groupBg, padding: '3px', borderRadius: 11, border: `1px solid ${wbUI.groupBdr}` }}>
                 {[
                   { id: 'draw', icon: PenTool, label: 'Pen' },
                   { id: 'laser', icon: Zap, label: 'Laser' },
@@ -2045,7 +2149,7 @@ export function TeacherWhiteboard({ compact = false }) {
                         display: 'flex', alignItems: 'center', gap: '5px',
                         padding: '6px 10px', borderRadius: 8, border: 'none',
                         background: active ? '#4F46E5' : 'transparent',
-                        color: active ? '#FFFFFF' : '#475569',
+                        color: active ? '#FFFFFF' : wbUI.btnColor,
                         fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer',
                         transition: 'all 0.15s ease', whiteSpace: 'nowrap'
                       }}
@@ -2058,7 +2162,7 @@ export function TeacherWhiteboard({ compact = false }) {
               </div>
 
               {/* Divider */}
-              <div style={{ width: 1, height: 24, background: '#E2E8F0', flexShrink: 0 }} />
+              <div style={{ width: 1, height: 24, background: wbUI.divider, flexShrink: 0 }} />
 
               {/* 2. Shapes (Line, Box, Circle, Triangle) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -2078,9 +2182,9 @@ export function TeacherWhiteboard({ compact = false }) {
                       title={s.label}
                       style={{
                         width: 34, height: 34, borderRadius: 9,
-                        border: active ? '1.5px solid #4F46E5' : '1px solid transparent',
-                        background: active ? '#EEF2FF' : 'transparent',
-                        color: active ? '#4F46E5' : '#475569',
+                        border: active ? `1.5px solid ${wbUI.shapeActiveBdr}` : '1px solid transparent',
+                        background: active ? wbUI.shapeActiveBg : 'transparent',
+                        color: active ? wbUI.shapeActiveColor : wbUI.btnColor,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s ease', flexShrink: 0
                       }}
@@ -2092,7 +2196,7 @@ export function TeacherWhiteboard({ compact = false }) {
               </div>
 
               {/* Divider */}
-              <div style={{ width: 1, height: 24, background: '#E2E8F0', flexShrink: 0 }} />
+              <div style={{ width: 1, height: 24, background: wbUI.divider, flexShrink: 0 }} />
 
               {/* 3. Ink Colors */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0 2px', flexShrink: 0 }}>
@@ -2110,7 +2214,7 @@ export function TeacherWhiteboard({ compact = false }) {
                       style={{
                         width: 22, height: 22, borderRadius: '50%',
                         backgroundColor: c.hex,
-                        border: isSelected ? '2px solid #FFFFFF' : '1px solid rgba(15,23,42,0.15)',
+                        border: isSelected ? `2px solid ${wbUI.swatchRing}` : `1px solid ${wbUI.swatchBdr}`,
                         boxShadow: isSelected ? `0 0 0 2px ${c.hex}` : 'none',
                         transform: isSelected ? 'scale(1.12)' : 'scale(1)',
                         cursor: 'pointer', transition: 'all 0.15s ease', flexShrink: 0
@@ -2121,10 +2225,10 @@ export function TeacherWhiteboard({ compact = false }) {
               </div>
 
               {/* Divider */}
-              <div style={{ width: 1, height: 24, background: '#E2E8F0', flexShrink: 0 }} />
+              <div style={{ width: 1, height: 24, background: wbUI.divider, flexShrink: 0 }} />
 
               {/* 4. Stroke Thickness Presets */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '3px', background: '#F8FAFC', padding: '3px', borderRadius: 10, border: '1px solid #E2E8F0', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '3px', background: wbUI.groupBg, padding: '3px', borderRadius: 10, border: `1px solid ${wbUI.groupBdr}`, flexShrink: 0 }}>
                 {STROKE_PRESETS.map((p) => {
                   const active = brushSize === p.size;
                   return (
@@ -2135,8 +2239,8 @@ export function TeacherWhiteboard({ compact = false }) {
                       title={`${p.label} Stroke (${p.size}px)`}
                       style={{
                         width: 28, height: 28, borderRadius: 7,
-                        border: active ? '1px solid #C7D2FE' : '1px solid transparent',
-                        background: active ? '#EEF2FF' : 'transparent',
+                        border: active ? `1px solid ${wbUI.gridActiveBdr}` : '1px solid transparent',
+                        background: active ? wbUI.gridActiveBg : 'transparent',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s ease'
                       }}
@@ -2146,7 +2250,7 @@ export function TeacherWhiteboard({ compact = false }) {
                           width: p.dot,
                           height: p.dot,
                           borderRadius: '50%',
-                          background: active ? '#4F46E5' : '#475569',
+                          background: active ? wbUI.strokeActiveDot : wbUI.strokeDot,
                         }}
                       />
                     </button>
@@ -2155,7 +2259,7 @@ export function TeacherWhiteboard({ compact = false }) {
               </div>
 
               {/* Divider */}
-              <div style={{ width: 1, height: 24, background: '#E2E8F0', flexShrink: 0 }} />
+              <div style={{ width: 1, height: 24, background: wbUI.divider, flexShrink: 0 }} />
 
               {/* 5. Geometry Instruments (Labeled clearly) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
@@ -2166,9 +2270,9 @@ export function TeacherWhiteboard({ compact = false }) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '5px',
                     padding: '6px 10px', borderRadius: 9,
-                    border: rulerState.active ? '1px solid #BAE6FD' : '1px solid #E2E8F0',
-                    background: rulerState.active ? '#F0F9FF' : '#FFFFFF',
-                    color: rulerState.active ? '#0284C7' : '#475569',
+                    border: `1px solid ${rulerState.active ? wbUI.rulerActiveBdr : wbUI.btnBdr}`,
+                    background: rulerState.active ? wbUI.rulerActiveBg : wbUI.btnBg,
+                    color: rulerState.active ? wbUI.rulerActiveColor : wbUI.btnColor,
                     fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer',
                     whiteSpace: 'nowrap'
                   }}
@@ -2183,9 +2287,9 @@ export function TeacherWhiteboard({ compact = false }) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '5px',
                     padding: '6px 10px', borderRadius: 9,
-                    border: protractorState.active ? '1px solid #DDD6FE' : '1px solid #E2E8F0',
-                    background: protractorState.active ? '#F5F3FF' : '#FFFFFF',
-                    color: protractorState.active ? '#6D28D9' : '#475569',
+                    border: `1px solid ${protractorState.active ? wbUI.protActiveBdr : wbUI.btnBdr}`,
+                    background: protractorState.active ? wbUI.protActiveBg : wbUI.btnBg,
+                    color: protractorState.active ? wbUI.protActiveColor : wbUI.btnColor,
                     fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer',
                     whiteSpace: 'nowrap'
                   }}
