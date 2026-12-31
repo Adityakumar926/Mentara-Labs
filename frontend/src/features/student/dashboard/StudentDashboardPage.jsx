@@ -55,28 +55,43 @@ const CSS = `
   /* Hero Welcome Banner */
   .sd-hero-banner {
     position: relative;
-    background: linear-gradient(135deg, rgba(14, 20, 36, 0.95) 0%, rgba(26, 36, 64, 0.9) 100%);
-    border: 2px solid rgba(139, 92, 246, 0.3);
-    border-radius: 32px;
-    padding: 2.25rem 2.5rem;
+    background: linear-gradient(125deg, #0E1424 0%, #111A36 55%, #171538 100%);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    border-radius: 26px;
+    padding: 1.7rem 2.2rem;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    gap: 1.75rem;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  }
+  .sd-hero-banner::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, rgba(6, 182, 212, 0.06) 50%, transparent 72%);
+    pointer-events: none;
   }
 
   html.light .sd-hero-banner {
-    background: linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 45%, #EEF2FF 78%, #F0F9FF 100%);
+    background: linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 48%, #EEF2FF 82%, #F0F9FF 100%);
     border: 1.5px solid #E0E7FF;
-    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.08);
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.07);
+  }
+  html.light .sd-hero-banner::after {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.09) 0%, rgba(14, 165, 233, 0.05) 55%, transparent 72%);
   }
 
   .sd-hero-title {
     font-family: 'Outfit', sans-serif;
-    font-size: 2.6rem;
+    font-size: clamp(1.85rem, 3vw, 2.3rem);
     font-weight: 900;
+    letter-spacing: -0.025em;
     margin: 0;
     color: var(--cream);
     line-height: 1.15;
@@ -87,11 +102,11 @@ const CSS = `
   }
 
   .sd-hero-sub {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: var(--muted);
-    font-weight: 700;
-    margin-top: 0.6rem;
-    max-width: 460px;
+    font-weight: 600;
+    margin: 0.45rem 0 0;
+    max-width: 540px;
     line-height: 1.55;
   }
 
@@ -452,131 +467,162 @@ const CSS = `
     }
   }
 
-  /* Teacher Filter System Bar (Unified Dashboard Teacher Extra) */
+  /* Teacher Filter System Bar — Single-Row Segmented Control */
   .sd-teacher-toolbar {
     background: var(--navy2);
-    border: 2px solid var(--card-bdr);
-    border-radius: 26px;
-    padding: 1.15rem 1.35rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.95rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-  }
-  html.light .sd-teacher-toolbar {
-    background: #FFFFFF;
-    border: 1.5px solid #E2E8F0;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
-  }
-  .sd-tf-top {
+    border: 1px solid var(--card-bdr);
+    border-radius: 18px;
+    padding: 0.55rem 0.7rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  }
+  html.light .sd-teacher-toolbar {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .sd-stage-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .sd-stage-segment {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  html.light .sd-stage-segment {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+  }
+  .sd-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    white-space: nowrap;
+  }
+  .sd-seg-btn:hover {
+    color: var(--cream);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  html.light .sd-seg-btn {
+    color: #475569;
+  }
+  html.light .sd-seg-btn:hover {
+    color: #0F172A;
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .sd-seg-btn.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(14, 165, 233, 0.18) 100%);
+    border-color: rgba(129, 140, 248, 0.35);
+    color: #F8FAFC;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.2);
+  }
+  html.light .sd-seg-btn.active {
+    background: #FFFFFF;
+    border-color: #C7D2FE;
+    color: #3730A3;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+  }
+  .sd-seg-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--card-bdr);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .sd-seg-btn.zone.active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(236, 72, 153, 0.18) 100%);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #FDE68A;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
+  }
+  html.light .sd-seg-btn.zone.active {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    color: #B45309;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+  }
+  .sd-tf-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 220px;
+    justify-content: flex-end;
+    min-width: 0;
   }
   .sd-tf-search-wrap {
     position: relative;
     flex: 1;
-    min-width: 220px;
-    max-width: 380px;
+    min-width: 180px;
+    max-width: 280px;
   }
   .sd-tf-search {
     width: 100%;
-    padding: 0.6rem 2.1rem 0.6rem 2.4rem;
-    border-radius: 14px;
-    background: var(--card-bg);
-    border: 1.5px solid var(--card-bdr);
+    height: 38px;
+    padding: 0 2rem 0 2.2rem;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--card-bdr);
     color: var(--cream);
     font-family: inherit;
-    font-size: 0.86rem;
-    font-weight: 700;
+    font-size: 0.82rem;
+    font-weight: 600;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
   html.light .sd-tf-search {
     background: #F8FAFC;
-    border-color: #CBD5E1;
+    border-color: #E2E8F0;
     color: #0F172A;
   }
-  .sd-tf-search::placeholder { color: var(--muted); font-weight: 600; }
+  .sd-tf-search::placeholder { color: var(--muted); font-weight: 500; }
   html.light .sd-tf-search::placeholder { color: #64748B; }
   .sd-tf-search:focus {
     border-color: var(--violet);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
   }
   html.light .sd-tf-search:focus {
     background: #FFFFFF;
-    border-color: #4F46E5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
   }
   .sd-tf-select {
-    padding: 0.58rem 0.95rem;
-    border-radius: 14px;
-    background: var(--card-bg);
-    border: 1.5px solid var(--card-bdr);
+    height: 38px;
+    padding: 0 0.8rem;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--card-bdr);
     color: var(--cream);
     font-family: inherit;
-    font-size: 0.82rem;
-    font-weight: 800;
+    font-size: 0.8rem;
+    font-weight: 700;
     outline: none;
     cursor: pointer;
   }
-  html.light .sd-tf-select { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+  html.light .sd-tf-select { background: #F8FAFC; border-color: #E2E8F0; color: #0F172A; }
   .sd-tf-select option { background: #0E1424; color: #F4F6FC; }
   html.light .sd-tf-select option { background: #FFFFFF; color: #0F172A; }
-
-  .sd-tf-pills {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .sd-tf-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.95rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    border: 1.5px solid var(--card-bdr);
-    background: var(--card-bg);
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-  }
-  html.light .sd-tf-pill {
-    background: #F8FAFC;
-    border-color: #E2E8F0;
-    color: #475569;
-  }
-  .sd-tf-pill:hover {
-    color: var(--cream);
-    border-color: var(--violet);
-    transform: translateY(-1px);
-  }
-  html.light .sd-tf-pill:hover {
-    background: #EEF2FF;
-    border-color: #C7D2FE;
-    color: #4338CA;
-  }
-  .sd-tf-pill.active {
-    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
-    border-color: transparent;
-    color: #FFFFFF;
-    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
-  }
-  html.light .sd-tf-pill.active {
-    background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
-    color: #FFFFFF;
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.26);
-  }
-  .sd-tf-pill.zone.active {
-    background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%);
-    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
-  }
 
   .sd-teacher-quickbar {
     display: flex;
@@ -1951,19 +1997,19 @@ export default function StudentDashboardPage() {
               {/* 1. Animated Hero Welcome Banner */}
               <div className="sd-hero-banner">
                 <div style={{ flex: 1, zIndex: 5 }}>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.55rem', marginBottom: '0.7rem' }}>
                     <div
                       className="sd-badge-pill"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '0.5rem',
-                        padding: '0.42rem 1.05rem',
-                        borderRadius: '50px',
-                        background: isLight ? '#EEF2FF' : 'rgba(139,92,246,0.15)',
-                        border: isLight ? '1px solid #C7D2FE' : '1.5px solid rgba(139,92,246,0.3)',
-                        color: isLight ? '#4338CA' : '#A78BFA',
-                        fontSize: '0.76rem',
+                        gap: '0.45rem',
+                        padding: '0.32rem 0.85rem',
+                        borderRadius: '999px',
+                        background: isLight ? '#EEF2FF' : 'rgba(99, 102, 241, 0.14)',
+                        border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(129, 140, 248, 0.28)',
+                        color: isLight ? '#4338CA' : '#A5B4FC',
+                        fontSize: '0.72rem',
                         fontWeight: 800,
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em'
@@ -1971,9 +2017,9 @@ export default function StudentDashboardPage() {
                     >
                       <span
                         className="h-2 w-2 rounded-full animate-pulse"
-                        style={{ background: isLight ? '#4F46E5' : '#22D3EE' }}
+                        style={{ background: isLight ? '#4F46E5' : '#38BDF8' }}
                       />
-                      {isTeacher ? '👩‍🏫 Teacher Workspace · Cambridge Primary' : '🎓 Cambridge Primary Quest'}
+                      {isTeacher ? 'Teacher Workspace · Cambridge Primary' : 'Cambridge Primary Quest'}
                     </div>
 
                     {(isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName) && (
@@ -1981,21 +2027,20 @@ export default function StudentDashboardPage() {
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '0.4rem',
-                          padding: '0.42rem 1.05rem',
-                          borderRadius: '50px',
+                          gap: '0.35rem',
+                          padding: '0.32rem 0.85rem',
+                          borderRadius: '999px',
                           background: isLight
-                            ? 'linear-gradient(135deg, #E0F2FE 0%, #ECFDF5 100%)'
-                            : 'linear-gradient(135deg, rgba(0,212,255,0.18) 0%, rgba(16,185,129,0.15) 100%)',
-                          border: isLight ? '1px solid #7DD3FC' : '1.5px solid rgba(0,212,255,0.4)',
-                          color: isLight ? '#0369A1' : '#67E8F9',
-                          fontSize: '0.78rem',
-                          fontWeight: 900,
-                          letterSpacing: '0.04em',
-                          boxShadow: isLight ? '0 2px 10px rgba(14, 165, 233, 0.12)' : '0 0 15px rgba(0,212,255,0.2)'
+                            ? '#E0F2FE'
+                            : 'rgba(14, 165, 233, 0.14)',
+                          border: isLight ? '1px solid #7DD3FC' : '1px solid rgba(56, 189, 248, 0.3)',
+                          color: isLight ? '#0369A1' : '#38BDF8',
+                          fontSize: '0.74rem',
+                          fontWeight: 800,
+                          letterSpacing: '0.03em'
                         }}
                       >
-                        <Sparkles size={13} style={{ color: isLight ? '#0284C7' : '#67E8F9' }} />
+                        <Sparkles size={12} style={{ color: isLight ? '#0284C7' : '#38BDF8' }} />
                         <span>{isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName}</span>
                       </div>
                     )}
@@ -2005,56 +2050,26 @@ export default function StudentDashboardPage() {
                     Hello, {firstName}! 👋
                   </h1>
                   <p className="sd-hero-sub">
-                    {isTeacher ? (
-                      <>
-                        Switch across any Stage, explore curriculum labs, launch the Smart Board, and manage your classrooms from one place. 🚀
-                      </>
-                    ) : (
-                      <>
-                        Pick a subject below to dive into focused lessons, 3D simulations, worksheets, and fun quests! 🚀
-                      </>
-                    )}
+                    {isTeacher
+                      ? 'Switch across any Stage, explore interactive curriculum labs, and teach live with the Smart Board.'
+                      : 'Pick a subject below to dive into focused lessons, 3D simulations, worksheets, and fun quests.'}
                   </p>
 
                   {isTeacher && (
-                    <div className="sd-teacher-quickbar">
+                    <div className="sd-teacher-quickbar" style={{ marginTop: '0.95rem' }}>
                       <button
                         type="button"
                         className="sd-tq-btn"
                         onClick={() => window.dispatchEvent(new Event('open-explanation-board'))}
                       >
                         <PenTool size={14} />
-                        <span>Explanation Board</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="sd-tq-btn"
-                        onClick={() => navigate('/classrooms')}
-                      >
-                        <Users size={14} />
-                        <span>My Classrooms</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="sd-tq-btn"
-                        onClick={() => navigate('/questions')}
-                      >
-                        <HelpCircle size={14} />
-                        <span>Question Bank</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="sd-tq-btn"
-                        onClick={() => navigate('/question-generator')}
-                      >
-                        <Wand2 size={14} />
-                        <span>AI Question Generator</span>
+                        <span>Launch Explanation Board</span>
                       </button>
                     </div>
                   )}
                 </div>
 
-                <div style={{ width: '210px', height: '210px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '175px', height: '175px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative', zIndex: 2 }}>
                   <SafeLottie
                     src="/header_card_animation.json"
                     style={{ width: '100%', height: '100%' }}
@@ -2063,94 +2078,69 @@ export default function StudentDashboardPage() {
                 </div>
               </div>
 
-              {/* 1.5 TEACHER-ONLY FILTER BAR */}
+              {/* 1.5 TEACHER-ONLY COMPACT SEGMENTED STAGE BAR */}
               {isTeacher && (
                 <div className="sd-teacher-toolbar">
-                  <div className="sd-tf-top">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <div style={{
-                        width: 34, height: 34, borderRadius: 11,
-                        background: isLight ? '#EEF2FF' : 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.18))',
-                        border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(139,92,246,0.35)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: isLight ? '#4F46E5' : '#A78BFA',
-                      }}>
-                        <SlidersHorizontal size={16} />
-                      </div>
-                      <div>
-                        <div style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: '0.96rem', color: 'var(--cream)', lineHeight: 1.15 }}>
-                          Teacher Stage &amp; Curriculum Filter
-                        </div>
-                        <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--muted)' }}>
-                          Showing {subjects.length} {subjects.length === 1 ? 'subject' : 'subjects'}
-                          {activeTeacherStageObj ? ` in ${activeTeacherStageObj.name}` : ' across all stages'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', flex: '1 1 auto', justifyContent: 'flex-end' }}>
-                      {teacherCurriculums.length > 1 && (
-                        <select
-                          aria-label="Filter by curriculum"
-                          className="sd-tf-select"
-                          value={teacherCurrFilter}
-                          onChange={(e) => handleTeacherCurrChange(e.target.value)}
-                        >
-                          <option value="ALL">All Curriculums</option>
-                          {teacherCurriculums.map((c) => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                          ))}
-                        </select>
-                      )}
-
-                      <div className="sd-tf-search-wrap">
-                        <Search size={15} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)', pointerEvents: 'none' }} />
-                        <input
-                          type="text"
-                          className="sd-tf-search"
-                          placeholder="Filter subjects, strands, or topics..."
-                          value={teacherSearch}
-                          onChange={(e) => setTeacherSearch(e.target.value)}
-                        />
-                        {teacherSearch && (
-                          <button
-                            type="button"
-                            onClick={() => setTeacherSearch('')}
-                            aria-label="Clear search"
-                            style={{ position: 'absolute', right: '0.65rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', display: 'flex' }}
-                          >
-                            <X size={14} />
-                          </button>
-                        )}
-                      </div>
+                  <div className="sd-stage-controls">
+                    <div className="sd-stage-segment" role="tablist" aria-label="Select Stage">
+                      {teacherStages.map((st, idx) => {
+                        const isZone = st.name?.toLowerCase().includes('teacher') || st.name?.toLowerCase().includes('zone');
+                        const prevIsZone = idx > 0 && (teacherStages[idx - 1].name?.toLowerCase().includes('teacher') || teacherStages[idx - 1].name?.toLowerCase().includes('zone'));
+                        const isActive = teacherStageFilter === st.id;
+                        return (
+                          <div key={st.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                            {isZone && idx > 0 && !prevIsZone && <span className="sd-seg-divider" aria-hidden="true" />}
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`sd-seg-btn ${isZone ? 'zone' : ''} ${isActive ? 'active' : ''}`}
+                              onClick={() => handleTeacherStageChange(st.id)}
+                            >
+                              {isZone && <Sparkles size={13} />}
+                              <span>{st.name}</span>
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  <div className="sd-tf-pills">
-                    <button
-                      type="button"
-                      className={`sd-tf-pill ${teacherStageFilter === 'ALL' ? 'active' : ''}`}
-                      onClick={() => handleTeacherStageChange('ALL')}
-                    >
-                      <Layers size={13} />
-                      <span>All Stages</span>
-                    </button>
+                  <div className="sd-tf-right">
+                    {teacherCurriculums.length > 1 && (
+                      <select
+                        aria-label="Filter by curriculum"
+                        className="sd-tf-select"
+                        value={teacherCurrFilter}
+                        onChange={(e) => handleTeacherCurrChange(e.target.value)}
+                      >
+                        <option value="ALL">All Curriculums</option>
+                        {teacherCurriculums.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    )}
 
-                    {teacherStages.map((st) => {
-                      const isZone = st.name?.toLowerCase().includes('teacher') || st.name?.toLowerCase().includes('zone');
-                      const isActive = teacherStageFilter === st.id;
-                      return (
+                    <div className="sd-tf-search-wrap">
+                      <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)', pointerEvents: 'none' }} />
+                      <input
+                        type="text"
+                        className="sd-tf-search"
+                        placeholder="Search subjects or topics..."
+                        value={teacherSearch}
+                        onChange={(e) => setTeacherSearch(e.target.value)}
+                      />
+                      {teacherSearch && (
                         <button
-                          key={st.id}
                           type="button"
-                          className={`sd-tf-pill ${isZone ? 'zone' : ''} ${isActive ? 'active' : ''}`}
-                          onClick={() => handleTeacherStageChange(st.id)}
+                          onClick={() => setTeacherSearch('')}
+                          aria-label="Clear search"
+                          style={{ position: 'absolute', right: '0.6rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', display: 'flex' }}
                         >
-                          {isZone ? <Sparkles size={13} /> : <GraduationCap size={13} />}
-                          <span>{st.name}</span>
+                          <X size={13} />
                         </button>
-                      );
-                    })}
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
