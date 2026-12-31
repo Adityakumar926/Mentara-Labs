@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home, GraduationCap, BookOpen, FileText, User, LogOut, Compass, HelpCircle,
   ChevronRight, ChevronDown, Sparkles, Sun, Moon, PenTool, Eraser, RotateCcw,
-  Maximize2, Minimize2, Square, Triangle, Circle, Minus, Ruler, Download,
+  Maximize, Minimize, Maximize2, Minimize2, Square, Triangle, Circle, Minus, Ruler, Download,
   Undo, Redo, Trash2, Grid, Zap, Users, Search, Bookmark
 } from 'lucide-react';
 import useAuthStore from '@/store/authStore';
@@ -763,6 +763,7 @@ export function TeacherWhiteboard({ compact = false }) {
     window.dispatchEvent(new CustomEvent('whiteboard-toggle', { detail: { open: isOpen } }));
   }, [isOpen]);
 
+  const boardContainerRef = useRef(null);
   const canvasRef = useRef(null);
   const laserCanvasRef = useRef(null);
   const laserSegmentsRef = useRef([]);
@@ -787,8 +788,54 @@ export function TeacherWhiteboard({ compact = false }) {
   const [protractorState, setProtractorState] = useState({ active: false, x: 380, y: 140, angle: 0, scale: 1.0 });
 
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isNativeFullScreen, setIsNativeFullScreen] = useState(false);
   const [windowPos, setWindowPos] = useState({ x: 140, y: 60 });
   const [windowSize, setWindowSize] = useState({ width: 860, height: 560 });
+
+  const isExpanded = isFullScreen || isNativeFullScreen;
+
+  // Sync with browser Fullscreen API (e.g. Esc key)
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      setIsNativeFullScreen(Boolean(fsEl && boardContainerRef.current && fsEl === boardContainerRef.current));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+    };
+  }, []);
+
+  const toggleNativeFullScreen = async () => {
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      } else if (boardContainerRef.current) {
+        if (boardContainerRef.current.requestFullscreen) {
+          await boardContainerRef.current.requestFullscreen();
+        } else if (boardContainerRef.current.webkitRequestFullscreen) {
+          await boardContainerRef.current.webkitRequestFullscreen();
+        }
+      }
+    } catch (err) {
+      console.warn('Fullscreen toggle failed:', err);
+    }
+  };
+
+  const handleCloseBoard = async () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      } catch (err) {}
+    }
+    setIsOpen(false);
+  };
   
   const isLight = wbTheme === 'light';
 
@@ -1073,8 +1120,8 @@ export function TeacherWhiteboard({ compact = false }) {
       const tempCtx = tempCanvas.getContext('2d');
       tempCtx.drawImage(canvas, 0, 0);
 
-      const targetW = isFullScreen ? window.innerWidth : windowSize.width;
-      const targetH = isFullScreen ? (window.innerHeight - 48) : (windowSize.height - 48);
+      const targetW = isExpanded ? window.innerWidth : windowSize.width;
+      const targetH = isExpanded ? (window.innerHeight - 48) : (windowSize.height - 48);
       
       canvas.width = targetW;
       canvas.height = targetH;
@@ -1109,7 +1156,7 @@ export function TeacherWhiteboard({ compact = false }) {
       window.removeEventListener('resize', handleResize);
       clearTimeout(timer);
     };
-  }, [isOpen, isFullScreen, windowSize]);
+  }, [isOpen, isExpanded, windowSize]);
 
   const saveState = () => {
     const canvas = canvasRef.current;
@@ -1673,17 +1720,18 @@ export function TeacherWhiteboard({ compact = false }) {
       {/* Draggable & Resizable Whiteboard Window Popup */}
       {isOpen && createPortal(
         <div
+          ref={boardContainerRef}
           style={{
             position: 'fixed',
-            left: isFullScreen ? 0 : windowPos.x,
-            top: isFullScreen ? 0 : windowPos.y,
-            width: isFullScreen ? '100vw' : `${windowSize.width}px`,
-            height: isFullScreen ? '100vh' : `${windowSize.height}px`,
+            left: isExpanded ? 0 : windowPos.x,
+            top: isExpanded ? 0 : windowPos.y,
+            width: isExpanded ? '100vw' : `${windowSize.width}px`,
+            height: isExpanded ? '100vh' : `${windowSize.height}px`,
             zIndex: 9999,
             background: isLight ? '#FFFFFF' : '#09090b',
-            borderRadius: isFullScreen ? 0 : 18,
-            border: isFullScreen ? 'none' : `1px solid ${wbUI.winBorder}`,
-            boxShadow: isFullScreen ? 'none' : (isLight ? '0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08)' : '0 24px 60px rgba(0, 0, 0, 0.65)'),
+            borderRadius: isExpanded ? 0 : 18,
+            border: isExpanded ? 'none' : `1px solid ${wbUI.winBorder}`,
+            boxShadow: isExpanded ? 'none' : (isLight ? '0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08)' : '0 24px 60px rgba(0, 0, 0, 0.65)'),
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -1693,8 +1741,8 @@ export function TeacherWhiteboard({ compact = false }) {
         >
           {/* ── Clean Top Header & Utility Bar ── */}
           <div
-            onMouseDown={handleWindowDragStart}
-            onTouchStart={handleWindowDragStart}
+            onMouseDown={isExpanded ? undefined : handleWindowDragStart}
+            onTouchStart={isExpanded ? undefined : handleWindowDragStart}
             style={{
               height: 48,
               background: wbUI.headerBg,
@@ -1703,7 +1751,7 @@ export function TeacherWhiteboard({ compact = false }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '0 14px',
-              cursor: isFullScreen ? 'default' : 'move',
+              cursor: isExpanded ? 'default' : 'move',
               flexShrink: 0,
               transition: 'background 0.2s ease, border-color 0.2s ease',
             }}
@@ -1836,25 +1884,47 @@ export function TeacherWhiteboard({ compact = false }) {
 
               <div style={{ width: 1, height: 18, background: wbUI.divider, margin: '0 2px' }} />
 
-              {/* Fullscreen Toggle */}
+              {/* Fit to Window Toggle */}
+              {!isNativeFullScreen && (
+                <button
+                  type="button"
+                  onClick={() => setIsFullScreen(!isFullScreen)}
+                  title={isFullScreen ? 'Restore Window Size' : 'Fit to Browser Window'}
+                  style={{
+                    width: 30, height: 30, borderRadius: 8,
+                    border: `1px solid ${isFullScreen ? wbUI.gridActiveBdr : wbUI.btnBdr}`,
+                    background: isFullScreen ? wbUI.gridActiveBg : wbUI.btnBg,
+                    color: isFullScreen ? wbUI.gridActiveColor : wbUI.btnColor,
+                    cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                  }}
+                >
+                  {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                </button>
+              )}
+
+              {/* True Full Screen Mode (Browser Fullscreen API) */}
               <button
                 type="button"
-                onClick={() => setIsFullScreen(!isFullScreen)}
-                title={isFullScreen ? 'Exit Full Screen' : 'Full Screen'}
+                onClick={toggleNativeFullScreen}
+                title={isNativeFullScreen ? 'Exit Full Screen Mode (Esc)' : 'Enter True Full Screen Mode'}
                 style={{
-                  width: 30, height: 30, borderRadius: 8,
-                  border: `1px solid ${wbUI.btnBdr}`, background: wbUI.btnBg,
-                  color: wbUI.btnColor, cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center'
+                  height: 30, padding: '0 10px', borderRadius: 8,
+                  border: `1px solid ${isNativeFullScreen ? wbUI.gridActiveBdr : wbUI.btnBdr}`,
+                  background: isNativeFullScreen ? wbUI.gridActiveBg : wbUI.btnBg,
+                  color: isNativeFullScreen ? wbUI.gridActiveColor : wbUI.btnStrong,
+                  fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: '5px'
                 }}
               >
-                {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                {isNativeFullScreen ? <Minimize size={13} /> : <Maximize size={13} />}
+                <span>{isNativeFullScreen ? 'Exit Full' : 'Full Screen'}</span>
               </button>
 
               {/* Close Board */}
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={handleCloseBoard}
                 title="Close Explanation Board"
                 style={{
                   width: 30, height: 30, borderRadius: 8,
@@ -2323,7 +2393,7 @@ export function TeacherWhiteboard({ compact = false }) {
           </div>
 
           {/* Draggable Resize Handle (Only shown in Windowed Mode in bottom right corner) */}
-          {!isFullScreen && (
+          {!isExpanded && (
             <div
               onMouseDown={handleWindowResizeStart}
               onTouchStart={handleWindowResizeStart}
