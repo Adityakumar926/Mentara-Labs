@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import html2canvas from 'html2canvas';
 import useAuthStore from '@/store/authStore';
+import useIsLightTheme from '@/hooks/useIsLightTheme';
 
 function getStudentStage(user) {
   if (!user) return 'Stage 5';
@@ -464,18 +465,19 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
     }
   };
 
-  const isLightTheme = location.pathname === '/question-generator' || (!location.pathname.startsWith('/admin') && document.documentElement.classList.contains('light'));
+  const isLightDoc = useIsLightTheme();
+  const isLightTheme = !location.pathname.startsWith('/admin') && isLightDoc;
 
   return (
     <PageWrapper title="Cambridge Primary Assessment Studio">
       <style>{`
         .qg-select {
           width: 100%;
-          background-color: ${isLightTheme ? '#F8FAFC' : '#1E293B'} !important;
-          border: 1px solid ${isLightTheme ? '#CBD5E1' : '#334155'} !important;
+          background-color: ${isLightTheme ? '#F8FAFC' : '#141B2D'} !important;
+          border: 1px solid ${isLightTheme ? '#CBD5E1' : 'rgba(255, 255, 255, 0.12)'} !important;
           border-radius: 10px !important;
           padding: 0.65rem 0.85rem !important;
-          color: ${isLightTheme ? '#0F172A' : '#F8FAFC'} !important;
+          color: ${isLightTheme ? '#0F172A' : '#F4F6FC'} !important;
           font-size: 0.84rem !important;
           font-weight: 600 !important;
           outline: none !important;
@@ -484,16 +486,16 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           appearance: auto;
         }
         .qg-select:hover {
-          border-color: ${isLightTheme ? '#94A3B8' : '#475569'} !important;
+          border-color: ${isLightTheme ? '#94A3B8' : 'rgba(129, 140, 248, 0.45)'} !important;
         }
         .qg-select:focus {
-          border-color: ${isLightTheme ? '#4F46E5' : '#2563EB'} !important;
-          box-shadow: 0 0 0 3px ${isLightTheme ? 'rgba(79, 70, 229, 0.15)' : 'rgba(37, 99, 235, 0.25)'} !important;
-          background-color: ${isLightTheme ? '#FFFFFF' : '#1E293B'} !important;
+          border-color: ${isLightTheme ? '#4F46E5' : '#818CF8'} !important;
+          box-shadow: 0 0 0 3px ${isLightTheme ? 'rgba(79, 70, 229, 0.15)' : 'rgba(99, 102, 241, 0.25)'} !important;
+          background-color: ${isLightTheme ? '#FFFFFF' : '#141B2D'} !important;
         }
         .qg-select option {
-          background-color: ${isLightTheme ? '#FFFFFF' : '#0F172A'} !important;
-          color: ${isLightTheme ? '#0F172A' : '#F8FAFC'} !important;
+          background-color: ${isLightTheme ? '#FFFFFF' : '#0E1424'} !important;
+          color: ${isLightTheme ? '#0F172A' : '#F4F6FC'} !important;
           padding: 10px 14px !important;
           font-size: 0.88rem !important;
         }
@@ -508,7 +510,7 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           padding: 0.85rem 1.25rem;
           border-radius: 12px;
           border: none;
-          background: ${isLightTheme ? 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)' : '#2563EB'};
+          background: ${isLightTheme ? 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)' : 'linear-gradient(135deg, #6366F1 0%, #7C3AED 100%)'};
           color: #FFFFFF;
           font-family: 'Inter', sans-serif;
           font-size: 0.92rem;
@@ -518,17 +520,17 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
-          box-shadow: ${isLightTheme ? '0 6px 16px rgba(79, 70, 229, 0.25)' : '0 4px 12px rgba(37, 99, 235, 0.25)'};
+          box-shadow: ${isLightTheme ? '0 6px 16px rgba(79, 70, 229, 0.25)' : '0 6px 18px rgba(99, 102, 241, 0.32)'};
           transition: all 0.2s ease;
           margin-top: 0.5rem;
         }
         .qg-btn-generate:hover {
-          background: ${isLightTheme ? 'linear-gradient(135deg, #4338CA 0%, #6D28D9 100%)' : '#1D4ED8'};
-          box-shadow: ${isLightTheme ? '0 8px 20px rgba(79, 70, 229, 0.35)' : '0 6px 16px rgba(37, 99, 235, 0.35)'};
+          background: ${isLightTheme ? 'linear-gradient(135deg, #4338CA 0%, #6D28D9 100%)' : 'linear-gradient(135deg, #4F46E5 0%, #6D28D9 100%)'};
+          box-shadow: ${isLightTheme ? '0 8px 20px rgba(79, 70, 229, 0.35)' : '0 8px 22px rgba(99, 102, 241, 0.42)'};
           transform: translateY(-1px);
         }
         .qg-btn-generate:disabled {
-          background: ${isLightTheme ? '#94A3B8' : '#475569'};
+          background: ${isLightTheme ? '#94A3B8' : '#334155'};
           cursor: not-allowed;
           box-shadow: none;
           transform: none;
@@ -541,8 +543,8 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           position: 'relative',
           background: isLightTheme
             ? 'linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 45%, #EEF2FF 78%, #FDF4FF 100%)'
-            : '#0F172A',
-          border: isLightTheme ? '1px solid #E0E7FF' : '1px solid #1E293B',
+            : 'linear-gradient(125deg, #0E1424 0%, #111936 52%, #181438 100%)',
+          border: isLightTheme ? '1px solid #E0E7FF' : '1px solid rgba(99, 102, 241, 0.22)',
           borderRadius: 24,
           padding: '1.6rem 2.25rem',
           display: 'flex',
@@ -550,19 +552,19 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           justifyContent: 'space-between',
           gap: '1.5rem',
           overflow: 'hidden',
-          boxShadow: isLightTheme ? '0 10px 28px rgba(79, 70, 229, 0.06)' : '0 4px 20px rgba(0, 0, 0, 0.25)'
+          boxShadow: isLightTheme ? '0 10px 28px rgba(79, 70, 229, 0.06)' : '0 10px 30px rgba(0, 0, 0, 0.35)'
         }}>
           <div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-              background: isLightTheme ? '#EEF2FF' : '#1E293B',
-              border: isLightTheme ? '1px solid #C7D2FE' : '1px solid #334155',
+              background: isLightTheme ? '#EEF2FF' : 'rgba(99, 102, 241, 0.14)',
+              border: isLightTheme ? '1px solid #C7D2FE' : '1px solid rgba(129, 140, 248, 0.3)',
               padding: '0.3rem 0.85rem', borderRadius: 50,
               fontSize: '0.72rem', fontWeight: 700,
-              color: isLightTheme ? '#4F46E5' : '#38BDF8',
+              color: isLightTheme ? '#4F46E5' : '#A5B4FC',
               letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.6rem'
             }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: isLightTheme ? '#4F46E5' : '#38BDF8' }} />
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: isLightTheme ? '#4F46E5' : '#818CF8' }} />
               Assessments
             </div>
             <h1 style={{
@@ -570,7 +572,7 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
               fontSize: 'clamp(1.75rem, 3vw, 2.2rem)',
               fontWeight: 900,
               letterSpacing: '-0.025em',
-              color: isLightTheme ? '#1E1B4B' : '#ffffff',
+              color: isLightTheme ? '#1E1B4B' : '#F4F6FC',
               margin: '0 0 0.35rem 0',
               lineHeight: 1.15
             }}>
@@ -580,7 +582,7 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
               Generate authentic Cambridge Primary checkpoint questions
             </p>
           </div>
-          {isLightTheme && (
+          {!location.pathname.startsWith('/admin') && (
             <img
               src="/question.png?v=2"
               alt=""
@@ -591,6 +593,7 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
                 flexShrink: 0,
                 position: 'relative',
                 zIndex: 1,
+                filter: isLightTheme ? 'none' : 'drop-shadow(0 10px 24px rgba(99, 102, 241, 0.25))'
               }}
             />
           )}
@@ -601,15 +604,15 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
           
           {/* LEFT CONTROLS PANEL */}
           <div style={{
-            background: isLightTheme ? '#FFFFFF' : '#0F172A',
-            border: isLightTheme ? '1px solid #E2E8F0' : '1px solid #1E293B',
+            background: isLightTheme ? '#FFFFFF' : '#0E1424',
+            border: isLightTheme ? '1px solid #E2E8F0' : '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: 16, padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem',
             position: 'sticky', top: '1rem',
-            boxShadow: isLightTheme ? '0 4px 16px rgba(15, 23, 42, 0.05)' : '0 8px 24px rgba(0, 0, 0, 0.2)'
+            boxShadow: isLightTheme ? '0 4px 16px rgba(15, 23, 42, 0.05)' : '0 10px 28px rgba(0, 0, 0, 0.32)'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingBottom: '0.65rem', borderBottom: isLightTheme ? '1px solid #E2E8F0' : '1px solid #1E293B' }}>
-              <Sliders size={16} color={isLightTheme ? '#4F46E5' : '#38BDF8'} />
-              <span style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.92rem', fontWeight: 700, color: isLightTheme ? '#0F172A' : '#F8FAFC' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingBottom: '0.65rem', borderBottom: isLightTheme ? '1px solid #E2E8F0' : '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <Sliders size={16} color={isLightTheme ? '#4F46E5' : '#818CF8'} />
+              <span style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.92rem', fontWeight: 700, color: isLightTheme ? '#0F172A' : '#F4F6FC' }}>
                 Curriculum Parameters
               </span>
             </div>
@@ -731,7 +734,7 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
                   <label style={{ fontSize: '0.78rem', fontWeight: 600, color: isLightTheme ? '#475569' : '#94A3B8' }}>
                     Count
                   </label>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: isLightTheme ? '#4F46E5' : '#38BDF8' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: isLightTheme ? '#4F46E5' : '#A5B4FC' }}>
                     {questionCount} / 5 max
                   </span>
                 </div>
@@ -741,12 +744,12 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
                   max="5"
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Number(e.target.value))}
-                  style={{ width: '100%', accentColor: isLightTheme ? '#4F46E5' : '#2563EB' }}
+                  style={{ width: '100%', accentColor: isLightTheme ? '#4F46E5' : '#6366F1' }}
                 />
               </div>
               {!hideAdvancedOptions && (
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#94A3B8', marginBottom: '0.4rem', display: 'block' }}>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 600, color: isLightTheme ? '#475569' : '#94A3B8', marginBottom: '0.4rem', display: 'block' }}>
                     Format
                   </label>
                   <select
@@ -777,9 +780,9 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
                     style={{
                       padding: '0.45rem 0.2rem', borderRadius: 8, fontSize: '0.75rem', fontWeight: 700,
                       textTransform: 'capitalize', border: '1px solid', cursor: 'pointer', transition: 'all 0.15s',
-                      background: difficulty === d ? (isLightTheme ? '#4F46E5' : '#2563EB') : (isLightTheme ? '#F8FAFC' : '#1E293B'),
-                      borderColor: difficulty === d ? (isLightTheme ? '#4F46E5' : '#3B82F6') : (isLightTheme ? '#CBD5E1' : '#334155'),
-                      color: difficulty === d ? '#FFFFFF' : (isLightTheme ? '#475569' : '#94A3B8')
+                      background: difficulty === d ? (isLightTheme ? '#4F46E5' : '#6366F1') : (isLightTheme ? '#F8FAFC' : '#141B2D'),
+                      borderColor: difficulty === d ? (isLightTheme ? '#4F46E5' : '#818CF8') : (isLightTheme ? '#CBD5E1' : 'rgba(255, 255, 255, 0.12)'),
+                      color: difficulty === d ? '#FFFFFF' : (isLightTheme ? '#475569' : '#CBD5E1')
                     }}
                   >
                     {d}
@@ -930,17 +933,17 @@ export default function QuestionGeneratorPage({ isSimpleMode = false }) {
               {/* QUESTIONS DISPLAY AREA */}
               {generatedQuestions.length === 0 ? (
                 <div style={{
-                  background: isLightTheme ? '#FFFFFF' : 'rgba(15, 22, 41, 0.5)',
-                  border: isLightTheme ? '2px dashed #CBD5E1' : '1px dashed rgba(255, 255, 255, 0.1)',
+                  background: isLightTheme ? '#FFFFFF' : '#0E1424',
+                  border: isLightTheme ? '2px dashed #CBD5E1' : '1.5px dashed rgba(255, 255, 255, 0.12)',
                   borderRadius: 20, padding: '4rem 2rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem',
-                  boxShadow: isLightTheme ? '0 4px 16px rgba(15, 23, 42, 0.04)' : 'none'
+                  boxShadow: isLightTheme ? '0 4px 16px rgba(15, 23, 42, 0.04)' : '0 10px 28px rgba(0, 0, 0, 0.28)'
                 }}>
-                  <div style={{ width: 56, height: 56, borderRadius: '50%', background: isLightTheme ? '#EEF2FF' : 'rgba(0,212,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Sparkles size={24} color={isLightTheme ? '#4F46E5' : 'var(--cyan)'} />
+                  <div style={{ width: 56, height: 56, borderRadius: '50%', background: isLightTheme ? '#EEF2FF' : 'rgba(99, 102, 241, 0.14)', border: isLightTheme ? 'none' : '1px solid rgba(129, 140, 248, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Sparkles size={24} color={isLightTheme ? '#4F46E5' : '#818CF8'} />
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: isLightTheme ? '#0F172A' : '#fff', margin: 0 }}>No Questions Generated Yet</h3>
-                    <p style={{ fontSize: '0.82rem', color: isLightTheme ? '#64748B' : 'rgba(255,255,255,0.5)', maxWidth: 460, margin: '0 auto', lineHeight: 1.55 }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: isLightTheme ? '#0F172A' : '#F4F6FC', margin: 0 }}>No Questions Generated Yet</h3>
+                    <p style={{ fontSize: '0.82rem', color: isLightTheme ? '#64748B' : '#94A3B8', maxWidth: 460, margin: '0 auto', lineHeight: 1.55 }}>
                       Configure your Stage, Subject, and Topic on the left, then click <strong>"Generate Questions"</strong> to generate live questions!
                     </p>
                   </div>

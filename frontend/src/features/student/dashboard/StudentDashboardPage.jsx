@@ -12,6 +12,7 @@ import { PageWrapper, Skeleton, Modal } from '@/components/ui';
 import { useApi } from '@/hooks/useApi';
 import { studentApi } from '@/api/services';
 import useAuthStore from '@/store/authStore';
+import useIsLightTheme from '@/hooks/useIsLightTheme';
 import toast from 'react-hot-toast';
 import SEOHead from '@/components/shared/SEOHead';
 
@@ -40,13 +41,13 @@ const CSS = `
   }
 
   html.light .sd-root {
-    --navy:     #F0F4F8;
+    --navy:     #F1F5F9;
     --navy2:    #FFFFFF;
-    --violet:   #7C3AED;
-    --violet-l: #8B5CF6;
+    --violet:   #4F46E5;
+    --violet-l: #4F46E5;
     --cyan:     #0284C7;
     --cream:    #0F172A;
-    --muted:    #64748B;
+    --muted:    #475569;
     --card-bg:  #FFFFFF;
     --card-bdr: #E2E8F0;
   }
@@ -67,9 +68,9 @@ const CSS = `
   }
 
   html.light .sd-hero-banner {
-    background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 60%, #E0F2FE 100%);
-    border-color: #7DD3FC;
-    box-shadow: 0 16px 40px rgba(56, 189, 248, 0.15);
+    background: linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 45%, #EEF2FF 78%, #F0F9FF 100%);
+    border: 1.5px solid #E0E7FF;
+    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.08);
   }
 
   .sd-hero-title {
@@ -90,12 +91,13 @@ const CSS = `
     color: var(--muted);
     font-weight: 700;
     margin-top: 0.6rem;
-    max-width: 400px;
-    line-height: 1.5;
+    max-width: 460px;
+    line-height: 1.55;
   }
 
   html.light .sd-hero-sub {
     color: #475569;
+    font-weight: 600;
   }
 
   .sd-hero-btn {
@@ -227,6 +229,17 @@ const CSS = `
     box-shadow: 0 16px 35px rgba(139, 92, 246, 0.2);
   }
 
+  html.light .sd-subject-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+  }
+
+  html.light .sd-subject-card:hover {
+    border-color: #C7D2FE;
+    box-shadow: 0 16px 34px rgba(79, 70, 229, 0.12);
+  }
+
   .sd-subject-card.active {
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
     border-color: var(--violet);
@@ -315,7 +328,8 @@ const CSS = `
   }
 
   html.light .sd-tabs-bar {
-    background: rgba(0, 0, 0, 0.04);
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
   }
 
   .sd-tab-btn {
@@ -343,12 +357,22 @@ const CSS = `
     transform: none;
   }
 
+  html.light .sd-tab-btn:hover {
+    color: #0F172A;
+    background: rgba(255, 255, 255, 0.85);
+  }
+
   .sd-tab-btn.active {
     color: #ffffff;
     background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
     border: none;
     box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
     transform: none;
+  }
+
+  html.light .sd-tab-btn.active:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
   }
 
   .sd-resource-card {
@@ -367,6 +391,18 @@ const CSS = `
     border-color: rgba(139, 92, 246, 0.35);
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(139, 92, 246, 0.12);
+  }
+
+  html.light .sd-resource-card {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  html.light .sd-resource-card:hover {
+    background: #FAFBFF;
+    border-color: #C7D2FE;
+    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.09);
   }
 
   .sd-res-icon-wrapper {
@@ -391,6 +427,12 @@ const CSS = `
     justify-content: flex-start;
     gap: 1.75rem;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  html.light .sd-superstar-banner {
+    background: linear-gradient(125deg, #FFFBEB 0%, #FFFFFF 52%, #EEF2FF 100%);
+    border: 1.5px solid #FDE68A;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.1);
   }
 
   .sd-resource-card.highlighted-voice-item {
@@ -423,8 +465,8 @@ const CSS = `
   }
   html.light .sd-teacher-toolbar {
     background: #FFFFFF;
-    border-color: #E2E8F0;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
   }
   .sd-tf-top {
     display: flex;
@@ -450,12 +492,23 @@ const CSS = `
     font-size: 0.86rem;
     font-weight: 700;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  html.light .sd-tf-search {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
   }
   .sd-tf-search::placeholder { color: var(--muted); font-weight: 600; }
+  html.light .sd-tf-search::placeholder { color: #64748B; }
   .sd-tf-search:focus {
     border-color: var(--violet);
     box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+  }
+  html.light .sd-tf-search:focus {
+    background: #FFFFFF;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
   }
   .sd-tf-select {
     padding: 0.58rem 0.95rem;
@@ -469,7 +522,7 @@ const CSS = `
     outline: none;
     cursor: pointer;
   }
-  html.light .sd-tf-select { background: #F8FAFC; }
+  html.light .sd-tf-select { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
   .sd-tf-select option { background: #0E1424; color: #F4F6FC; }
   html.light .sd-tf-select option { background: #FFFFFF; color: #0F172A; }
 
@@ -494,16 +547,31 @@ const CSS = `
     transition: all 0.2s ease;
     white-space: nowrap;
   }
+  html.light .sd-tf-pill {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    color: #475569;
+  }
   .sd-tf-pill:hover {
     color: var(--cream);
     border-color: var(--violet);
     transform: translateY(-1px);
+  }
+  html.light .sd-tf-pill:hover {
+    background: #EEF2FF;
+    border-color: #C7D2FE;
+    color: #4338CA;
   }
   .sd-tf-pill.active {
     background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
     border-color: transparent;
     color: #FFFFFF;
     box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+  }
+  html.light .sd-tf-pill.active {
+    background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.26);
   }
   .sd-tf-pill.zone.active {
     background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%);
@@ -520,7 +588,7 @@ const CSS = `
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.52rem 1rem;
+    padding: 0.54rem 1.05rem;
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 800;
@@ -538,11 +606,21 @@ const CSS = `
     box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35);
   }
   html.light .sd-tq-btn {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba(124, 58, 237, 0.28);
-    color: #1E1B4B;
+    background: #FFFFFF;
+    border: 1.5px solid #E0E7FF;
+    color: #1E293B;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.06);
+  }
+  html.light .sd-tq-btn svg {
+    color: #4F46E5;
   }
   html.light .sd-tq-btn:hover {
+    background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+  }
+  html.light .sd-tq-btn:hover svg {
     color: #FFFFFF;
   }
 
@@ -559,6 +637,11 @@ const CSS = `
     border: 1.5px solid var(--card-bdr);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   }
+  html.light .sd-drill-topbar {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
   .sd-back-pill {
     display: inline-flex;
     align-items: center;
@@ -574,12 +657,23 @@ const CSS = `
     cursor: pointer;
     transition: all 0.2s ease;
   }
+  html.light .sd-back-pill {
+    background: #EEF2FF;
+    border-color: #C7D2FE;
+    color: #3730A3;
+  }
   .sd-back-pill:hover {
     background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
     border-color: transparent;
     color: #FFFFFF;
     transform: translateX(-2px);
     box-shadow: 0 6px 18px rgba(139, 92, 246, 0.32);
+  }
+  html.light .sd-back-pill:hover {
+    background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.26);
   }
   .sd-breadcrumbs {
     display: flex;
@@ -606,13 +700,22 @@ const CSS = `
     color: var(--cream);
     background: var(--card-bg);
   }
+  html.light .sd-crumb-btn:hover {
+    color: #0F172A;
+    background: #F1F5F9;
+  }
   .sd-crumb-current {
     color: var(--cream);
     font-weight: 800;
-    padding: 0.25rem 0.65rem;
+    padding: 0.25rem 0.7rem;
     border-radius: 999px;
     background: rgba(139, 92, 246, 0.14);
     border: 1px solid rgba(139, 92, 246, 0.28);
+  }
+  html.light .sd-crumb-current {
+    background: #EEF2FF;
+    border-color: #C7D2FE;
+    color: #3730A3;
   }
 
   /* Focus Banner for Subject / Strand / Topic full-page screens */
@@ -631,7 +734,8 @@ const CSS = `
   }
   html.light .sd-focus-banner {
     background: #FFFFFF;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    border-width: 1.5px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
   }
   .sd-focus-title {
     font-family: 'Outfit', sans-serif;
@@ -641,6 +745,9 @@ const CSS = `
     color: var(--cream);
     margin: 0.35rem 0 0.4rem;
     line-height: 1.15;
+  }
+  html.light .sd-focus-title {
+    color: #1E1B4B;
   }
   .sd-focus-sub {
     font-size: 0.92rem;
@@ -662,13 +769,13 @@ const CSS = `
     background: var(--navy2);
     border: 2px solid var(--card-bdr);
     border-radius: 24px;
-    padding: 1.4rem 1.45rem;
+    padding: 1.35rem 1.45rem;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.05rem;
-    min-height: 148px;
+    gap: 0.95rem;
+    min-height: 132px;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
     text-align: left;
@@ -676,12 +783,18 @@ const CSS = `
   }
   html.light .sd-drill-card {
     background: #FFFFFF;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
   }
   .sd-drill-card:hover {
     border-color: var(--violet);
     transform: translateY(-4px);
     box-shadow: 0 16px 34px rgba(139, 92, 246, 0.2);
+  }
+  html.light .sd-drill-card:hover {
+    border-color: #818CF8;
+    background: #FAFBFF;
+    box-shadow: 0 14px 30px rgba(79, 70, 229, 0.12);
   }
   .sd-drill-num {
     width: 40px;
@@ -721,6 +834,9 @@ const CSS = `
     gap: 0.75rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--card-bdr);
+  }
+  html.light .sd-drill-card-footer {
+    border-top-color: #F1F5F9;
   }
 
   /* Mobile Responsiveness for Student Dashboard */
@@ -813,59 +929,61 @@ const CSS = `
   }
 `;
 
-const getSubjectStyle = (name) => {
+const getSubjectStyle = (name, isLight = false) => {
   const n = (name || '').toLowerCase();
   if (n.includes('science')) {
-    return {
-      iconBg: 'rgba(16, 185, 129, 0.18)',
-      color: '#10B981',
-      avatar: '🧪',
-      btnBg: '#10B981',
-    };
+    return isLight
+      ? { iconBg: '#ECFDF5', lightBanner: 'linear-gradient(125deg, #ECFDF5 0%, #FFFFFF 65%)', borderLight: '#A7F3D0', color: '#047857', avatar: '🧪', btnBg: 'linear-gradient(135deg, #10B981, #059669)', bar: 'linear-gradient(90deg, #10B981, #34D399)' }
+      : { iconBg: 'rgba(16, 185, 129, 0.18)', color: '#10B981', avatar: '🧪', btnBg: '#10B981', bar: '#10B981' };
   }
   if (n.includes('math') || n.includes('arithmetic')) {
-    return {
-      iconBg: 'rgba(245, 158, 11, 0.18)',
-      color: '#F59E0B',
-      avatar: '🧮',
-      btnBg: '#F59E0B',
-    };
+    return isLight
+      ? { iconBg: '#FFFBEB', lightBanner: 'linear-gradient(125deg, #FFFBEB 0%, #FFFFFF 65%)', borderLight: '#FDE68A', color: '#B45309', avatar: '🧮', btnBg: 'linear-gradient(135deg, #F59E0B, #EA580C)', bar: 'linear-gradient(90deg, #F59E0B, #FBBF24)' }
+      : { iconBg: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', avatar: '🧮', btnBg: '#F59E0B', bar: '#F59E0B' };
   }
   if (n.includes('global') || n.includes('perspective')) {
-    return {
-      iconBg: 'rgba(139, 92, 246, 0.18)',
-      color: '#C084FC',
-      avatar: '🌍',
-      btnBg: '#A855F7',
-    };
+    return isLight
+      ? { iconBg: '#F5F3FF', lightBanner: 'linear-gradient(125deg, #F5F3FF 0%, #FFFFFF 65%)', borderLight: '#DDD6FE', color: '#6D28D9', avatar: '🌍', btnBg: 'linear-gradient(135deg, #7C3AED, #A855F7)', bar: 'linear-gradient(90deg, #7C3AED, #A855F7)' }
+      : { iconBg: 'rgba(139, 92, 246, 0.18)', color: '#C084FC', avatar: '🌍', btnBg: '#A855F7', bar: '#A855F7' };
   }
   if (n.includes('active')) {
-    return { iconBg: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', avatar: '⚡', btnBg: '#F59E0B' };
+    return isLight
+      ? { iconBg: '#FFFBEB', lightBanner: 'linear-gradient(125deg, #FFFBEB 0%, #FFFFFF 65%)', borderLight: '#FDE68A', color: '#B45309', avatar: '⚡', btnBg: 'linear-gradient(135deg, #F59E0B, #D97706)', bar: '#F59E0B' }
+      : { iconBg: 'rgba(245, 158, 11, 0.18)', color: '#F59E0B', avatar: '⚡', btnBg: '#F59E0B', bar: '#F59E0B' };
   }
   if (n.includes('assessment')) {
-    return { iconBg: 'rgba(239, 68, 68, 0.18)', color: '#F87171', avatar: '🎯', btnBg: '#EF4444' };
+    return isLight
+      ? { iconBg: '#FEF2F2', lightBanner: 'linear-gradient(125deg, #FEF2F2 0%, #FFFFFF 65%)', borderLight: '#FECACA', color: '#DC2626', avatar: '🎯', btnBg: 'linear-gradient(135deg, #EF4444, #DC2626)', bar: '#EF4444' }
+      : { iconBg: 'rgba(239, 68, 68, 0.18)', color: '#F87171', avatar: '🎯', btnBg: '#EF4444', bar: '#EF4444' };
   }
   if (n.includes('language')) {
-    return { iconBg: 'rgba(236, 72, 153, 0.18)', color: '#F472B6', avatar: '🗣️', btnBg: '#EC4899' };
+    return isLight
+      ? { iconBg: '#FDF2F8', lightBanner: 'linear-gradient(125deg, #FDF2F8 0%, #FFFFFF 65%)', borderLight: '#FBCFE8', color: '#BE185D', avatar: '🗣️', btnBg: 'linear-gradient(135deg, #EC4899, #DB2777)', bar: '#EC4899' }
+      : { iconBg: 'rgba(236, 72, 153, 0.18)', color: '#F472B6', avatar: '🗣️', btnBg: '#EC4899', bar: '#EC4899' };
   }
   if (n.includes('differentiation')) {
-    return { iconBg: 'rgba(6, 182, 212, 0.18)', color: '#22D3EE', avatar: '🧩', btnBg: '#06B6D4' };
+    return isLight
+      ? { iconBg: '#ECFEFF', lightBanner: 'linear-gradient(125deg, #ECFEFF 0%, #FFFFFF 65%)', borderLight: '#A5F3FC', color: '#0E7490', avatar: '🧩', btnBg: 'linear-gradient(135deg, #06B6D4, #0284C7)', bar: '#06B6D4' }
+      : { iconBg: 'rgba(6, 182, 212, 0.18)', color: '#22D3EE', avatar: '🧩', btnBg: '#06B6D4', bar: '#06B6D4' };
   }
   if (n.includes('question')) {
-    return { iconBg: 'rgba(99, 102, 241, 0.18)', color: '#818CF8', avatar: '❓', btnBg: '#6366F1' };
+    return isLight
+      ? { iconBg: '#EEF2FF', lightBanner: 'linear-gradient(125deg, #EEF2FF 0%, #FFFFFF 65%)', borderLight: '#C7D2FE', color: '#4338CA', avatar: '❓', btnBg: 'linear-gradient(135deg, #6366F1, #4F46E5)', bar: '#6366F1' }
+      : { iconBg: 'rgba(99, 102, 241, 0.18)', color: '#818CF8', avatar: '❓', btnBg: '#6366F1', bar: '#6366F1' };
   }
   if (n.includes('metacognition')) {
-    return { iconBg: 'rgba(168, 85, 247, 0.18)', color: '#C084FC', avatar: '🧠', btnBg: '#9333EA' };
+    return isLight
+      ? { iconBg: '#FAF5FF', lightBanner: 'linear-gradient(125deg, #FAF5FF 0%, #FFFFFF 65%)', borderLight: '#E9D5FF', color: '#7E22CE', avatar: '🧠', btnBg: 'linear-gradient(135deg, #9333EA, #7C3AED)', bar: '#9333EA' }
+      : { iconBg: 'rgba(168, 85, 247, 0.18)', color: '#C084FC', avatar: '🧠', btnBg: '#9333EA', bar: '#9333EA' };
   }
   if (n.includes('life') || n.includes('awareness')) {
-    return { iconBg: 'rgba(16, 185, 129, 0.18)', color: '#34D399', avatar: '🚀', btnBg: '#10B981' };
+    return isLight
+      ? { iconBg: '#ECFDF5', lightBanner: 'linear-gradient(125deg, #ECFDF5 0%, #FFFFFF 65%)', borderLight: '#A7F3D0', color: '#047857', avatar: '🚀', btnBg: 'linear-gradient(135deg, #10B981, #059669)', bar: '#10B981' }
+      : { iconBg: 'rgba(16, 185, 129, 0.18)', color: '#34D399', avatar: '🚀', btnBg: '#10B981', bar: '#10B981' };
   }
-  return {
-    iconBg: 'rgba(139, 92, 246, 0.18)',
-    color: '#A78BFA',
-    avatar: '📖',
-    btnBg: '#8B5CF6',
-  };
+  return isLight
+    ? { iconBg: '#EEF2FF', lightBanner: 'linear-gradient(125deg, #EEF2FF 0%, #FFFFFF 65%)', borderLight: '#C7D2FE', color: '#4F46E5', avatar: '📖', btnBg: 'linear-gradient(135deg, #6366F1, #7C3AED)', bar: 'linear-gradient(90deg, #6366F1, #8B5CF6)' }
+    : { iconBg: 'rgba(139, 92, 246, 0.18)', color: '#A78BFA', avatar: '📖', btnBg: '#8B5CF6', bar: '#8B5CF6' };
 };
 
 function SafeLottie({ src, style, fallbackIcon, lazy = true }) {
@@ -922,7 +1040,7 @@ function SafeLottie({ src, style, fallbackIcon, lazy = true }) {
   );
 }
 
-const renderEmptyState = (type) => {
+const renderEmptyState = (type, isLight = false) => {
   const meta = {
     notes: { icon: '📖', title: 'Study Storybook Arena', sub: 'Illustrated reading books and video adventures will appear here.' },
     simulators: { icon: '🎮', title: '3D Simulation Lab', sub: 'Interactive 3D simulators and games are currently being calibrated.' },
@@ -935,7 +1053,8 @@ const renderEmptyState = (type) => {
       textAlign: 'center',
       padding: '3rem 1.5rem',
       borderRadius: '20px',
-      background: 'rgba(255, 255, 255, 0.015)',
+      background: isLight ? '#F8FAFC' : 'rgba(255, 255, 255, 0.015)',
+      border: isLight ? '1.5px dashed #CBD5E1' : '1px dashed rgba(255, 255, 255, 0.08)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -946,19 +1065,20 @@ const renderEmptyState = (type) => {
         width: '56px',
         height: '56px',
         borderRadius: '18px',
-        background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.15) 100%)',
+        background: isLight ? '#EEF2FF' : 'linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.15) 100%)',
+        border: isLight ? '1px solid #C7D2FE' : 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: '1.75rem',
-        boxShadow: '0 4px 15px rgba(99, 102, 241, 0.15)'
+        boxShadow: isLight ? '0 4px 12px rgba(79, 70, 229, 0.08)' : '0 4px 15px rgba(99, 102, 241, 0.15)'
       }}>
         {meta.icon}
       </div>
       <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--cream)', fontFamily: 'Outfit, sans-serif' }}>
         {meta.title}
       </div>
-      <p style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 500, maxWidth: '360px', margin: 0, lineHeight: 1.45 }}>
+      <p style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 600, maxWidth: '360px', margin: 0, lineHeight: 1.45 }}>
         {meta.sub}
       </p>
     </div>
@@ -967,6 +1087,7 @@ const renderEmptyState = (type) => {
 
 export default function StudentDashboardPage() {
   const navigate = useNavigate();
+  const isLight = useIsLightTheme();
   const { user } = useAuthStore();
   const isTeacher = user?.role === 'teacher';
   const [selectedSubject, setSelectedSubject] = useState(null);
@@ -1766,7 +1887,7 @@ export default function StudentDashboardPage() {
     ? 'topics'
     : 'content';
 
-  const selectedSubStyle = selectedSubject ? getSubjectStyle(selectedSubject.name) : null;
+  const selectedSubStyle = selectedSubject ? getSubjectStyle(selectedSubject.name, isLight) : null;
   const selectedSubLottie = useMemo(() => {
     if (!selectedSubject?.name) return null;
     const s = selectedSubject.name.toLowerCase();
@@ -1831,14 +1952,50 @@ export default function StudentDashboardPage() {
               <div className="sd-hero-banner">
                 <div style={{ flex: 1, zIndex: 5 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
-                    <div className="sd-badge-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'rgba(139,92,246,0.15)', border: '1.5px solid rgba(139,92,246,0.3)', color: '#A78BFA', fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                    <div
+                      className="sd-badge-pill"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        padding: '0.42rem 1.05rem',
+                        borderRadius: '50px',
+                        background: isLight ? '#EEF2FF' : 'rgba(139,92,246,0.15)',
+                        border: isLight ? '1px solid #C7D2FE' : '1.5px solid rgba(139,92,246,0.3)',
+                        color: isLight ? '#4338CA' : '#A78BFA',
+                        fontSize: '0.76rem',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em'
+                      }}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full animate-pulse"
+                        style={{ background: isLight ? '#4F46E5' : '#22D3EE' }}
+                      />
                       {isTeacher ? '👩‍🏫 Teacher Workspace · Cambridge Primary' : '🎓 Cambridge Primary Quest'}
                     </div>
 
                     {(isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName) && (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1.1rem', borderRadius: '50px', background: 'linear-gradient(135deg, rgba(0,212,255,0.18) 0%, rgba(16,185,129,0.15) 100%)', border: '1.5px solid rgba(0,212,255,0.4)', color: '#67E8F9', fontSize: '0.78rem', fontWeight: 900, letterSpacing: '0.04em', boxShadow: '0 0 15px rgba(0,212,255,0.2)' }}>
-                        <Sparkles size={13} className="text-cyan-300 animate-pulse" />
+                      <div
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                          padding: '0.42rem 1.05rem',
+                          borderRadius: '50px',
+                          background: isLight
+                            ? 'linear-gradient(135deg, #E0F2FE 0%, #ECFDF5 100%)'
+                            : 'linear-gradient(135deg, rgba(0,212,255,0.18) 0%, rgba(16,185,129,0.15) 100%)',
+                          border: isLight ? '1px solid #7DD3FC' : '1.5px solid rgba(0,212,255,0.4)',
+                          color: isLight ? '#0369A1' : '#67E8F9',
+                          fontSize: '0.78rem',
+                          fontWeight: 900,
+                          letterSpacing: '0.04em',
+                          boxShadow: isLight ? '0 2px 10px rgba(14, 165, 233, 0.12)' : '0 0 15px rgba(0,212,255,0.2)'
+                        }}
+                      >
+                        <Sparkles size={13} style={{ color: isLight ? '#0284C7' : '#67E8F9' }} />
                         <span>{isTeacher ? (activeTeacherStageObj?.name || (teacherStageFilter === 'ALL' ? 'All Stages' : stageName)) : stageName}</span>
                       </div>
                     )}
@@ -1913,10 +2070,10 @@ export default function StudentDashboardPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                       <div style={{
                         width: 34, height: 34, borderRadius: 11,
-                        background: 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.18))',
-                        border: '1px solid rgba(139,92,246,0.35)',
+                        background: isLight ? '#EEF2FF' : 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.18))',
+                        border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(139,92,246,0.35)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: '#A78BFA',
+                        color: isLight ? '#4F46E5' : '#A78BFA',
                       }}>
                         <SlidersHorizontal size={16} />
                       </div>
@@ -2019,7 +2176,7 @@ export default function StudentDashboardPage() {
                     {subjects.map((sub, i) => {
                       if (!sub) return null;
                       const subTitle = sub.name || 'Subject';
-                      const style = getSubjectStyle(subTitle);
+                      const style = getSubjectStyle(subTitle, isLight);
                       const sName = subTitle.toLowerCase();
 
                       return (
@@ -2032,6 +2189,16 @@ export default function StudentDashboardPage() {
                           whileTap={{ scale: 0.985 }}
                           onClick={() => handleOpenSubject(sub)}
                         >
+                          {isLight && (
+                            <div style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 4,
+                              background: style.bar || style.btnBg,
+                            }} />
+                          )}
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
                             <div>
                               {isTeacher && teacherStageFilter === 'ALL' && sub.class_name && (
@@ -2041,11 +2208,11 @@ export default function StudentDashboardPage() {
                                   gap: '4px',
                                   fontSize: '0.68rem',
                                   fontWeight: 800,
-                                  padding: '2px 8px',
+                                  padding: '2px 9px',
                                   borderRadius: '999px',
-                                  background: 'rgba(139, 92, 246, 0.16)',
-                                  border: '1px solid rgba(139, 92, 246, 0.3)',
-                                  color: 'var(--violet-l)',
+                                  background: isLight ? '#EEF2FF' : 'rgba(139, 92, 246, 0.16)',
+                                  border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(139, 92, 246, 0.3)',
+                                  color: isLight ? '#4338CA' : 'var(--violet-l)',
                                   marginBottom: '0.45rem',
                                 }}>
                                   {sub.class_name}
@@ -2181,24 +2348,30 @@ export default function StudentDashboardPage() {
               <div
                 className="sd-focus-banner"
                 style={{
-                  borderColor: `${selectedSubStyle?.color || '#8B5CF6'}55`,
-                  background: `linear-gradient(135deg, ${selectedSubStyle?.iconBg || 'rgba(139,92,246,0.14)'} 0%, var(--navy2) 65%)`,
+                  borderColor: isLight
+                    ? (selectedSubStyle?.borderLight || '#C7D2FE')
+                    : `${selectedSubStyle?.color || '#8B5CF6'}55`,
+                  background: isLight
+                    ? (selectedSubStyle?.lightBanner || 'linear-gradient(125deg, #EEF2FF 0%, #FFFFFF 65%)')
+                    : `linear-gradient(135deg, ${selectedSubStyle?.iconBg || 'rgba(139,92,246,0.14)'} 0%, var(--navy2) 65%)`,
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
-                      padding: '0.3rem 0.8rem', borderRadius: '999px',
-                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
-                      color: selectedSubStyle?.color || '#A78BFA',
-                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                      padding: '0.3rem 0.85rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || (isLight ? '#EEF2FF' : 'rgba(139,92,246,0.18)'),
+                      color: selectedSubStyle?.color || (isLight ? '#4338CA' : '#A78BFA'),
+                      border: `1px solid ${isLight ? (selectedSubStyle?.borderLight || '#C7D2FE') : `${selectedSubStyle?.color || '#8B5CF6'}44`}`,
                     }}>
                       {selectedSubject.class_name || stageName || 'Subject'}
                     </span>
                     <span style={{
-                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
-                      background: 'var(--card-bg)', border: '1px solid var(--card-bdr)', color: 'var(--muted)',
+                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.85rem', borderRadius: '999px',
+                      background: isLight ? '#F8FAFC' : 'var(--card-bg)',
+                      border: isLight ? '1px solid #E2E8F0' : '1px solid var(--card-bdr)',
+                      color: isLight ? '#334155' : 'var(--muted)',
                     }}>
                       {loadingTopics ? 'Loading strands…' : `${topics.length} ${topics.length === 1 ? 'Strand' : 'Strands'}`}
                     </span>
@@ -2259,9 +2432,9 @@ export default function StudentDashboardPage() {
                             <div
                               className="sd-drill-num"
                               style={{
-                                background: selectedSubStyle?.iconBg || 'rgba(139, 92, 246, 0.16)',
-                                color: selectedSubStyle?.color || '#A78BFA',
-                                border: `1.5px solid ${selectedSubStyle?.color || '#8B5CF6'}40`,
+                                background: selectedSubStyle?.iconBg || (isLight ? '#EEF2FF' : 'rgba(139, 92, 246, 0.16)'),
+                                color: selectedSubStyle?.color || (isLight ? '#4338CA' : '#A78BFA'),
+                                border: `1.5px solid ${isLight ? (selectedSubStyle?.borderLight || '#C7D2FE') : `${selectedSubStyle?.color || '#8B5CF6'}40`}`,
                               }}
                             >
                               {String(idx + 1).padStart(2, '0')}
@@ -2276,13 +2449,14 @@ export default function StudentDashboardPage() {
 
                           <div className="sd-drill-card-footer">
                             <span style={{
-                              fontSize: '0.74rem', fontWeight: 800, padding: '0.26rem 0.72rem', borderRadius: '999px',
-                              background: 'rgba(139, 92, 246, 0.14)', border: '1px solid rgba(139, 92, 246, 0.28)',
-                              color: 'var(--violet-l)',
+                              fontSize: '0.74rem', fontWeight: 800, padding: '0.26rem 0.78rem', borderRadius: '999px',
+                              background: isLight ? '#EEF2FF' : 'rgba(139, 92, 246, 0.14)',
+                              border: isLight ? '1px solid #C7D2FE' : '1px solid rgba(139, 92, 246, 0.28)',
+                              color: isLight ? '#4338CA' : 'var(--violet-l)',
                             }}>
                               {subCount > 0 ? `${subCount} ${subCount === 1 ? 'Topic' : 'Topics'}` : 'Open Lessons'}
                             </span>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', fontWeight: 800, color: selectedSubStyle?.color || 'var(--cyan)' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', fontWeight: 800, color: selectedSubStyle?.color || (isLight ? '#4F46E5' : 'var(--cyan)') }}>
                               <span>Explore</span>
                               <ArrowRight size={14} />
                             </span>
@@ -2344,24 +2518,28 @@ export default function StudentDashboardPage() {
               <div
                 className="sd-focus-banner"
                 style={{
-                  borderColor: 'rgba(6, 182, 212, 0.35)',
-                  background: `linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, var(--navy2) 65%)`,
+                  borderColor: isLight ? '#BAE6FD' : 'rgba(6, 182, 212, 0.35)',
+                  background: isLight
+                    ? 'linear-gradient(125deg, #F0F9FF 0%, #FFFFFF 65%)'
+                    : 'linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, var(--navy2) 65%)',
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
-                      padding: '0.3rem 0.8rem', borderRadius: '999px',
-                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
-                      color: selectedSubStyle?.color || '#A78BFA',
-                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                      padding: '0.3rem 0.85rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || (isLight ? '#EEF2FF' : 'rgba(139,92,246,0.18)'),
+                      color: selectedSubStyle?.color || (isLight ? '#4338CA' : '#A78BFA'),
+                      border: `1px solid ${isLight ? (selectedSubStyle?.borderLight || '#C7D2FE') : `${selectedSubStyle?.color || '#8B5CF6'}44`}`,
                     }}>
                       {selectedSubject.name}
                     </span>
                     <span style={{
-                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
-                      background: 'rgba(6, 182, 212, 0.14)', border: '1px solid rgba(6, 182, 212, 0.3)', color: 'var(--cyan)',
+                      fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.85rem', borderRadius: '999px',
+                      background: isLight ? '#E0F2FE' : 'rgba(6, 182, 212, 0.14)',
+                      border: isLight ? '1px solid #BAE6FD' : '1px solid rgba(6, 182, 212, 0.3)',
+                      color: isLight ? '#0369A1' : 'var(--cyan)',
                     }}>
                       {activeSubtopics.length} {activeSubtopics.length === 1 ? 'Sub-strand Topic' : 'Sub-strand Topics'}
                     </span>
@@ -2396,9 +2574,9 @@ export default function StudentDashboardPage() {
                         <div
                           className="sd-drill-num"
                           style={{
-                            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.2))',
-                            color: 'var(--cyan)',
-                            border: '1.5px solid rgba(6, 182, 212, 0.35)',
+                            background: isLight ? '#E0F2FE' : 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.2))',
+                            color: isLight ? '#0369A1' : 'var(--cyan)',
+                            border: isLight ? '1.5px solid #BAE6FD' : '1.5px solid rgba(6, 182, 212, 0.35)',
                           }}
                         >
                           <BookOpen size={18} />
@@ -2415,7 +2593,7 @@ export default function StudentDashboardPage() {
                         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--muted)' }}>
                           Topic {sIdx + 1} of {activeSubtopics.length}
                         </span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', fontWeight: 800, color: 'var(--cyan)' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', fontWeight: 800, color: isLight ? '#0284C7' : 'var(--cyan)' }}>
                           <span>Open Arena</span>
                           <ArrowRight size={14} />
                         </span>
@@ -2491,25 +2669,29 @@ export default function StudentDashboardPage() {
               <div
                 className="sd-focus-banner"
                 style={{
-                  borderColor: 'rgba(139, 92, 246, 0.35)',
-                  background: `linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, var(--navy2) 65%)`,
+                  borderColor: isLight ? '#DDD6FE' : 'rgba(139, 92, 246, 0.35)',
+                  background: isLight
+                    ? 'linear-gradient(125deg, #F5F3FF 0%, #FFFFFF 65%)'
+                    : 'linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, var(--navy2) 65%)',
                 }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{
                       fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.07em',
-                      padding: '0.3rem 0.8rem', borderRadius: '999px',
-                      background: selectedSubStyle?.iconBg || 'rgba(139,92,246,0.18)',
-                      color: selectedSubStyle?.color || '#A78BFA',
-                      border: `1px solid ${selectedSubStyle?.color || '#8B5CF6'}44`,
+                      padding: '0.3rem 0.85rem', borderRadius: '999px',
+                      background: selectedSubStyle?.iconBg || (isLight ? '#EEF2FF' : 'rgba(139,92,246,0.18)'),
+                      color: selectedSubStyle?.color || (isLight ? '#4338CA' : '#A78BFA'),
+                      border: `1px solid ${isLight ? (selectedSubStyle?.borderLight || '#C7D2FE') : `${selectedSubStyle?.color || '#8B5CF6'}44`}`,
                     }}>
                       {selectedSubject.name}
                     </span>
                     {selectedStrand && selectedTopic.id !== selectedStrand.id && (
                       <span style={{
-                        fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.8rem', borderRadius: '999px',
-                        background: 'rgba(6, 182, 212, 0.14)', border: '1px solid rgba(6, 182, 212, 0.3)', color: 'var(--cyan)',
+                        fontSize: '0.74rem', fontWeight: 800, padding: '0.3rem 0.85rem', borderRadius: '999px',
+                        background: isLight ? '#E0F2FE' : 'rgba(6, 182, 212, 0.14)',
+                        border: isLight ? '1px solid #BAE6FD' : '1px solid rgba(6, 182, 212, 0.3)',
+                        color: isLight ? '#0369A1' : 'var(--cyan)',
                       }}>
                         {selectedStrand.name}
                       </span>
@@ -2523,7 +2705,13 @@ export default function StudentDashboardPage() {
               </div>
 
               {/* Full-Page Interactive Content Arena */}
-              <div style={{ background: 'var(--navy2)', border: '2px solid var(--card-bdr)', borderRadius: '28px', padding: '1.65rem' }}>
+              <div style={{
+                background: 'var(--navy2)',
+                border: isLight ? '1.5px solid #E2E8F0' : '2px solid var(--card-bdr)',
+                borderRadius: '28px',
+                padding: '1.65rem',
+                boxShadow: isLight ? '0 8px 26px rgba(15, 23, 42, 0.05)' : 'none'
+              }}>
                 {loadingContents ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     <Skeleton style={{ height: 48, borderRadius: 16 }} />
@@ -2532,7 +2720,7 @@ export default function StudentDashboardPage() {
                     ))}
                   </div>
                 ) : availableTabs.length === 0 ? (
-                  renderEmptyState('default')
+                  renderEmptyState('default', isLight)
                 ) : (
                   <>
                     {/* Tab Navigation — only shows columns that have material */}
@@ -2552,8 +2740,12 @@ export default function StudentDashboardPage() {
                             fontWeight: 900,
                             padding: '0.15rem 0.55rem',
                             borderRadius: '50px',
-                            background: activeTab === t.id ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.08)',
-                            color: activeTab === t.id ? '#FFF' : 'var(--muted)'
+                            background: activeTab === t.id
+                              ? 'rgba(255,255,255,0.25)'
+                              : (isLight ? '#E2E8F0' : 'rgba(255,255,255,0.08)'),
+                            color: activeTab === t.id
+                              ? '#FFF'
+                              : (isLight ? '#334155' : 'var(--muted)')
                           }}>
                             {t.count}
                           </span>
@@ -2565,7 +2757,7 @@ export default function StudentDashboardPage() {
                     <div style={{ minHeight: '220px' }}>
                         {activeTab === 'notes' && (
                           notesAndVideos.length === 0 ? (
-                            renderEmptyState('notes')
+                            renderEmptyState('notes', isLight)
                           ) : (
                             notesAndVideos.map((c) => {
                               const isAnim = c.content_type === 'animation' || c.content_type === 'simulator' || c.content_type === 'simulation' || Boolean(c.animation_id);
@@ -2573,15 +2765,17 @@ export default function StudentDashboardPage() {
                                 <div key={c.id} id={`resource-card-${c.id}`} className={`sd-resource-card ${highlightedItemId === c.id ? 'highlighted-voice-item' : ''}`}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                                     <div className="sd-res-icon-wrapper" style={{
-                                      background: isAnim ? 'rgba(6, 182, 212, 0.18)' : (c.content_type === 'video' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(6, 182, 212, 0.15)')
+                                      background: isLight
+                                        ? (isAnim ? '#E0F2FE' : (c.content_type === 'video' ? '#EEF2FF' : '#ECFEFF'))
+                                        : (isAnim ? 'rgba(6, 182, 212, 0.18)' : (c.content_type === 'video' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(6, 182, 212, 0.15)'))
                                     }}>
                                       {isAnim ? '✨' : (c.content_type === 'video' ? '🎥' : '📖')}
                                     </div>
                                     <div>
-                                      <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                      <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                         <span>{c.title}</span>
                                         {c.is_premium && (
-                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(245,158,11,0.4)', color: '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: '0 0 10px rgba(245,158,11,0.2)' }}>
+                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: isLight ? '#FEF3C7' : 'rgba(245,158,11,0.18)', border: isLight ? '1px solid #F59E0B' : '1px solid rgba(245,158,11,0.4)', color: isLight ? '#B45309' : '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: isLight ? 'none' : '0 0 10px rgba(245,158,11,0.2)' }}>
                                             <Crown size={11} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
                                             VIP Premium
                                           </span>
@@ -2597,7 +2791,7 @@ export default function StudentDashboardPage() {
                                     style={{
                                       background: c.is_premium && !user?.is_premium
                                         ? 'linear-gradient(135deg, #7C3AED 0%, #F59E0B 100%)'
-                                        : (isAnim ? 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)' : (c.content_type === 'video' ? 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)' : 'linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%)')),
+                                        : (isAnim ? 'linear-gradient(135deg, #0284C7 0%, #3B82F6 100%)' : (c.content_type === 'video' ? 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)' : 'linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%)')),
                                       margin: 0
                                     }}
                                     onClick={() => {
@@ -2623,19 +2817,19 @@ export default function StudentDashboardPage() {
 
                         {activeTab === 'simulators' && (
                           simulators.length === 0 ? (
-                            renderEmptyState('simulators')
+                            renderEmptyState('simulators', isLight)
                           ) : (
                             simulators.map((c) => (
                               <div key={c.id} id={`resource-card-${c.id}`} className={`sd-resource-card ${highlightedItemId === c.id ? 'highlighted-voice-item' : ''}`}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                  <div className="sd-res-icon-wrapper" style={{ background: 'rgba(16, 185, 129, 0.15)' }}>
+                                  <div className="sd-res-icon-wrapper" style={{ background: isLight ? '#ECFDF5' : 'rgba(16, 185, 129, 0.15)' }}>
                                     🎮
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                       <span>{c.title}</span>
                                       {c.is_premium && (
-                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(245,158,11,0.4)', color: '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: '0 0 10px rgba(245,158,11,0.2)' }}>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: isLight ? '#FEF3C7' : 'rgba(245,158,11,0.18)', border: isLight ? '1px solid #F59E0B' : '1px solid rgba(245,158,11,0.4)', color: isLight ? '#B45309' : '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: isLight ? 'none' : '0 0 10px rgba(245,158,11,0.2)' }}>
                                           <Crown size={11} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
                                           VIP Premium
                                         </span>
@@ -2646,7 +2840,7 @@ export default function StudentDashboardPage() {
                                 </div>
                                 <button 
                                   className="sd-subj-btn" 
-                                  style={{ background: c.is_premium && !user?.is_premium ? 'linear-gradient(135deg, #7C3AED 0%, #F59E0B 100%)' : 'linear-gradient(135deg, #10B981 0%, #34D399 100%)', margin: 0 }}
+                                  style={{ background: c.is_premium && !user?.is_premium ? 'linear-gradient(135deg, #7C3AED 0%, #F59E0B 100%)' : 'linear-gradient(135deg, #10B981 0%, #059669 100%)', margin: 0 }}
                                   onClick={() => {
                                     if (c.is_premium && !user?.is_premium) {
                                       setPremiumModalContent(c);
@@ -2665,19 +2859,19 @@ export default function StudentDashboardPage() {
 
                         {activeTab === 'worksheets' && (
                           worksheets.length === 0 ? (
-                            renderEmptyState('worksheets')
+                            renderEmptyState('worksheets', isLight)
                           ) : (
                             worksheets.map((c) => (
                               <div key={c.id} id={`resource-card-${c.id}`} className={`sd-resource-card ${highlightedItemId === c.id ? 'highlighted-voice-item' : ''}`}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                  <div className="sd-res-icon-wrapper" style={{ background: 'rgba(245, 158, 11, 0.15)' }}>
+                                  <div className="sd-res-icon-wrapper" style={{ background: isLight ? '#FFFBEB' : 'rgba(245, 158, 11, 0.15)' }}>
                                     🎨
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                       <span>{c.title}</span>
                                       {c.is_premium && (
-                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(245,158,11,0.4)', color: '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: '0 0 10px rgba(245,158,11,0.2)' }}>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: isLight ? '#FEF3C7' : 'rgba(245,158,11,0.18)', border: isLight ? '1px solid #F59E0B' : '1px solid rgba(245,158,11,0.4)', color: isLight ? '#B45309' : '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: isLight ? 'none' : '0 0 10px rgba(245,158,11,0.2)' }}>
                                           <Crown size={11} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
                                           VIP Premium
                                         </span>
@@ -2688,7 +2882,7 @@ export default function StudentDashboardPage() {
                                 </div>
                                 <button 
                                   className="sd-subj-btn" 
-                                  style={{ background: c.is_premium && !user?.is_premium ? 'linear-gradient(135deg, #7C3AED 0%, #F59E0B 100%)' : 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)', margin: 0 }}
+                                  style={{ background: c.is_premium && !user?.is_premium ? 'linear-gradient(135deg, #7C3AED 0%, #F59E0B 100%)' : 'linear-gradient(135deg, #F59E0B 0%, #EA580C 100%)', margin: 0 }}
                                   onClick={() => {
                                     if (c.is_premium && !user?.is_premium) {
                                       setPremiumModalContent(c);
@@ -2708,41 +2902,43 @@ export default function StudentDashboardPage() {
                         {activeTab === 'exams' && (
                           <div>
                             <div style={{
-                              background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(124, 58, 237, 0.12) 100%)',
-                              border: '1.5px solid rgba(245, 158, 11, 0.35)',
+                              background: isLight
+                                ? 'linear-gradient(135deg, #FFFBEB 0%, #F5F3FF 100%)'
+                                : 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(124, 58, 237, 0.12) 100%)',
+                              border: isLight ? '1px solid #FDE68A' : '1.5px solid rgba(245, 158, 11, 0.35)',
                               borderRadius: '18px',
                               padding: '0.85rem 1.15rem',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '0.75rem',
                               marginBottom: '1rem',
-                              boxShadow: '0 4px 15px rgba(0,0,0,0.06)'
+                              boxShadow: isLight ? '0 3px 12px rgba(245, 158, 11, 0.08)' : '0 4px 15px rgba(0,0,0,0.06)'
                             }}>
                               <div style={{ fontSize: '1.3rem', flexShrink: 0 }}>
                                 📝
                               </div>
-                              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.45, flex: 1 }}>
+                              <div style={{ fontSize: '0.84rem', fontWeight: 600, color: isLight ? '#334155' : 'var(--cream)', lineHeight: 1.45, flex: 1 }}>
                                 {isTeacher ? (
                                   <>
-                                    <strong style={{ color: '#FBBF24', fontWeight: 800 }}>Teacher Mode:</strong> Preview any assessment quest below, or assign exams and track student progress from{' '}
+                                    <strong style={{ color: isLight ? '#B45309' : '#FBBF24', fontWeight: 800 }}>Teacher Mode:</strong> Preview any assessment quest below, or assign exams and track student progress from{' '}
                                     <button
                                       type="button"
                                       onClick={() => navigate('/classrooms')}
-                                      style={{ background: 'none', border: 'none', color: '#38BDF8', fontWeight: 800, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+                                      style={{ background: 'none', border: 'none', color: isLight ? '#4F46E5' : '#38BDF8', fontWeight: 800, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
                                     >
                                       My Classrooms
                                     </button>.
                                   </>
                                 ) : (
                                   <>
-                                    <strong style={{ color: '#FBBF24', fontWeight: 800 }}>Note:</strong> No robots marking here! 🤖 Your answers go to your teacher, because reasoning matters just as much as the final answer.
+                                    <strong style={{ color: isLight ? '#B45309' : '#FBBF24', fontWeight: 800 }}>Note:</strong> No robots marking here! 🤖 Your answers go to your teacher, because reasoning matters just as much as the final answer.
                                   </>
                                 )}
                               </div>
                             </div>
 
                             {exams.length === 0 ? (
-                              renderEmptyState('exams')
+                              renderEmptyState('exams', isLight)
                             ) : (
                               exams.map((e) => {
                               const isAttempted = attemptedExamIds.has(e.id);
@@ -2751,20 +2947,20 @@ export default function StudentDashboardPage() {
                               return (
                                 <div key={e.id} id={`resource-card-${e.id}`} className={`sd-resource-card ${highlightedItemId === e.id ? 'highlighted-voice-item' : ''}`}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                    <div className="sd-res-icon-wrapper" style={{ background: 'rgba(239, 68, 68, 0.15)' }}>
+                                    <div className="sd-res-icon-wrapper" style={{ background: isLight ? '#FEF2F2' : 'rgba(239, 68, 68, 0.15)' }}>
                                       🏆
                                     </div>
                                     <div>
                                       <div style={{ fontSize: '0.92rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                         <span>{e.title}</span>
                                         {e.is_premium && (
-                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: 'rgba(245,158,11,0.18)', border: '1px solid rgba(245,158,11,0.4)', color: '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: '0 0 10px rgba(245,158,11,0.2)' }}>
+                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: isLight ? '#FEF3C7' : 'rgba(245,158,11,0.18)', border: isLight ? '1px solid #F59E0B' : '1px solid rgba(245,158,11,0.4)', color: isLight ? '#B45309' : '#FCD34D', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', boxShadow: isLight ? 'none' : '0 0 10px rgba(245,158,11,0.2)' }}>
                                             <Crown size={11} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
                                             VIP Premium
                                           </span>
                                         )}
                                         {isAttempted && (
-                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: 'rgba(16, 185, 129, 0.18)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34D399', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '50px', background: isLight ? '#ECFDF5' : 'rgba(16, 185, 129, 0.18)', border: isLight ? '1px solid #A7F3D0' : '1px solid rgba(16, 185, 129, 0.4)', color: isLight ? '#047857' : '#34D399', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                                             <CheckCircle size={11} />
                                             Attempted
                                           </span>
@@ -2882,18 +3078,27 @@ export default function StudentDashboardPage() {
               <Crown size={32} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
             </div>
 
-            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: 900, color: '#FFF', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: 900, color: isLight ? '#0F172A' : '#FFF', marginBottom: '0.5rem' }}>
               Unlock "{premiumModalContent?.title}"
             </h3>
 
-            <p style={{ fontSize: '0.88rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '1.5rem', fontWeight: 600 }}>
+            <p style={{ fontSize: '0.88rem', color: isLight ? '#475569' : '#94A3B8', lineHeight: 1.5, marginBottom: '1.5rem', fontWeight: 600 }}>
               This interactive {premiumModalContent?.content_type || 'learning resource'} is exclusive to Mentara VIP Premium members. Upgrade your account to unlock all worksheets, mock papers, 3D labs, and AI Voice Tutor! 🚀
             </p>
 
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
               <button
                 onClick={() => setPremiumModalContent(null)}
-                style={{ padding: '0.65rem 1.2rem', borderRadius: '12px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', color: '#94A3B8', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}
+                style={{
+                  padding: '0.65rem 1.2rem',
+                  borderRadius: '12px',
+                  background: isLight ? '#F8FAFC' : 'rgba(255,255,255,0.06)',
+                  border: isLight ? '1px solid #CBD5E1' : '1px solid rgba(255,255,255,0.12)',
+                  color: isLight ? '#334155' : '#94A3B8',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
               >
                 Close
               </button>

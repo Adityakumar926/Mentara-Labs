@@ -4,10 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, VolumeX, X, Sparkles, AlertCircle, Play, Square, Settings, RefreshCw, Send, Loader2 } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { aiApi } from '@/api/services';
+import useIsLightTheme from '@/hooks/useIsLightTheme';
 import toast from 'react-hot-toast';
 
 export default function VoiceTutor() {
   const navigate = useNavigate();
+  const isLight = useIsLightTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -568,15 +570,35 @@ export default function VoiceTutor() {
                   whileHover={{ scale: 1.04, y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => setIsOpen(true)}
-                  className="relative mb-1.5 mr-1 flex items-center rounded-xl border border-cyan-400/50 bg-gradient-to-r from-slate-950 via-slate-900 to-purple-950/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl backdrop-blur-md cursor-pointer pointer-events-auto"
-                  style={{ boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14)' }}
+                  className={
+                    isLight
+                      ? 'relative mb-1.5 mr-1 flex items-center rounded-xl border border-indigo-200 bg-white/95 px-3 py-1.5 text-xs font-extrabold text-indigo-700 shadow-lg backdrop-blur-md cursor-pointer pointer-events-auto'
+                      : 'relative mb-1.5 mr-1 flex items-center rounded-xl border border-cyan-400/50 bg-gradient-to-r from-slate-950 via-slate-900 to-purple-950/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl backdrop-blur-md cursor-pointer pointer-events-auto'
+                  }
+                  style={{
+                    boxShadow: isLight
+                      ? '0 8px 20px rgba(79, 70, 229, 0.16), inset 0 1px 0 rgba(255,255,255,0.9)'
+                      : '0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14)'
+                  }}
                   title="Click to talk with GOGO"
                 >
-                  <span className="tracking-wide bg-gradient-to-r from-cyan-300 via-purple-200 to-amber-200 bg-clip-text text-transparent whitespace-nowrap">
+                  <span
+                    className={
+                      isLight
+                        ? 'tracking-wide bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 bg-clip-text text-transparent whitespace-nowrap'
+                        : 'tracking-wide bg-gradient-to-r from-cyan-300 via-purple-200 to-amber-200 bg-clip-text text-transparent whitespace-nowrap'
+                    }
+                  >
                     Ask GOGO AI
                   </span>
                   {/* Speech Bubble Arrow Tail pointing down to GOGO */}
-                  <div className="absolute -bottom-1 right-6 h-2.5 w-2.5 rotate-45 border-r border-b border-cyan-400/50 bg-slate-950" />
+                  <div
+                    className={
+                      isLight
+                        ? 'absolute -bottom-1 right-6 h-2.5 w-2.5 rotate-45 border-r border-b border-indigo-200 bg-white'
+                        : 'absolute -bottom-1 right-6 h-2.5 w-2.5 rotate-45 border-r border-b border-cyan-400/50 bg-slate-950'
+                    }
+                  />
                 </motion.div>
               ) : null}
             </AnimatePresence>
@@ -594,7 +616,11 @@ export default function VoiceTutor() {
                     setIsMinimized(true);
                     setIsHovered(false);
                   }}
-                  className="absolute -top-1 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/90 border border-slate-600/80 text-slate-300 hover:bg-rose-500 hover:border-rose-400 hover:text-white shadow-md transition-all cursor-pointer"
+                  className={
+                    isLight
+                      ? 'absolute -top-1 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-white border border-slate-300 text-slate-500 hover:bg-rose-500 hover:border-rose-400 hover:text-white shadow-md transition-all cursor-pointer'
+                      : 'absolute -top-1 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/90 border border-slate-600/80 text-slate-300 hover:bg-rose-500 hover:border-rose-400 hover:text-white shadow-md transition-all cursor-pointer'
+                  }
                 >
                   <X className="h-3 w-3" />
                 </button>

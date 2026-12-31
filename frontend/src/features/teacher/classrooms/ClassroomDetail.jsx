@@ -8,12 +8,14 @@ import {
 import { PageWrapper, Button, EmptyState } from '@/components/ui';
 import { classroomApi, adminApi } from '@/api/services';
 import useAuthStore from '@/store/authStore';
+import useIsLightTheme from '@/hooks/useIsLightTheme';
 import toast from 'react-hot-toast';
 
 export default function ClassroomDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const isLight = useIsLightTheme();
 
   const [classroom, setClassroom] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -322,10 +324,142 @@ export default function ClassroomDetail() {
     }
   };
 
+  const t = isLight
+    ? {
+        bannerBg: 'linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 45%, #EEF2FF 78%, #FDF4FF 100%)',
+        bannerBorder: '1px solid #E0E7FF',
+        bannerShadow: '0 8px 30px rgba(99, 102, 241, 0.06)',
+        modalHeaderBg: 'linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 100%)',
+        heroTitle: '#1E1B4B',
+        heading: '#0F172A',
+        text: '#475569',
+        muted: '#64748B',
+        label: '#334155',
+        cardBg: '#FFFFFF',
+        cardBorder: '1px solid #E2E8F0',
+        cardShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+        subBg: '#F8FAFC',
+        rowDivider: '1px solid #F1F5F9',
+        emptyBorder: '1.5px dashed #CBD5E1',
+        inputBg: '#F8FAFC',
+        modalFilterInputBg: '#FFFFFF',
+        inputBorder: '1px solid #CBD5E1',
+        badgeBg: '#EEF2FF',
+        badgeBorder: '1px solid #C7D2FE',
+        badgeColor: '#4F46E5',
+        skyBg: '#E0F2FE',
+        skyBorder: '1px solid #BAE6FD',
+        skyColor: '#0284C7',
+        neutralPillBg: '#F1F5F9',
+        neutralPillBorder: '1px solid #E2E8F0',
+        activeBg: '#ECFDF5',
+        activeBorder: '1px solid #A7F3D0',
+        activeColor: '#059669',
+        warnBg: '#FFFBEB',
+        warnBorder: '1px solid #FDE68A',
+        warnColor: '#D97706',
+        dangerBg: '#FEF2F2',
+        dangerBorder: '1px solid #FECACA',
+        dangerColor: '#DC2626',
+        dangerText: '#7F1D1D',
+        dangerBannerText: '#991B1B',
+        secondaryBtnBg: '#FFFFFF',
+        secondaryBtnBorder: '1px solid #CBD5E1',
+        secondaryBtnColor: '#1E293B',
+        secondaryBtnShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+        cancelBg: '#F8FAFC',
+        cancelBorder: '1px solid #CBD5E1',
+        cancelColor: '#334155',
+        closeBg: '#F1F5F9',
+        closeBorder: '1px solid #E2E8F0',
+        closeColor: '#475569',
+        noteBg: '#F5F3FF',
+        noteBorder: '1px solid #DDD6FE',
+        noteColor: '#4C1D95',
+        overlayBg: 'rgba(15, 23, 42, 0.45)',
+        examOverlayBg: 'rgba(15, 23, 42, 0.48)',
+        modalShadow: '0 24px 60px rgba(15, 23, 42, 0.18)',
+        examModalShadow: '0 25px 70px rgba(15, 23, 42, 0.2)',
+        examAssignedBg: '#F1F5F9',
+        examCheckedBg: '#EEF2FF',
+        examCheckedBorder: '1.5px solid #6366F1',
+        examCheckedShadow: '0 6px 16px rgba(99, 102, 241, 0.14)',
+        examCardShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+        disabledBtnBg: '#E2E8F0',
+        disabledBtnColor: '#94A3B8',
+        matCheckedBg: '#ECFDF5',
+        matCheckedBorder: '1.5px solid #10B981',
+      }
+    : {
+        bannerBg: 'linear-gradient(125deg, #0E1424 0%, #111936 52%, #181438 100%)',
+        bannerBorder: '1px solid rgba(99, 102, 241, 0.22)',
+        bannerShadow: '0 10px 32px rgba(0, 0, 0, 0.35)',
+        modalHeaderBg: 'linear-gradient(125deg, #0E1424 0%, #131C38 100%)',
+        heroTitle: '#F4F6FC',
+        heading: '#F8FAFC',
+        text: '#CBD5E1',
+        muted: '#94A3B8',
+        label: '#CBD5E1',
+        cardBg: '#0E1424',
+        cardBorder: '1px solid rgba(255, 255, 255, 0.08)',
+        cardShadow: '0 8px 26px rgba(0, 0, 0, 0.32)',
+        subBg: '#141B2D',
+        rowDivider: '1px solid rgba(255, 255, 255, 0.06)',
+        emptyBorder: '1.5px dashed rgba(255, 255, 255, 0.14)',
+        inputBg: '#141B2D',
+        modalFilterInputBg: '#0E1424',
+        inputBorder: '1px solid rgba(255, 255, 255, 0.12)',
+        badgeBg: 'rgba(99, 102, 241, 0.14)',
+        badgeBorder: '1px solid rgba(129, 140, 248, 0.3)',
+        badgeColor: '#A5B4FC',
+        skyBg: 'rgba(14, 165, 233, 0.14)',
+        skyBorder: '1px solid rgba(56, 189, 248, 0.28)',
+        skyColor: '#38BDF8',
+        neutralPillBg: 'rgba(255, 255, 255, 0.06)',
+        neutralPillBorder: '1px solid rgba(255, 255, 255, 0.1)',
+        activeBg: 'rgba(16, 185, 129, 0.14)',
+        activeBorder: '1px solid rgba(16, 185, 129, 0.32)',
+        activeColor: '#34D399',
+        warnBg: 'rgba(245, 158, 11, 0.14)',
+        warnBorder: '1px solid rgba(245, 158, 11, 0.32)',
+        warnColor: '#FBBF24',
+        dangerBg: 'rgba(239, 68, 68, 0.14)',
+        dangerBorder: '1px solid rgba(239, 68, 68, 0.34)',
+        dangerColor: '#F87171',
+        dangerText: '#FCA5A5',
+        dangerBannerText: '#FECACA',
+        secondaryBtnBg: 'rgba(255, 255, 255, 0.06)',
+        secondaryBtnBorder: '1px solid rgba(255, 255, 255, 0.14)',
+        secondaryBtnColor: '#F8FAFC',
+        secondaryBtnShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+        cancelBg: 'rgba(255, 255, 255, 0.05)',
+        cancelBorder: '1px solid rgba(255, 255, 255, 0.12)',
+        cancelColor: '#CBD5E1',
+        closeBg: 'rgba(255, 255, 255, 0.06)',
+        closeBorder: '1px solid rgba(255, 255, 255, 0.12)',
+        closeColor: '#CBD5E1',
+        noteBg: 'rgba(99, 102, 241, 0.12)',
+        noteBorder: '1px solid rgba(129, 140, 248, 0.28)',
+        noteColor: '#C7D2FE',
+        overlayBg: 'rgba(2, 6, 23, 0.72)',
+        examOverlayBg: 'rgba(2, 6, 23, 0.76)',
+        modalShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
+        examModalShadow: '0 25px 70px rgba(0, 0, 0, 0.6)',
+        examAssignedBg: 'rgba(255, 255, 255, 0.04)',
+        examCheckedBg: 'rgba(99, 102, 241, 0.16)',
+        examCheckedBorder: '1.5px solid #818CF8',
+        examCheckedShadow: '0 6px 18px rgba(99, 102, 241, 0.24)',
+        examCardShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
+        disabledBtnBg: 'rgba(255, 255, 255, 0.08)',
+        disabledBtnColor: '#64748B',
+        matCheckedBg: 'rgba(16, 185, 129, 0.14)',
+        matCheckedBorder: '1.5px solid #34D399',
+      };
+
   if (isLoading || !classroom) {
     return (
       <PageWrapper title="Classroom Detail">
-        <div style={{ textAlign: 'center', padding: '4rem 0', color: '#64748B', fontWeight: 600 }}>
+        <div style={{ textAlign: 'center', padding: '4rem 0', color: t.muted, fontWeight: 600 }}>
           Loading Classroom Details...
         </div>
       </PageWrapper>
@@ -346,8 +480,8 @@ export default function ClassroomDetail() {
         {/* Session Conflict Alert Banner */}
         {user && user.role !== 'teacher' && user.role !== 'admin' && (
           <div style={{
-            background: '#FEF2F2',
-            border: '1px solid #FECACA',
+            background: t.dangerBg,
+            border: t.dangerBorder,
             borderRadius: 16,
             padding: '1rem 1.25rem',
             display: 'flex',
@@ -355,10 +489,10 @@ export default function ClassroomDetail() {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '0.75rem',
-            color: '#991B1B'
+            color: t.dangerBannerText
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <AlertTriangle size={20} color="#DC2626" />
+              <AlertTriangle size={20} color={t.dangerColor} />
               <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>
                 <strong>Session Mismatch:</strong> You are currently signed in as <strong>{user.email}</strong> ({user.role}). Classroom management requires your Teacher account.
               </span>
@@ -384,14 +518,14 @@ export default function ClassroomDetail() {
           </div>
         )}
 
-        {/* ── HEADER BANNER (Light Theme) ── */}
+        {/* ── HEADER BANNER ── */}
         <div style={{
           position: 'relative',
-          background: 'linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 45%, #EEF2FF 78%, #FDF4FF 100%)',
-          border: isOverLimit ? '1.5px solid #EF4444' : '1px solid #E0E7FF',
+          background: t.bannerBg,
+          border: isOverLimit ? '1.5px solid #EF4444' : t.bannerBorder,
           borderRadius: 24,
           padding: '2rem',
-          boxShadow: '0 8px 30px rgba(99, 102, 241, 0.06)',
+          boxShadow: t.bannerShadow,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -401,31 +535,31 @@ export default function ClassroomDetail() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
               <span style={{
-                background: '#EEF2FF', border: '1px solid #C7D2FE',
+                background: t.badgeBg, border: t.badgeBorder,
                 padding: '0.25rem 0.75rem', borderRadius: 8, fontSize: '0.8rem', fontWeight: 800,
-                color: '#4F46E5', fontFamily: 'monospace'
+                color: t.badgeColor, fontFamily: 'monospace'
               }}>
                 CODE: {classroom.invite_code}
               </span>
               {isOverLimit ? (
-                <span style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
+                <span style={{ background: t.dangerBg, border: t.dangerBorder, color: t.dangerColor, padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
                   ⚠️ Over Limit ({activeCount}/{limit} Seats)
                 </span>
               ) : isFull ? (
-                <span style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#D97706', padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
+                <span style={{ background: t.warnBg, border: t.warnBorder, color: t.warnColor, padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
                   Full ({usedSeats}/{limit} Seats Used)
                 </span>
               ) : (
-                <span style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#059669', padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
+                <span style={{ background: t.activeBg, border: t.activeBorder, color: t.activeColor, padding: '0.22rem 0.75rem', borderRadius: 50, fontSize: '0.72rem', fontWeight: 800 }}>
                   Active ({activeCount}/{limit} Students)
                 </span>
               )}
             </div>
 
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#1E1B4B', margin: '0 0 0.35rem 0', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: '2rem', fontWeight: 800, color: t.heroTitle, margin: '0 0 0.35rem 0', letterSpacing: '-0.02em' }}>
               {classroom.name}
             </h1>
-            <p style={{ fontSize: '0.9rem', color: '#475569', margin: 0, fontWeight: 500 }}>
+            <p style={{ fontSize: '0.9rem', color: t.text, margin: 0, fontWeight: 500 }}>
               {classroom.description || 'No description provided.'}
             </p>
           </div>
@@ -434,13 +568,13 @@ export default function ClassroomDetail() {
             <button
               onClick={copyJoinLink}
               style={{
-                background: '#FFFFFF', border: '1px solid #CBD5E1',
-                padding: '0.75rem 1.25rem', borderRadius: 14, color: '#1E293B', fontWeight: 700,
+                background: t.secondaryBtnBg, border: t.secondaryBtnBorder,
+                padding: '0.75rem 1.25rem', borderRadius: 14, color: t.secondaryBtnColor, fontWeight: 700,
                 fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem',
-                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
+                boxShadow: t.secondaryBtnShadow
               }}
             >
-              {copiedLink ? <Check size={16} color="#059669" /> : <Copy size={16} color="#4F46E5" />}
+              {copiedLink ? <Check size={16} color={t.activeColor} /> : <Copy size={16} color={t.badgeColor} />}
               {copiedLink ? 'Copied!' : 'Share Join Link'}
             </button>
             <button
@@ -462,12 +596,12 @@ export default function ClassroomDetail() {
           </div>
         </div>
 
-        {/* ── TAB NAVIGATION (Light Theme) ── */}
+        {/* ── TAB NAVIGATION ── */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: '0.4rem',
-          background: '#FFFFFF', border: '1px solid #E2E8F0',
+          background: t.cardBg, border: t.cardBorder,
           borderRadius: 16, padding: '0.4rem', overflowX: 'auto',
-          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)'
+          boxShadow: t.cardShadow
         }}>
           {[
             { id: 'overview', label: 'Overview' },
@@ -485,7 +619,7 @@ export default function ClassroomDetail() {
                 padding: '0.62rem 1.15rem', borderRadius: 12, border: 'none', fontSize: '0.84rem', fontWeight: 700,
                 cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap',
                 background: activeTab === tab.id ? 'linear-gradient(135deg, #6366F1 0%, #0EA5E9 100%)' : 'transparent',
-                color: activeTab === tab.id ? '#FFFFFF' : '#475569',
+                color: activeTab === tab.id ? '#FFFFFF' : t.text,
                 boxShadow: activeTab === tab.id ? '0 4px 12px rgba(99, 102, 241, 0.22)' : 'none'
               }}
             >
@@ -499,46 +633,46 @@ export default function ClassroomDetail() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {/* Quick Stats Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.35rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#64748B', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>ACTIVE STUDENTS</div>
-                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0F172A' }}>{activeCount}</div>
-                <div style={{ fontSize: '0.78rem', color: isOverLimit ? '#DC2626' : '#64748B', marginTop: '0.2rem', fontWeight: 600 }}>Quota: {limit} Seats</div>
+              <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.35rem', boxShadow: t.cardShadow }}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: t.muted, letterSpacing: '0.04em', marginBottom: '0.35rem' }}>ACTIVE STUDENTS</div>
+                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: t.heading }}>{activeCount}</div>
+                <div style={{ fontSize: '0.78rem', color: isOverLimit ? t.dangerColor : t.muted, marginTop: '0.2rem', fontWeight: 600 }}>Quota: {limit} Seats</div>
               </div>
 
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.35rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#64748B', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>PENDING INVITES</div>
-                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#D97706' }}>{pendingCount}</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: '0.2rem', fontWeight: 600 }}>Reserves seat quota</div>
+              <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.35rem', boxShadow: t.cardShadow }}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: t.muted, letterSpacing: '0.04em', marginBottom: '0.35rem' }}>PENDING INVITES</div>
+                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: t.warnColor }}>{pendingCount}</div>
+                <div style={{ fontSize: '0.78rem', color: t.muted, marginTop: '0.2rem', fontWeight: 600 }}>Reserves seat quota</div>
               </div>
 
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.35rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#64748B', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>ASSIGNED EXAMS</div>
-                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0284C7' }}>{(classroom.assigned_exams || []).length}</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: '0.2rem', fontWeight: 600 }}>Targeted assessments</div>
+              <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.35rem', boxShadow: t.cardShadow }}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: t.muted, letterSpacing: '0.04em', marginBottom: '0.35rem' }}>ASSIGNED EXAMS</div>
+                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: t.skyColor }}>{(classroom.assigned_exams || []).length}</div>
+                <div style={{ fontSize: '0.78rem', color: t.muted, marginTop: '0.2rem', fontWeight: 600 }}>Targeted assessments</div>
               </div>
 
-              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.35rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#64748B', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>STUDY MATERIALS</div>
-                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#059669' }}>{(classroom.assigned_materials || []).length}</div>
-                <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: '0.2rem', fontWeight: 600 }}>Isolated notes & labs</div>
+              <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.35rem', boxShadow: t.cardShadow }}>
+                <div style={{ fontSize: '0.73rem', fontWeight: 800, color: t.muted, letterSpacing: '0.04em', marginBottom: '0.35rem' }}>STUDY MATERIALS</div>
+                <div style={{ fontSize: '1.9rem', fontWeight: 800, color: t.activeColor }}>{(classroom.assigned_materials || []).length}</div>
+                <div style={{ fontSize: '0.78rem', color: t.muted, marginTop: '0.2rem', fontWeight: 600 }}>Isolated notes & labs</div>
               </div>
             </div>
 
             {/* Recent Announcements Overview */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 22, padding: '1.5rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '1rem', marginTop: 0 }}>📢 Recent Announcements</h3>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 22, padding: '1.5rem', boxShadow: t.cardShadow }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: t.heading, marginBottom: '1rem', marginTop: 0 }}>📢 Recent Announcements</h3>
               {(classroom.announcements || []).length === 0 ? (
-                <p style={{ fontSize: '0.88rem', color: '#64748B', margin: 0, fontWeight: 500 }}>No announcements posted yet.</p>
+                <p style={{ fontSize: '0.88rem', color: t.muted, margin: 0, fontWeight: 500 }}>No announcements posted yet.</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                   {(classroom.announcements || []).slice(0, 3).map(a => (
-                    <div key={a.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 14, padding: '1rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: '#64748B', fontWeight: 600, marginBottom: '0.3rem' }}>
+                    <div key={a.id} style={{ background: t.subBg, border: t.cardBorder, borderRadius: 14, padding: '1rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: t.muted, fontWeight: 600, marginBottom: '0.3rem' }}>
                         <span>{a.author_name}</span>
                         <span>{new Date(a.created_at).toLocaleDateString()}</span>
                       </div>
-                      <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.3rem 0' }}>{a.title}</h4>
-                      <p style={{ fontSize: '0.86rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>{a.content}</p>
+                      <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: t.heading, margin: '0 0 0.3rem 0' }}>{a.title}</h4>
+                      <p style={{ fontSize: '0.86rem', color: t.text, margin: 0, lineHeight: 1.5 }}>{a.content}</p>
                     </div>
                   ))}
                 </div>
@@ -551,7 +685,7 @@ export default function ClassroomDetail() {
         {activeTab === 'students' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Enrolled Students ({activeCount})</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: t.heading, margin: 0 }}>Enrolled Students ({activeCount})</h3>
               <button
                 onClick={() => setShowInviteModal(true)}
                 style={{
@@ -565,15 +699,15 @@ export default function ClassroomDetail() {
             </div>
 
             {/* Active Students Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, overflow: 'hidden', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, overflow: 'hidden', boxShadow: t.cardShadow }}>
               {(classroom.students || []).length === 0 ? (
-                <div style={{ padding: '3rem', textAlign: 'center', color: '#64748B', fontSize: '0.88rem', fontWeight: 500 }}>
+                <div style={{ padding: '3rem', textAlign: 'center', color: t.muted, fontSize: '0.88rem', fontWeight: 500 }}>
                   No active students enrolled in this classroom yet. Click &ldquo;+ Invite Student by Email&rdquo; or share the Join Link!
                 </div>
               ) : (
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.86rem' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                    <tr style={{ background: t.subBg, borderBottom: t.cardBorder, color: t.text, fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                       <th style={{ padding: '1rem 1.25rem' }}>Student Name</th>
                       <th style={{ padding: '1rem 1.25rem' }}>Email</th>
                       <th style={{ padding: '1rem 1.25rem' }}>Think Streak</th>
@@ -583,33 +717,33 @@ export default function ClassroomDetail() {
                   </thead>
                   <tbody>
                     {(classroom.students || []).map(s => (
-                      <tr key={s.membership_id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '1rem 1.25rem', color: '#0F172A', fontWeight: 700 }}>{s.full_name || 'Student'}</td>
-                        <td style={{ padding: '1rem 1.25rem', color: '#475569', fontWeight: 500 }}>{s.email}</td>
+                      <tr key={s.membership_id} style={{ borderBottom: t.rowDivider }}>
+                        <td style={{ padding: '1rem 1.25rem', color: t.heading, fontWeight: 700 }}>{s.full_name || 'Student'}</td>
+                        <td style={{ padding: '1rem 1.25rem', color: t.text, fontWeight: 500 }}>{s.email}</td>
                         <td style={{ padding: '1rem 1.25rem' }}>
                           <span style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '0.35rem',
-                            background: s.current_streak > 0 ? '#FFFBEB' : '#F8FAFC',
-                            border: s.current_streak > 0 ? '1px solid #FDE68A' : '1px solid #E2E8F0',
-                            color: s.current_streak > 0 ? '#D97706' : '#64748B',
+                            background: s.current_streak > 0 ? t.warnBg : t.subBg,
+                            border: s.current_streak > 0 ? t.warnBorder : t.cardBorder,
+                            color: s.current_streak > 0 ? t.warnColor : t.muted,
                             padding: '0.25rem 0.65rem',
                             borderRadius: '50px',
                             fontWeight: 800,
                             fontSize: '0.78rem'
                           }}>
                             🔥 {s.current_streak || 0}d Streak
-                            <span style={{ fontSize: '0.7rem', color: '#64748B', marginLeft: '0.2rem' }}>
+                            <span style={{ fontSize: '0.7rem', color: t.muted, marginLeft: '0.2rem' }}>
                               (Best: {s.longest_streak || 0}d)
                             </span>
                           </span>
                         </td>
-                        <td style={{ padding: '1rem 1.25rem', color: '#64748B', fontWeight: 500 }}>{new Date(s.joined_at).toLocaleDateString()}</td>
+                        <td style={{ padding: '1rem 1.25rem', color: t.muted, fontWeight: 500 }}>{new Date(s.joined_at).toLocaleDateString()}</td>
                         <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
                           <button
                             onClick={() => handleRemoveStudent(s.student_id, s.full_name)}
-                            style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '0.38rem 0.8rem', borderRadius: 8, fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}
+                            style={{ background: t.dangerBg, border: t.dangerBorder, color: t.dangerColor, padding: '0.38rem 0.8rem', borderRadius: 8, fontWeight: 700, fontSize: '0.76rem', cursor: 'pointer' }}
                           >
                             Remove
                           </button>
@@ -624,13 +758,13 @@ export default function ClassroomDetail() {
             {/* Pending Invitations Section */}
             {(classroom.pending_invitations || []).length > 0 && (
               <div style={{ marginTop: '0.5rem' }}>
-                <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#D97706', marginBottom: '0.85rem' }}>
+                <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: t.warnColor, marginBottom: '0.85rem' }}>
                   ⏳ Pending Invitations ({(classroom.pending_invitations || []).length})
                 </h4>
-                <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 18, overflow: 'hidden', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
+                <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 18, overflow: 'hidden', boxShadow: t.cardShadow }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
                     <thead>
-                      <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase' }}>
+                      <tr style={{ background: t.subBg, borderBottom: t.cardBorder, color: t.text, fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase' }}>
                         <th style={{ padding: '0.85rem 1.25rem' }}>Invited Email</th>
                         <th style={{ padding: '0.85rem 1.25rem' }}>Sent Date</th>
                         <th style={{ padding: '0.85rem 1.25rem' }}>Expires</th>
@@ -638,10 +772,10 @@ export default function ClassroomDetail() {
                     </thead>
                     <tbody>
                       {(classroom.pending_invitations || []).map(inv => (
-                        <tr key={inv.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                          <td style={{ padding: '0.85rem 1.25rem', color: '#0F172A', fontWeight: 700 }}>{inv.student_email}</td>
-                          <td style={{ padding: '0.85rem 1.25rem', color: '#64748B', fontWeight: 500 }}>{new Date(inv.created_at).toLocaleDateString()}</td>
-                          <td style={{ padding: '0.85rem 1.25rem', color: '#D97706', fontWeight: 700 }}>{new Date(inv.expires_at).toLocaleDateString()}</td>
+                        <tr key={inv.id} style={{ borderBottom: t.rowDivider }}>
+                          <td style={{ padding: '0.85rem 1.25rem', color: t.heading, fontWeight: 700 }}>{inv.student_email}</td>
+                          <td style={{ padding: '0.85rem 1.25rem', color: t.muted, fontWeight: 500 }}>{new Date(inv.created_at).toLocaleDateString()}</td>
+                          <td style={{ padding: '0.85rem 1.25rem', color: t.warnColor, fontWeight: 700 }}>{new Date(inv.expires_at).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -656,7 +790,7 @@ export default function ClassroomDetail() {
         {activeTab === 'exams' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Assigned Exams ({(classroom.assigned_exams || []).length})</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: t.heading, margin: 0 }}>Assigned Exams ({(classroom.assigned_exams || []).length})</h3>
               <button
                 onClick={openAssignExamsModal}
                 style={{
@@ -670,36 +804,36 @@ export default function ClassroomDetail() {
             </div>
 
             {(classroom.assigned_exams || []).length === 0 ? (
-              <div style={{ background: '#FFFFFF', border: '1.5px dashed #CBD5E1', borderRadius: 20, padding: '3rem', textAlign: 'center', color: '#64748B', fontWeight: 500 }}>
+              <div style={{ background: t.cardBg, border: t.emptyBorder, borderRadius: 20, padding: '3rem', textAlign: 'center', color: t.muted, fontWeight: 500 }}>
                 No exams assigned to this classroom yet. Click &ldquo;+ Assign Exams from Library&rdquo; to assign Cambridge Primary assessments!
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
                 {(classroom.assigned_exams || []).map(e => (
-                  <div key={e.id} style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 18, padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
+                  <div key={e.id} style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 18, padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem', boxShadow: t.cardShadow }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.45rem' }}>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0284C7', textTransform: 'uppercase', background: '#E0F2FE', border: '1px solid #BAE6FD', padding: '0.18rem 0.55rem', borderRadius: 6 }}>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: t.skyColor, textTransform: 'uppercase', background: t.skyBg, border: t.skyBorder, padding: '0.18rem 0.55rem', borderRadius: 6 }}>
                           {e.subject_name || e.exam_type || 'Exam'}
                         </span>
                         {e.class_name && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#4F46E5', background: '#EEF2FF', border: '1px solid #C7D2FE', padding: '0.18rem 0.55rem', borderRadius: 6 }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: t.badgeColor, background: t.badgeBg, border: t.badgeBorder, padding: '0.18rem 0.55rem', borderRadius: 6 }}>
                             {e.class_name}
                           </span>
                         )}
                         {e.topic_name && (
-                          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#475569', background: '#F1F5F9', border: '1px solid #E2E8F0', padding: '0.18rem 0.55rem', borderRadius: 6 }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: t.text, background: t.neutralPillBg, border: t.neutralPillBorder, padding: '0.18rem 0.55rem', borderRadius: 6 }}>
                             {e.topic_name}
                           </span>
                         )}
                         {e.is_premium && (
-                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#D97706', background: '#FFFBEB', border: '1px solid #FDE68A', padding: '0.18rem 0.45rem', borderRadius: 6 }}>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: t.warnColor, background: t.warnBg, border: t.warnBorder, padding: '0.18rem 0.45rem', borderRadius: 6 }}>
                             VIP
                           </span>
                         )}
                       </div>
-                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A', margin: '0.35rem 0 0.5rem 0' }}>{e.title}</h4>
-                      <div style={{ display: 'flex', gap: '0.85rem', fontSize: '0.8rem', color: '#64748B', fontWeight: 600, flexWrap: 'wrap' }}>
+                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: t.heading, margin: '0.35rem 0 0.5rem 0' }}>{e.title}</h4>
+                      <div style={{ display: 'flex', gap: '0.85rem', fontSize: '0.8rem', color: t.muted, fontWeight: 600, flexWrap: 'wrap' }}>
                         <span>⏱️ {e.duration_minutes || 30} mins</span>
                         {e.question_count > 0 && <span>📝 {e.question_count} Questions</span>}
                         {e.total_marks > 0 && <span>🎯 {e.total_marks} Marks</span>}
@@ -707,7 +841,7 @@ export default function ClassroomDetail() {
                     </div>
                     <button
                       onClick={() => handleUnassignExam(e.id)}
-                      style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '0.5rem', borderRadius: 10, fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                      style={{ background: t.dangerBg, border: t.dangerBorder, color: t.dangerColor, padding: '0.5rem', borderRadius: 10, fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
                     >
                       Unassign Exam
                     </button>
@@ -722,7 +856,7 @@ export default function ClassroomDetail() {
         {activeTab === 'materials' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Assigned Study Materials ({(classroom.assigned_materials || []).length})</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: t.heading, margin: 0 }}>Assigned Study Materials ({(classroom.assigned_materials || []).length})</h3>
               <button
                 onClick={openAssignMaterialsModal}
                 style={{
@@ -736,20 +870,20 @@ export default function ClassroomDetail() {
             </div>
 
             {(classroom.assigned_materials || []).length === 0 ? (
-              <div style={{ background: '#FFFFFF', border: '1.5px dashed #CBD5E1', borderRadius: 20, padding: '3rem', textAlign: 'center', color: '#64748B', fontWeight: 500 }}>
+              <div style={{ background: t.cardBg, border: t.emptyBorder, borderRadius: 20, padding: '3rem', textAlign: 'center', color: t.muted, fontWeight: 500 }}>
                 No study materials assigned yet. Click &ldquo;+ Assign Materials from Curriculum&rdquo; to share exclusive 3D labs and notes!
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
                 {(classroom.assigned_materials || []).map(m => (
-                  <div key={m.id} style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 18, padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
+                  <div key={m.id} style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 18, padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem', boxShadow: t.cardShadow }}>
                     <div>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#059669', textTransform: 'uppercase', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '0.18rem 0.55rem', borderRadius: 6 }}>{m.content_type || 'Material'}</span>
-                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A', margin: '0.45rem 0 0.5rem 0' }}>{m.title}</h4>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: t.activeColor, textTransform: 'uppercase', background: t.activeBg, border: t.activeBorder, padding: '0.18rem 0.55rem', borderRadius: 6 }}>{m.content_type || 'Material'}</span>
+                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: t.heading, margin: '0.45rem 0 0.5rem 0' }}>{m.title}</h4>
                     </div>
                     <button
                       onClick={() => handleUnassignMaterial(m.id)}
-                      style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', padding: '0.5rem', borderRadius: 10, fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                      style={{ background: t.dangerBg, border: t.dangerBorder, color: t.dangerColor, padding: '0.5rem', borderRadius: 10, fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
                     >
                       Unassign Material
                     </button>
@@ -764,7 +898,7 @@ export default function ClassroomDetail() {
         {activeTab === 'assignments' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Classroom Assignments ({(classroom.custom_assignments || []).length})</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: t.heading, margin: 0 }}>Classroom Assignments ({(classroom.custom_assignments || []).length})</h3>
               <button
                 onClick={() => setShowAssignmentModal(true)}
                 style={{
@@ -778,20 +912,20 @@ export default function ClassroomDetail() {
             </div>
 
             {(classroom.custom_assignments || []).length === 0 ? (
-              <div style={{ background: '#FFFFFF', border: '1.5px dashed #CBD5E1', borderRadius: 20, padding: '3rem', textAlign: 'center', color: '#64748B', fontWeight: 500 }}>
+              <div style={{ background: t.cardBg, border: t.emptyBorder, borderRadius: 20, padding: '3rem', textAlign: 'center', color: t.muted, fontWeight: 500 }}>
                 No custom classroom assignments created yet. Click &ldquo;+ Create Assignment&rdquo; to post coursework!
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {(classroom.custom_assignments || []).map(as => (
-                  <div key={as.id} style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 18, padding: '1.25rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
+                  <div key={as.id} style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 18, padding: '1.25rem', boxShadow: t.cardShadow }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
                       <div>
-                        <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.4rem 0' }}>{as.title}</h4>
-                        <p style={{ fontSize: '0.86rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>{as.description}</p>
+                        <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: t.heading, margin: '0 0 0.4rem 0' }}>{as.title}</h4>
+                        <p style={{ fontSize: '0.86rem', color: t.text, margin: 0, lineHeight: 1.5 }}>{as.description}</p>
                       </div>
                       {as.due_date && (
-                        <span style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#D97706', padding: '0.28rem 0.7rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
+                        <span style={{ background: t.warnBg, border: t.warnBorder, color: t.warnColor, padding: '0.28rem 0.7rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 800, flexShrink: 0 }}>
                           Due: {new Date(as.due_date).toLocaleDateString()}
                         </span>
                       )}
@@ -806,8 +940,8 @@ export default function ClassroomDetail() {
         {/* ── TAB 6: ANNOUNCEMENTS ── */}
         {activeTab === 'announcements' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.5rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '1rem', marginTop: 0 }}>📢 Post Classroom Announcement</h3>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.5rem', boxShadow: t.cardShadow }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: t.heading, marginBottom: '1rem', marginTop: 0 }}>📢 Post Classroom Announcement</h3>
               <form onSubmit={handlePostAnnouncementSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <input
                   type="text"
@@ -815,7 +949,7 @@ export default function ClassroomDetail() {
                   placeholder="Announcement Title..."
                   value={announcementData.title}
                   onChange={(e) => setAnnouncementData({ ...announcementData, title: e.target.value })}
-                  style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
+                  style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
                 />
                 <textarea
                   rows={3}
@@ -823,7 +957,7 @@ export default function ClassroomDetail() {
                   placeholder="Announcement content for all students in this batch..."
                   value={announcementData.content}
                   onChange={(e) => setAnnouncementData({ ...announcementData, content: e.target.value })}
-                  style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
+                  style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
                 />
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                   <button
@@ -845,13 +979,13 @@ export default function ClassroomDetail() {
             {/* List */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {(classroom.announcements || []).map(a => (
-                <div key={a.id} style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 18, padding: '1.25rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: '#64748B', fontWeight: 600, marginBottom: '0.4rem' }}>
+                <div key={a.id} style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 18, padding: '1.25rem', boxShadow: t.cardShadow }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: t.muted, fontWeight: 600, marginBottom: '0.4rem' }}>
                     <span>Author: {a.author_name}</span>
                     <span>{new Date(a.created_at).toLocaleString()}</span>
                   </div>
-                  <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.35rem 0' }}>{a.title}</h4>
-                  <p style={{ fontSize: '0.88rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>{a.content}</p>
+                  <h4 style={{ fontSize: '1rem', fontWeight: 800, color: t.heading, margin: '0 0 0.35rem 0' }}>{a.title}</h4>
+                  <p style={{ fontSize: '0.88rem', color: t.text, margin: 0, lineHeight: 1.5 }}>{a.content}</p>
                 </div>
               ))}
             </div>
@@ -861,26 +995,26 @@ export default function ClassroomDetail() {
         {/* ── TAB 7: SETTINGS ── */}
         {activeTab === 'settings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: 650 }}>
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 20, padding: '1.5rem', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '1.25rem', marginTop: 0 }}>⚙️ Classroom Settings</h3>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 20, padding: '1.5rem', boxShadow: t.cardShadow }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: t.heading, marginBottom: '1.25rem', marginTop: 0 }}>⚙️ Classroom Settings</h3>
               <form onSubmit={handleUpdateSettings} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Classroom Name</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Classroom Name</label>
                   <input
                     type="text"
                     required
                     value={settingsData.name}
                     onChange={(e) => setSettingsData({ ...settingsData, name: e.target.value })}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Description</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Description</label>
                   <textarea
                     rows={3}
                     value={settingsData.description}
                     onChange={(e) => setSettingsData({ ...settingsData, description: e.target.value })}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
@@ -900,9 +1034,9 @@ export default function ClassroomDetail() {
               </form>
             </div>
 
-            <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 20, padding: '1.5rem' }}>
-              <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#DC2626', margin: '0 0 0.5rem 0' }}>Archive Classroom</h4>
-              <p style={{ fontSize: '0.84rem', color: '#7F1D1D', margin: '0 0 1rem 0', lineHeight: 1.5, fontWeight: 500 }}>
+            <div style={{ background: t.dangerBg, border: t.dangerBorder, borderRadius: 20, padding: '1.5rem' }}>
+              <h4 style={{ fontSize: '1rem', fontWeight: 800, color: t.dangerColor, margin: '0 0 0.5rem 0' }}>Archive Classroom</h4>
+              <p style={{ fontSize: '0.84rem', color: t.dangerText, margin: '0 0 1rem 0', lineHeight: 1.5, fontWeight: 500 }}>
                 Archiving will hide this classroom from students and prevent new enrollments while preserving all historical records, exam attempts, and analytics.
               </p>
               <button
@@ -915,17 +1049,17 @@ export default function ClassroomDetail() {
           </div>
         )}
 
-        {/* ── MODAL: INVITE STUDENT (Light Theme) ── */}
+        {/* ── MODAL: INVITE STUDENT ── */}
         {showInviteModal && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(15, 23, 42, 0.45)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 24, padding: '2rem', maxWidth: 480, width: '100%', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: t.overlayBg, backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 24, padding: '2rem', maxWidth: 480, width: '100%', boxShadow: t.modalShadow, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Invite Student by Email</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: t.heading, margin: 0 }}>Invite Student by Email</h3>
                 <button
                   onClick={() => setShowInviteModal(false)}
                   style={{
-                    background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10,
-                    width: 32, height: 32, color: '#475569', fontSize: '0.95rem', cursor: 'pointer',
+                    background: t.closeBg, border: t.closeBorder, borderRadius: 10,
+                    width: 32, height: 32, color: t.closeColor, fontSize: '0.95rem', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700
                   }}
                 >
@@ -935,23 +1069,23 @@ export default function ClassroomDetail() {
 
               <form onSubmit={handleSendInvite} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Student Email Address *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Student Email Address *</label>
                   <input
                     type="email"
                     required
                     placeholder="e.g. student@gmail.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
                   />
                 </div>
 
-                <div style={{ background: '#F5F3FF', border: '1px solid #DDD6FE', borderRadius: 12, padding: '0.85rem 1rem', fontSize: '0.8rem', color: '#4C1D95', lineHeight: 1.5, fontWeight: 500 }}>
+                <div style={{ background: t.noteBg, border: t.noteBorder, borderRadius: 12, padding: '0.85rem 1rem', fontSize: '0.8rem', color: t.noteColor, lineHeight: 1.5, fontWeight: 500 }}>
                   🛡️ <strong>Security Notice:</strong> Pending invitations reserve 1 seat quota. Student must log in with this exact email to accept and join.
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="button" onClick={() => setShowInviteModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                  <button type="button" onClick={() => setShowInviteModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: t.cancelBorder, background: t.cancelBg, color: t.cancelColor, fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
                   <button type="submit" disabled={isInviting} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg, #6366F1, #0EA5E9)', color: '#fff', fontWeight: 800, cursor: isInviting ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(99, 102, 241, 0.25)' }}>
                     {isInviting ? 'Sending...' : 'Send Invitation'}
                   </button>
@@ -961,18 +1095,18 @@ export default function ClassroomDetail() {
           </div>
         )}
 
-        {/* ── MODAL: ASSIGN EXAMS (STRUCTURED CHOOSER - Light Theme) ── */}
+        {/* ── MODAL: ASSIGN EXAMS (STRUCTURED CHOOSER) ── */}
         {showExamModal && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(15, 23, 42, 0.48)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: t.examOverlayBg, backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
             <div style={{
-              background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              background: t.cardBg,
+              border: t.cardBorder,
               borderRadius: 24,
               maxWidth: 920,
               width: '100%',
               height: '90vh',
               maxHeight: 820,
-              boxShadow: '0 25px 70px rgba(15, 23, 42, 0.2)',
+              boxShadow: t.examModalShadow,
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden'
@@ -981,8 +1115,8 @@ export default function ClassroomDetail() {
               {/* Modal Header */}
               <div style={{
                 padding: '1.25rem 1.75rem',
-                borderBottom: '1px solid #E2E8F0',
-                background: 'linear-gradient(125deg, #FFFFFF 0%, #F5F7FF 100%)',
+                borderBottom: t.cardBorder,
+                background: t.modalHeaderBg,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -990,20 +1124,20 @@ export default function ClassroomDetail() {
               }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: t.heading, margin: 0 }}>
                       Assign Assessments to Classroom
                     </h3>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0284C7', background: '#E0F2FE', border: '1px solid #BAE6FD', padding: '0.18rem 0.65rem', borderRadius: 50 }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: t.skyColor, background: t.skyBg, border: t.skyBorder, padding: '0.18rem 0.65rem', borderRadius: 50 }}>
                       {availableExams.length} Total in Library
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: '#475569', margin: '0.25rem 0 0 0', fontWeight: 500 }}>
+                  <p style={{ fontSize: '0.82rem', color: t.text, margin: '0.25rem 0 0 0', fontWeight: 500 }}>
                     Filter by Subject, Stage, and Topic to easily assign structured Cambridge Primary assessments.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowExamModal(false)}
-                  style={{ background: '#F1F5F9', border: '1px solid #E2E8F0', color: '#475569', width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ background: t.closeBg, border: t.closeBorder, color: t.closeColor, width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', fontWeight: 700, cursor: 'pointer' }}
                 >
                   ✕
                 </button>
@@ -1012,8 +1146,8 @@ export default function ClassroomDetail() {
               {/* Filter & Search Bar */}
               <div style={{
                 padding: '1rem 1.75rem',
-                borderBottom: '1px solid #E2E8F0',
-                background: '#F8FAFC',
+                borderBottom: t.cardBorder,
+                background: t.subBg,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.85rem',
@@ -1022,7 +1156,7 @@ export default function ClassroomDetail() {
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
                   {/* Search input */}
                   <div style={{ position: 'relative', flex: '1 1 240px' }}>
-                    <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} />
+                    <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: t.muted }} />
                     <input
                       type="text"
                       placeholder="Search by exam title, subject, topic..."
@@ -1030,11 +1164,11 @@ export default function ClassroomDetail() {
                       onChange={(e) => setExamSearchQuery(e.target.value)}
                       style={{
                         width: '100%',
-                        background: '#FFFFFF',
-                        border: '1px solid #CBD5E1',
+                        background: t.modalFilterInputBg,
+                        border: t.inputBorder,
                         borderRadius: 12,
                         padding: '0.6rem 1rem 0.6rem 2.2rem',
-                        color: '#0F172A',
+                        color: t.heading,
                         fontSize: '0.84rem',
                         fontWeight: 500,
                         outline: 'none'
@@ -1050,15 +1184,16 @@ export default function ClassroomDetail() {
                       setExamFilterTopic('all');
                     }}
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
+                      background: t.modalFilterInputBg,
+                      border: t.inputBorder,
                       borderRadius: 12,
                       padding: '0.6rem 0.85rem',
-                      color: '#0F172A',
+                      color: t.heading,
                       fontSize: '0.84rem',
                       fontWeight: 600,
                       outline: 'none',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      colorScheme: isLight ? 'light' : 'dark'
                     }}
                   >
                     <option value="all">📚 All Subjects</option>
@@ -1072,15 +1207,16 @@ export default function ClassroomDetail() {
                     value={examFilterClass}
                     onChange={(e) => setExamFilterClass(e.target.value)}
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
+                      background: t.modalFilterInputBg,
+                      border: t.inputBorder,
                       borderRadius: 12,
                       padding: '0.6rem 0.85rem',
-                      color: '#0F172A',
+                      color: t.heading,
                       fontSize: '0.84rem',
                       fontWeight: 600,
                       outline: 'none',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      colorScheme: isLight ? 'light' : 'dark'
                     }}
                   >
                     <option value="all">🎓 All Stages</option>
@@ -1094,16 +1230,17 @@ export default function ClassroomDetail() {
                     value={examFilterTopic}
                     onChange={(e) => setExamFilterTopic(e.target.value)}
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
+                      background: t.modalFilterInputBg,
+                      border: t.inputBorder,
                       borderRadius: 12,
                       padding: '0.6rem 0.85rem',
-                      color: '#0F172A',
+                      color: t.heading,
                       fontSize: '0.84rem',
                       fontWeight: 600,
                       outline: 'none',
                       cursor: 'pointer',
-                      maxWidth: 180
+                      maxWidth: 180,
+                      colorScheme: isLight ? 'light' : 'dark'
                     }}
                   >
                     <option value="all">🔖 All Topics</option>
@@ -1115,8 +1252,8 @@ export default function ClassroomDetail() {
 
                 {/* Selection Toolbar */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.8rem' }}>
-                  <div style={{ color: '#475569', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
-                    <span>Showing <strong style={{ color: '#0F172A' }}>{filteredAvailableExams.length}</strong> matching exams</span>
+                  <div style={{ color: t.text, display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
+                    <span>Showing <strong style={{ color: t.heading }}>{filteredAvailableExams.length}</strong> matching exams</span>
                     {(examFilterSubject !== 'all' || examFilterClass !== 'all' || examFilterTopic !== 'all' || examSearchQuery) && (
                       <button
                         onClick={() => {
@@ -1125,7 +1262,7 @@ export default function ClassroomDetail() {
                           setExamFilterTopic('all');
                           setExamSearchQuery('');
                         }}
-                        style={{ background: 'none', border: 'none', color: '#0284C7', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
+                        style={{ background: 'none', border: 'none', color: t.skyColor, fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
                       >
                         Reset filters
                       </button>
@@ -1136,7 +1273,7 @@ export default function ClassroomDetail() {
                     <button
                       type="button"
                       onClick={handleSelectAllFiltered}
-                      style={{ background: '#EEF2FF', border: '1px solid #C7D2FE', color: '#4F46E5', padding: '0.35rem 0.75rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                      style={{ background: t.badgeBg, border: t.badgeBorder, color: t.badgeColor, padding: '0.35rem 0.75rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
                     >
                       Select All Matching
                     </button>
@@ -1144,12 +1281,12 @@ export default function ClassroomDetail() {
                       <button
                         type="button"
                         onClick={handleDeselectAllFiltered}
-                        style={{ background: '#FFFFFF', border: '1px solid #CBD5E1', color: '#475569', padding: '0.35rem 0.75rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                        style={{ background: t.modalFilterInputBg, border: t.inputBorder, color: t.text, padding: '0.35rem 0.75rem', borderRadius: 8, fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
                       >
                         Clear Filtered
                       </button>
                     )}
-                    <span style={{ fontWeight: 800, color: selectedExamIds.length > 0 ? '#059669' : '#64748B', background: '#FFFFFF', padding: '0.35rem 0.75rem', borderRadius: 8, border: '1px solid #E2E8F0' }}>
+                    <span style={{ fontWeight: 800, color: selectedExamIds.length > 0 ? t.activeColor : t.muted, background: t.modalFilterInputBg, padding: '0.35rem 0.75rem', borderRadius: 8, border: t.cardBorder }}>
                       {selectedExamIds.length} Selected
                     </span>
                   </div>
@@ -1157,16 +1294,16 @@ export default function ClassroomDetail() {
               </div>
 
               {/* Scrollable Exams Body */}
-              <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem 1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', background: '#F8FAFC' }}>
+              <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem 1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', background: t.subBg }}>
                 {isLoadingExams ? (
-                  <div style={{ textAlign: 'center', padding: '4rem 0', color: '#64748B', fontWeight: 600 }}>
-                    <Sparkles size={28} color="#4F46E5" style={{ animation: 'spin 2s linear infinite', marginBottom: '0.75rem' }} />
+                  <div style={{ textAlign: 'center', padding: '4rem 0', color: t.muted, fontWeight: 600 }}>
+                    <Sparkles size={28} color={t.badgeColor} style={{ animation: 'spin 2s linear infinite', marginBottom: '0.75rem' }} />
                     <div>Loading system exam library...</div>
                   </div>
                 ) : filteredAvailableExams.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '4rem 2rem', background: '#FFFFFF', borderRadius: 18, border: '1.5px dashed #CBD5E1', color: '#64748B' }}>
+                  <div style={{ textAlign: 'center', padding: '4rem 2rem', background: t.cardBg, borderRadius: 18, border: t.emptyBorder, color: t.muted }}>
                     <FileText size={32} style={{ margin: '0 auto 0.75rem auto', opacity: 0.4 }} />
-                    <h4 style={{ color: '#0F172A', fontSize: '1rem', fontWeight: 700, margin: '0 0 0.35rem 0' }}>No Assessments Match Criteria</h4>
+                    <h4 style={{ color: t.heading, fontSize: '1rem', fontWeight: 700, margin: '0 0 0.35rem 0' }}>No Assessments Match Criteria</h4>
                     <p style={{ fontSize: '0.84rem', margin: 0 }}>Try clearing search keywords or selecting a different subject/stage filter.</p>
                   </div>
                 ) : (
@@ -1189,17 +1326,17 @@ export default function ClassroomDetail() {
                             borderRadius: 16,
                             cursor: isAssigned ? 'default' : 'pointer',
                             background: isAssigned 
-                              ? '#F1F5F9' 
+                              ? t.examAssignedBg 
                               : isChecked 
-                                ? '#EEF2FF' 
-                                : '#FFFFFF',
+                                ? t.examCheckedBg 
+                                : t.cardBg,
                             border: isAssigned
-                              ? '1px solid #E2E8F0'
+                              ? t.cardBorder
                               : isChecked
-                                ? '1.5px solid #6366F1'
-                                : '1px solid #E2E8F0',
+                                ? t.examCheckedBorder
+                                : t.cardBorder,
                             opacity: isAssigned ? 0.65 : 1,
-                            boxShadow: isChecked ? '0 6px 16px rgba(99, 102, 241, 0.14)' : '0 2px 8px rgba(15, 23, 42, 0.03)',
+                            boxShadow: isChecked ? t.examCheckedShadow : t.examCardShadow,
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'space-between',
@@ -1210,17 +1347,17 @@ export default function ClassroomDetail() {
                           <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.4rem', marginBottom: '0.4rem' }}>
                               <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#0284C7', textTransform: 'uppercase', background: '#E0F2FE', border: '1px solid #BAE6FD', padding: '0.15rem 0.5rem', borderRadius: 6 }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: t.skyColor, textTransform: 'uppercase', background: t.skyBg, border: t.skyBorder, padding: '0.15rem 0.5rem', borderRadius: 6 }}>
                                   {ex.subject_name || ex.exam_type || 'Exam'}
                                 </span>
                                 {ex.class_name && (
-                                  <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#4F46E5', background: '#EEF2FF', border: '1px solid #C7D2FE', padding: '0.15rem 0.5rem', borderRadius: 6 }}>
+                                  <span style={{ fontSize: '0.7rem', fontWeight: 700, color: t.badgeColor, background: t.badgeBg, border: t.badgeBorder, padding: '0.15rem 0.5rem', borderRadius: 6 }}>
                                     {ex.class_name}
                                   </span>
                                 )}
                               </div>
                               {isAssigned ? (
-                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#059669', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '0.15rem 0.5rem', borderRadius: 50 }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: t.activeColor, background: t.activeBg, border: t.activeBorder, padding: '0.15rem 0.5rem', borderRadius: 50 }}>
                                   ✓ Assigned
                                 </span>
                               ) : (
@@ -1228,22 +1365,22 @@ export default function ClassroomDetail() {
                                   type="checkbox"
                                   checked={isChecked}
                                   readOnly
-                                  style={{ accentColor: '#4F46E5', width: 18, height: 18, cursor: 'pointer' }}
+                                  style={{ accentColor: '#6366F1', width: 18, height: 18, cursor: 'pointer' }}
                                 />
                               )}
                             </div>
 
-                            <h5 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#0F172A', margin: '0.25rem 0 0.45rem 0', lineHeight: 1.35 }}>
+                            <h5 style={{ fontSize: '0.98rem', fontWeight: 800, color: t.heading, margin: '0.25rem 0 0.45rem 0', lineHeight: 1.35 }}>
                               {ex.title}
                             </h5>
 
                             {ex.topic_name && (
-                              <div style={{ fontSize: '0.75rem', color: '#4F46E5', fontWeight: 600, marginBottom: '0.4rem' }}>
+                              <div style={{ fontSize: '0.75rem', color: t.badgeColor, fontWeight: 600, marginBottom: '0.4rem' }}>
                                 🔖 {ex.topic_name}
                               </div>
                             )}
 
-                            <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.78rem', color: '#64748B', fontWeight: 600, flexWrap: 'wrap' }}>
+                            <div style={{ display: 'flex', gap: '0.75rem', fontSize: '0.78rem', color: t.muted, fontWeight: 600, flexWrap: 'wrap' }}>
                               <span>⏱️ {ex.duration_minutes || 30} mins</span>
                               {ex.question_count > 0 && <span>📝 {ex.question_count} Questions</span>}
                               {ex.total_marks > 0 && <span>🎯 {ex.total_marks} Marks</span>}
@@ -1259,22 +1396,22 @@ export default function ClassroomDetail() {
               {/* Sticky Modal Footer Bar */}
               <div style={{
                 padding: '1.15rem 1.75rem',
-                borderTop: '1px solid #E2E8F0',
-                background: '#FFFFFF',
+                borderTop: t.cardBorder,
+                background: t.cardBg,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexShrink: 0
               }}>
-                <div style={{ fontSize: '0.88rem', color: '#475569', fontWeight: 600 }}>
-                  Selected: <strong style={{ color: selectedExamIds.length > 0 ? '#059669' : '#0F172A' }}>{selectedExamIds.length} assessment(s)</strong>
+                <div style={{ fontSize: '0.88rem', color: t.text, fontWeight: 600 }}>
+                  Selected: <strong style={{ color: selectedExamIds.length > 0 ? t.activeColor : t.heading }}>{selectedExamIds.length} assessment(s)</strong>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
                   <button
                     type="button"
                     onClick={() => setShowExamModal(false)}
-                    style={{ padding: '0.72rem 1.25rem', borderRadius: 12, border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
+                    style={{ padding: '0.72rem 1.25rem', borderRadius: 12, border: t.cancelBorder, background: t.cancelBg, color: t.cancelColor, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
@@ -1286,8 +1423,8 @@ export default function ClassroomDetail() {
                       padding: '0.72rem 1.5rem',
                       borderRadius: 12,
                       border: 'none',
-                      background: selectedExamIds.length === 0 ? '#E2E8F0' : 'linear-gradient(135deg, #6366F1, #0EA5E9)',
-                      color: selectedExamIds.length === 0 ? '#94A3B8' : '#fff',
+                      background: selectedExamIds.length === 0 ? t.disabledBtnBg : 'linear-gradient(135deg, #6366F1, #0EA5E9)',
+                      color: selectedExamIds.length === 0 ? t.disabledBtnColor : '#fff',
                       fontWeight: 800,
                       fontSize: '0.88rem',
                       cursor: (isAssigningExam || selectedExamIds.length === 0) ? 'not-allowed' : 'pointer',
@@ -1304,17 +1441,17 @@ export default function ClassroomDetail() {
           </div>
         )}
 
-        {/* ── MODAL: ASSIGN MATERIALS (Light Theme) ── */}
+        {/* ── MODAL: ASSIGN MATERIALS ── */}
         {showMaterialModal && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(15, 23, 42, 0.45)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 24, padding: '2rem', maxWidth: 600, width: '100%', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: t.overlayBg, backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 24, padding: '2rem', maxWidth: 600, width: '100%', maxHeight: '85vh', overflowY: 'auto', boxShadow: t.modalShadow, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Assign Materials from Curriculum</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: t.heading, margin: 0 }}>Assign Materials from Curriculum</h3>
                 <button
                   onClick={() => setShowMaterialModal(false)}
                   style={{
-                    background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10,
-                    width: 32, height: 32, color: '#475569', fontSize: '0.95rem', cursor: 'pointer',
+                    background: t.closeBg, border: t.closeBorder, borderRadius: 10,
+                    width: 32, height: 32, color: t.closeColor, fontSize: '0.95rem', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700
                   }}
                 >
@@ -1334,23 +1471,23 @@ export default function ClassroomDetail() {
                       }}
                       style={{
                         padding: '1rem', borderRadius: 14, cursor: 'pointer',
-                        background: isChecked ? '#ECFDF5' : '#F8FAFC',
-                        border: isChecked ? '1.5px solid #10B981' : '1px solid #E2E8F0',
+                        background: isChecked ? t.matCheckedBg : t.subBg,
+                        border: isChecked ? t.matCheckedBorder : t.cardBorder,
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#059669', textTransform: 'uppercase' }}>{mat.content_type || 'Material'}</div>
-                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0F172A' }}>{mat.title}</div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 800, color: t.activeColor, textTransform: 'uppercase' }}>{mat.content_type || 'Material'}</div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: t.heading }}>{mat.title}</div>
                       </div>
-                      <input type="checkbox" checked={isChecked} readOnly style={{ accentColor: '#059669', width: 18, height: 18 }} />
+                      <input type="checkbox" checked={isChecked} readOnly style={{ accentColor: '#10B981', width: 18, height: 18 }} />
                     </div>
                   );
                 })}
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button onClick={() => setShowMaterialModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={() => setShowMaterialModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: t.cancelBorder, background: t.cancelBg, color: t.cancelColor, fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
                 <button onClick={handleAssignMaterialsSubmit} disabled={isAssigningMaterial} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg, #6366F1, #0EA5E9)', color: '#fff', fontWeight: 800, cursor: isAssigningMaterial ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(99, 102, 241, 0.25)' }}>
                   {isAssigningMaterial ? 'Assigning...' : `Assign ${selectedMaterialIds.length} Selected`}
                 </button>
@@ -1359,17 +1496,17 @@ export default function ClassroomDetail() {
           </div>
         )}
 
-        {/* ── MODAL: CREATE ASSIGNMENT (Light Theme) ── */}
+        {/* ── MODAL: CREATE ASSIGNMENT ── */}
         {showAssignmentModal && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(15, 23, 42, 0.45)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 24, padding: '2rem', maxWidth: 500, width: '100%', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: t.overlayBg, backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+            <div style={{ background: t.cardBg, border: t.cardBorder, borderRadius: 24, padding: '2rem', maxWidth: 500, width: '100%', boxShadow: t.modalShadow, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>Create Classroom Assignment</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: t.heading, margin: 0 }}>Create Classroom Assignment</h3>
                 <button
                   onClick={() => setShowAssignmentModal(false)}
                   style={{
-                    background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 10,
-                    width: 32, height: 32, color: '#475569', fontSize: '0.95rem', cursor: 'pointer',
+                    background: t.closeBg, border: t.closeBorder, borderRadius: 10,
+                    width: 32, height: 32, color: t.closeColor, fontSize: '0.95rem', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700
                   }}
                 >
@@ -1379,40 +1516,40 @@ export default function ClassroomDetail() {
 
               <form onSubmit={handleCreateAssignmentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Assignment Title *</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Assignment Title *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Fractions & Decimals Worksheet 1"
                     value={assignmentData.title}
                     onChange={(e) => setAssignmentData({ ...assignmentData, title: e.target.value })}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Instructions / Details</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Instructions / Details</label>
                   <textarea
                     rows={3}
                     placeholder="Detailed instructions for students..."
                     value={assignmentData.description}
                     onChange={(e) => setAssignmentData({ ...assignmentData, description: e.target.value })}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none', resize: 'vertical' }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', display: 'block' }}>Due Date (Optional)</label>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: t.label, marginBottom: '0.4rem', display: 'block' }}>Due Date (Optional)</label>
                   <input
                     type="date"
                     value={assignmentData.due_date}
                     onChange={(e) => setAssignmentData({ ...assignmentData, due_date: e.target.value })}
-                    style={{ width: '100%', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: 12, padding: '0.75rem 1rem', color: '#0F172A', fontSize: '0.88rem', fontWeight: 500, outline: 'none' }}
+                    style={{ width: '100%', background: t.inputBg, border: t.inputBorder, borderRadius: 12, padding: '0.75rem 1rem', color: t.heading, fontSize: '0.88rem', fontWeight: 500, outline: 'none', colorScheme: isLight ? 'light' : 'dark' }}
                   />
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="button" onClick={() => setShowAssignmentModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: '1px solid #CBD5E1', background: '#F8FAFC', color: '#334155', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                  <button type="button" onClick={() => setShowAssignmentModal(false)} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: t.cancelBorder, background: t.cancelBg, color: t.cancelColor, fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
                   <button type="submit" disabled={isCreatingAssignment} style={{ flex: 1, padding: '0.75rem', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg, #6366F1, #0EA5E9)', color: '#fff', fontWeight: 800, cursor: isCreatingAssignment ? 'wait' : 'pointer', boxShadow: '0 4px 14px rgba(99, 102, 241, 0.25)' }}>
                     {isCreatingAssignment ? 'Posting...' : 'Create Assignment'}
                   </button>
