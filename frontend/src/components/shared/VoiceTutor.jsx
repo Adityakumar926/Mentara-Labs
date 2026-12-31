@@ -20,6 +20,7 @@ export default function VoiceTutor() {
   const [showSettings, setShowSettings] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
   const [textInput, setTextInput] = useState('');
 
@@ -547,69 +548,115 @@ export default function VoiceTutor() {
       `}</style>
 
       {/* Unified Floating Gogo Chatbot Trigger (Outer container is click-through) */}
-      <div 
-        className="fixed bottom-20 right-3 sm:bottom-3 sm:right-4 z-50 flex flex-col items-end pointer-events-none select-none transition-all duration-300"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        {/* Integrated Speech Bubble Banner pointing to Gogo (Hides cleanly on scroll unless hovered) */}
-        <AnimatePresence>
-          {!isOpen && !(isScrolled || isWhiteboardOpen) || (!isOpen && isHovered) ? (
-            <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.9 }}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setIsOpen(true)}
-              className="relative mb-2 mr-1 flex items-center gap-2 rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-slate-950 via-slate-900 to-purple-950/90 px-4 py-2 text-xs font-black text-white shadow-2xl backdrop-blur-md cursor-pointer pointer-events-auto group"
-              style={{ boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.15)' }}
-              title="Click to talk with GOGO"
-            >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
-              </span>
-              <Sparkles className="h-4 w-4 text-amber-300 animate-pulse group-hover:rotate-12 transition-transform" />
-              <span className="tracking-wide text-xs sm:text-sm bg-gradient-to-r from-cyan-300 via-purple-200 to-amber-200 bg-clip-text text-transparent font-extrabold whitespace-nowrap">
-                Ask GOGO AI Tutor 🎙️
-              </span>
-              {/* Speech Bubble Arrow Tail pointing down to GOGO */}
-              <div className="absolute -bottom-1.5 right-7 h-3 w-3 rotate-45 border-r border-b border-cyan-400/50 bg-slate-950" />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+      {(() => {
+        const isCompact = !isOpen && (isMinimized || ((isScrolled || isWhiteboardOpen) && !isHovered));
+        const showBubble = !isOpen && !isMinimized && (!(isScrolled || isWhiteboardOpen) || isHovered);
 
-        {/* GOGO Robot Circular Button (Shrinks & semi-fades when scrolled OR whiteboard open) */}
-        <motion.button
-          type="button"
-          aria-label="Ask GOGO AI Voice Tutor"
-          className="relative flex items-center justify-center rounded-full cursor-pointer pointer-events-auto group transition-all duration-300"
-          animate={{
-            scale: !isOpen && (isScrolled || isWhiteboardOpen) && !isHovered ? 0.75 : 1,
-            opacity: !isOpen && (isScrolled || isWhiteboardOpen) && !isHovered ? 0.55 : 1,
-          }}
-          whileHover={{ scale: 1.1, opacity: 1, y: -3 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setIsOpen(!isOpen)}
-          style={{ 
-            width: !isOpen && (isScrolled || isWhiteboardOpen) && !isHovered ? '3.5rem' : '5rem',
-            height: !isOpen && (isScrolled || isWhiteboardOpen) && !isHovered ? '3.5rem' : '5rem',
-            background: 'transparent', 
-            border: 'none', 
-            outline: 'none' 
-          }}
-          title="Click to talk with GOGO"
-        >
-          {/* Glowing Radial Background Aura */}
-          <div className="absolute inset-1 rounded-full bg-gradient-to-r from-cyan-500/30 via-purple-600/30 to-amber-500/20 blur-xl group-hover:blur-2xl transition-all animate-pulse" />
+        return (
+          <div
+            className="fixed bottom-20 right-3 sm:bottom-3 sm:right-4 z-50 flex flex-col items-end pointer-events-none select-none transition-all duration-300"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Integrated Speech Bubble Banner pointing to Gogo (Short & clean — no extra symbols) */}
+            <AnimatePresence>
+              {showBubble ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                  whileHover={{ scale: 1.04, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setIsOpen(true)}
+                  className="relative mb-1.5 mr-1 flex items-center rounded-xl border border-cyan-400/50 bg-gradient-to-r from-slate-950 via-slate-900 to-purple-950/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-xl backdrop-blur-md cursor-pointer pointer-events-auto"
+                  style={{ boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14)' }}
+                  title="Click to talk with GOGO"
+                >
+                  <span className="tracking-wide bg-gradient-to-r from-cyan-300 via-purple-200 to-amber-200 bg-clip-text text-transparent whitespace-nowrap">
+                    Ask GOGO AI
+                  </span>
+                  {/* Speech Bubble Arrow Tail pointing down to GOGO */}
+                  <div className="absolute -bottom-1 right-6 h-2.5 w-2.5 rotate-45 border-r border-b border-cyan-400/50 bg-slate-950" />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
 
-          {/* Lottie Robot GOGO */}
-          <div className="relative z-10 w-full h-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]">
-            <DotLottieReact src="/RobotSaludando.json" loop autoplay style={{ width: '100%', height: '100%' }} />
+            {/* GOGO Robot Circular Button (Shrinks on scroll/whiteboard OR manual minimize; glows on hover when minimized & restores on click) */}
+            <div className="relative pointer-events-auto">
+              {/* Cut (×) button on robot corner when full-size */}
+              {!isOpen && !isCompact && (
+                <button
+                  type="button"
+                  aria-label="Minimize GOGO AI"
+                  title="Minimize GOGO AI"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsMinimized(true);
+                    setIsHovered(false);
+                  }}
+                  className="absolute -top-1 -right-0.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/90 border border-slate-600/80 text-slate-300 hover:bg-rose-500 hover:border-rose-400 hover:text-white shadow-md transition-all cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+
+              <motion.button
+                type="button"
+                aria-label={isMinimized ? 'Restore GOGO AI Tutor' : 'Ask GOGO AI Voice Tutor'}
+                className="relative flex items-center justify-center rounded-full cursor-pointer pointer-events-auto group transition-all duration-300"
+                animate={{
+                  scale: isMinimized
+                    ? (isHovered ? 0.88 : 0.75)
+                    : isCompact
+                    ? 0.75
+                    : 1,
+                  opacity: isMinimized
+                    ? (isHovered ? 1 : 0.6)
+                    : isCompact
+                    ? 0.55
+                    : 1,
+                }}
+                whileHover={isMinimized ? { scale: 0.9, opacity: 1 } : { scale: 1.1, opacity: 1, y: -3 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => {
+                  if (isMinimized) {
+                    setIsMinimized(false);
+                    return;
+                  }
+                  setIsOpen(!isOpen);
+                }}
+                style={{
+                  width: isCompact ? '3.5rem' : '5rem',
+                  height: isCompact ? '3.5rem' : '5rem',
+                  background: isMinimized && isHovered
+                    ? 'radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(139,92,246,0.18) 65%, transparent 100%)'
+                    : 'transparent',
+                  border: isMinimized && isHovered ? '1.5px solid rgba(34, 211, 238, 0.75)' : 'none',
+                  boxShadow: isMinimized && isHovered
+                    ? '0 0 22px rgba(34, 211, 238, 0.75), 0 0 42px rgba(139, 92, 246, 0.55)'
+                    : 'none',
+                  outline: 'none',
+                }}
+                title={isMinimized ? 'Click to restore GOGO AI' : 'Click to talk with GOGO'}
+              >
+                {/* Glowing Radial Background Aura */}
+                <div
+                  className={`absolute inset-1 rounded-full transition-all duration-300 ${
+                    isMinimized && isHovered
+                      ? 'bg-gradient-to-r from-cyan-400/75 via-purple-500/70 to-amber-400/50 blur-lg opacity-100 scale-125'
+                      : 'bg-gradient-to-r from-cyan-500/30 via-purple-600/30 to-amber-500/20 blur-xl group-hover:blur-2xl animate-pulse'
+                  }`}
+                />
+
+                {/* Lottie Robot GOGO */}
+                <div className="relative z-10 w-full h-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]">
+                  <DotLottieReact src="/RobotSaludando.json" loop autoplay style={{ width: '100%', height: '100%' }} />
+                </div>
+              </motion.button>
+            </div>
           </div>
-        </motion.button>
-      </div>
+        );
+      })()}
 
       {/* Main Drawer Window */}
       <AnimatePresence>
