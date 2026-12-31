@@ -889,6 +889,7 @@ module.exports = {
   getSettings,
   saveSettings,
   createTransporter,
+  sendEmailMessage,
   verifySmtpConnection,
   queryAudience,
   getEnrichedUserById,

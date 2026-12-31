@@ -37,6 +37,7 @@ const SettingsPage          = lazy(() => import('@/features/admin/settings/Setti
 const CertificatesPage      = lazy(() => import('@/features/admin/certificates/CertificatesPage'));
 const MaterialsPage         = lazy(() => import('@/features/admin/curriculum/MaterialsPage'));
 const EmailMarketingPage    = lazy(() => import('@/features/admin/email/EmailMarketingPage'));
+const FeedbackAdminPage     = lazy(() => import('@/features/admin/feedback/FeedbackPage'));
 
 // Student (Lazy)
 const StudentDashboardPage    = lazy(() => import('@/features/student/dashboard/StudentDashboardPage'));
@@ -275,6 +276,7 @@ export default function App() {
               <Route path="/admin/exams/:id"      element={<ExamDetail />} />
               <Route path="/admin/students"        element={<StudentsPage />} />
               <Route path="/admin/email-marketing" element={<EmailMarketingPage />} />
+              <Route path="/admin/feedback"        element={<FeedbackAdminPage />} />
               <Route path="/admin/settings"        element={<SettingsPage />} />
               <Route path="/admin/certificates"   element={<CertificatesPage />} />
             </Route>

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import LaptopScrollShowcase from "./LaptopScrollShowcase";
+import FeedbackWidget from "@/components/shared/FeedbackWidget";
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -2359,9 +2360,9 @@ function Footer() {
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-44 w-[60%] bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-emerald-500/5 blur-3xl pointer-events-none" />
 
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-12 relative">
-          {/* Compact Main Row */}
-          <div className="grid lg:grid-cols-12 gap-5 lg:gap-8 pb-5">
-            <div className="lg:col-span-4 flex flex-col justify-between">
+          {/* Compact Main Row with Integrated Feedback Card */}
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-7 pb-5 items-start">
+            <div className="lg:col-span-3 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between lg:justify-start gap-3 mb-2.5">
                   <div className="flex items-center gap-2.5">
@@ -2413,7 +2414,7 @@ function Footer() {
               </div>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-4 sm:gap-6">
+            <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4">
               {COLS.map((c) => (
                 <div key={c.title}>
                   <div className="font-mono-label text-[9.5px] uppercase tracking-[0.2em] text-slate-400 mb-2 font-semibold">
@@ -2430,6 +2431,11 @@ function Footer() {
                   </ul>
                 </div>
               ))}
+            </div>
+
+            {/* Footer Feedback Section */}
+            <div className="lg:col-span-4">
+              <FeedbackWidget variant="footer" />
             </div>
           </div>
 

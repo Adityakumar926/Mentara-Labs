@@ -15,6 +15,7 @@ import useAuthStore from '@/store/authStore';
 import useIsLightTheme from '@/hooks/useIsLightTheme';
 import toast from 'react-hot-toast';
 import SEOHead from '@/components/shared/SEOHead';
+import FeedbackWidget from '@/components/shared/FeedbackWidget';
 
 const MuxPlayer = lazy(() => import('@mux/mux-player-react'));
 const PdfViewerModal = lazy(() => import('@/components/shared/PdfViewerModal'));
@@ -2530,6 +2531,9 @@ export default function StudentDashboardPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Dashboard Feedback Section */}
+              <FeedbackWidget variant="dashboard" />
             </motion.div>
           )}
 

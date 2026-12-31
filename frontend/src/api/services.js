@@ -318,3 +318,12 @@ export const assessmentApi = {
   getHistory:       ()        => api.get('/assessment/history'),
   getMyResults:     ()        => api.get('/assessment/my-results'),
 };
+
+// ── USER FEEDBACK (LANDING PAGE + DASHBOARD + ADMIN INBOX) ──────────────────
+export const feedbackApi = {
+  submit:       (payload)     => api.post('/feedback', payload),
+  listAdmin:    ()            => api.get('/feedback/admin'),
+  updateStatus: (id, status)  => api.patch(`/feedback/admin/${id}/status`, { status }),
+  deleteItem:   (id)          => api.delete(`/feedback/admin/${id}`),
+  bulkDelete:   (ids)         => api.post('/feedback/admin/bulk-delete', { ids }),
+};

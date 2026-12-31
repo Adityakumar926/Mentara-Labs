@@ -11,6 +11,7 @@ const aiRoutes = require('./routes/ai.routes');
 const classroomRoutes = require('./routes/classroom.routes');
 const assessmentRoutes = require('./routes/assessment.routes');
 const emailRoutes = require('./routes/email.routes');
+const feedbackRoutes = require('./routes/feedback.routes');
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/classrooms', classroomRoutes);
 app.use('/api/assessment', assessmentRoutes);
 app.use('/api/email', emailRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 // Robots.txt for API domain (prevents search engines from indexing backend endpoints)
 app.get('/robots.txt', (req, res) => {
@@ -72,6 +74,10 @@ startScheduler();
 // Ensure optional onboarding columns exist on users table
 const { ensurePhoneColumn } = require('./controllers/auth.controller');
 ensurePhoneColumn().catch((err) => console.error('[Users Init Error]', err.message));
+
+// Ensure user_feedback table exists
+const { initFeedbackTable } = require('./controllers/feedback.controller');
+initFeedbackTable().catch((err) => console.error('[Feedback Init Error]', err.message));
 
 // Email marketing & automation scheduler — welcome/weekly/festival/material alerts
 const { initEmailTables } = require('./services/emailDbInit');
