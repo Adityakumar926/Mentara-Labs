@@ -1608,7 +1608,7 @@ export function TeacherWhiteboard({ compact = false }) {
       };
 
   return (
-    <div className={compact ? 'px-2 mb-2' : 'px-3 mb-2'}>
+    <div className={compact ? '' : 'px-3 mb-2'}>
       {/* Smart Board Toggle Button in Sidebar */}
       {compact ? (
         <button
@@ -1616,19 +1616,40 @@ export function TeacherWhiteboard({ compact = false }) {
           onClick={() => setIsOpen(true)}
           className="sl-nav-item"
           style={{
-            background: 'linear-gradient(135deg, rgba(99,102,241,0.14) 0%, rgba(6,182,212,0.12) 100%)',
-            border: '1.5px solid rgba(99,102,241,0.32)',
+            marginTop: 2,
+            background: 'var(--sb-utility-bg)',
+            border: '1px solid var(--color-surface-border)',
             color: 'var(--local-cream)',
             cursor: 'pointer',
             width: '100%',
             textAlign: 'left',
           }}
-          title="Open Smart Explanation Whiteboard"
+          title="Open Smart Explanation Board"
         >
-          <PenTool size={18} className="sl-nav-icon" style={{ color: '#818CF8' }} />
-          <span className="sl-nav-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-            <span>Explanation Board</span>
-            <span style={{ fontSize: '0.66rem', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', background: 'rgba(99,102,241,0.22)', color: '#A5B4FC' }}>
+          <span className="sl-icon-slot">
+            <PenTool size={17} strokeWidth={1.9} className="sl-nav-icon" style={{ color: 'var(--sb-active-icon)' }} />
+          </span>
+          <span
+            className="sl-nav-label sl-hide-collapsed"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}
+          >
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Smart Board</span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                padding: '2px 7px',
+                borderRadius: '999px',
+                background: 'var(--sb-active-bg)',
+                border: '1px solid var(--sb-active-bdr)',
+                color: 'var(--sb-active-icon)',
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#10B981' }} />
               Live
             </span>
           </span>

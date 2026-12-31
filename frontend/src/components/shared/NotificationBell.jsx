@@ -7,13 +7,13 @@ import useNotificationStore from '@/store/notificationStore';
 const CSS = `
   .nb-desktop-trigger {
     position: relative;
-    width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 12px;
-    background: var(--local-card-bg);
-    border: 2px solid var(--local-card-bdr);
+    width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 10px;
+    background: var(--sb-utility-bg, var(--local-card-bg));
+    border: 1px solid var(--color-surface-border, var(--local-card-bdr));
     display: flex; align-items: center; justify-content: center;
-    color: var(--color-text-secondary);
+    color: var(--local-muted, var(--color-text-secondary));
     cursor: pointer; flex-shrink: 0;
-    transition: color 0.2s, background 0.2s, border-color 0.2s;
+    transition: color 0.16s, background 0.16s, border-color 0.16s;
   }
   .nb-desktop-trigger:hover {
     color: var(--color-text-primary);
